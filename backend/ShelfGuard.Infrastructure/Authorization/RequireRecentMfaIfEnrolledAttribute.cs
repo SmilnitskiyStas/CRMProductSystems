@@ -8,7 +8,7 @@ using ShelfGuard.Domain.Interfaces;
 namespace ShelfGuard.Infrastructure.Authorization;
 
 /// <summary>
-/// Provider-only variant of <see cref="RequireRecentMfaAttribute"/>: fresh MFA (mfa_at &lt;= 300 s) is required
+/// Enrollment-aware variant of <see cref="RequireRecentMfaAttribute"/>: fresh MFA (mfa_at &lt;= 300 s) is required
 /// only when the user has 2FA enabled. Enrollment is read live from the database (never from the token), so an
 /// old token cannot bypass the requirement after 2FA is connected. Impersonated sessions get no relaxation,
 /// and any failure to determine the state fails closed (MFA required).

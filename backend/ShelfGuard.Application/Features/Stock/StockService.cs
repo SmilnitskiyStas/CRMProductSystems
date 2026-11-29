@@ -1,4 +1,6 @@
 using ShelfGuard.Application.Common;
+using ShelfGuard.Application.Features.Pricing;
+using ShelfGuard.Application.Features.Promotions;
 using ShelfGuard.Application.Features.Stock.Dtos;
 using ShelfGuard.Domain.Entities;
 using ShelfGuard.Domain.Interfaces;
@@ -8,8 +10,18 @@ namespace ShelfGuard.Application.Features.Stock;
 public sealed class StockService : IStockService
 {
     private readonly IStockRepository _repo;
+    private readonly StoreRetailPrices? _storePrices;
+    private readonly IPromotionRuleRepository? _promotions;
+    private readonly IDiscountRepository? _discounts;
 
-    public StockService(IStockRepository repo) => _repo = repo;
+    public StockService(IStockRepository repo, StoreRetailPrices? storePrices = null,
+        IPromotionRuleRepository? promotions = null, IDiscountRepository? discounts = null)
+    {
+        _repo = repo;
+        _storePrices = storePrices;
+        _promotions = promotions;
+        _discounts = discounts;
+    }
 
     public async Task<List<ProductStockDto>> GetAllAsync(
         Guid? storeId, string? status, Guid? zoneId, Guid? productId,
@@ -31,7 +43,7 @@ public sealed class StockService : IStockService
             categoryId, minQuantity, maxQuantity, ct);
         return new PagedResult<ProductStockDto>
         {
-            Items = batches.Select(ToDto).ToList(),
+            Items = await WithStorePricesAsync(batches, ct),
             TotalCount = total,
             Page = page,
             PageSize = pageSize,
@@ -41,7 +53,62 @@ public sealed class StockService : IStockService
     public async Task<ProductStockDto?> GetByIdAsync(Guid id, CancellationToken ct = default)
     {
         var batch = await _repo.GetByIdAsync(id, ct);
-        return batch is null ? null : ToDto(batch);
+        return batch is null ? null : (await WithStorePricesAsync([batch], ct))[0];
+    }
+
+    private async Task<List<ProductStockDto>> WithStorePricesAsync(List<ProductStock> batches, CancellationToken ct)
+    {
+        if (_storePrices is null)
+            return batches.Select(batch => ToDto(batch) with { StoreRetailPrice = batch.Product?.PriceRetail }).ToList();
+
+        var at = DateTime.UtcNow;
+        var prices = new Dictionary<(Guid TenantId, Guid StoreId), IReadOnlyDictionary<Guid, decimal?>>();
+        var discounted = new Dictionary<(Guid TenantId, Guid StoreId, Guid ProductId), decimal>();
+        var byTenant = new Dictionary<Guid, IReadOnlyList<PromotionRuleInput>>();
+        foreach (var store in batches.GroupBy(batch => (batch.TenantId, batch.StoreId)))
+        {
+            var products = store.Select(batch => batch.Product).OfType<Item>().DistinctBy(item => item.Id).ToArray();
+            var (tenantId, storeId) = store.Key;
+            var retail = await _storePrices.ReadAsync(tenantId, storeId, at, products, ct);
+            prices[store.Key] = retail;
+            if (!byTenant.TryGetValue(tenantId, out var rules))
+            {
+                rules = _promotions is null ? [] : PromotionRuleLoader.ToInputs(await _promotions.GetPublishedAsync(tenantId, ct));
+                byTenant[tenantId] = rules;
+            }
+            var context = new PromotionContext(storeId, new DateTimeOffset(at), StoreTimeZone: store.First().Store?.TimeZone);
+            var applicable = rules.Where(rule => PromotionEngine.IsValid(rule.Definition) &&
+                rule.Definition.Audience.Kind == PromotionAudienceKinds.All &&
+                rule.Definition.Type != PromotionRuleTypes.BuyNGetM &&
+                PromotionEngine.IsInScope(rule.Definition, context)).ToArray();
+            var automatic = _discounts is null ? [] : (await _discounts.GetAllAsync(tenantId, storeId, "active", ct))
+                .Where(discount => discount.AutoApplied && discount.ValidFrom <= at &&
+                    (discount.ValidUntil == null || discount.ValidUntil > at) && retail.ContainsKey(discount.ProductId))
+                .OrderByDescending(discount => discount.DiscountPercent).ToArray();
+            var critical = automatic.Length == 0 ? [] : (await _repo.GetActionRequiredAsync(storeId, ct))
+                .Where(batch => batch.TenantId == tenantId && batch.Status == "critical" && batch.Quantity > 0)
+                .Select(batch => batch.ProductId).ToHashSet();
+            var stockDiscounts = automatic.Where(discount => critical.Contains(discount.ProductId))
+                .DistinctBy(discount => discount.ProductId).ToDictionary(discount => discount.ProductId);
+            if (applicable.Length == 0 && stockDiscounts.Count == 0) continue;
+            foreach (var product in products)
+            {
+                if (!retail.TryGetValue(product.Id, out var value) || value is not > 0m) continue;
+                var regular = value.Value;
+                var basePrice = Math.Clamp(stockDiscounts.GetValueOrDefault(product.Id)?.PriceDiscounted ?? regular, 0m, regular);
+                var result = PromotionEngine.Evaluate(
+                    [new(product.Id, product.CategoryId, basePrice, 1m, basePrice < regular, regular)], applicable, context);
+                var price = result.Lines[0].Segments[0].UnitPrice;
+                if (price < regular) discounted[(tenantId, storeId, product.Id)] = price;
+            }
+        }
+
+        return batches.Select(batch => ToDto(batch) with
+        {
+            StoreRetailPrice = prices[(batch.TenantId, batch.StoreId)].GetValueOrDefault(batch.ProductId),
+            StoreDiscountedPrice = discounted.TryGetValue((batch.TenantId, batch.StoreId, batch.ProductId), out var price)
+                ? price : null,
+        }).ToList();
     }
 
     public async Task<List<ProductStockDto>> GetExpiringAsync(Guid? storeId, int days, CancellationToken ct = default)
@@ -378,7 +445,8 @@ public sealed class StockService : IStockService
         s.Product?.PricePurchase,
         s.Product?.PriceRetail,
         s.Product?.DefaultReimbursementType,
-        s.Product?.DefaultReimbursementValue
+        s.Product?.DefaultReimbursementValue,
+        StoreTimeZone: s.Store?.TimeZone
     );
 
     private static SuggestionDto ToSuggestionDto(ProductStock s, List<StockAction> actions) => new(

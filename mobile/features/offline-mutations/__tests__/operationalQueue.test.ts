@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createTransfer } from '@/features/transfers/api/transferApi';
 import { processItem, confirmReceipt } from '@/features/receipt/api/receiptApi';
-import { enqueueOperationalMutation, listOperationalMutations, resetOperationalQueueForTests, syncOperationalMutations } from '../operationalQueue';
+import { enqueueOperationalMutation, listOperationalMutations, reconcileReceiptOperations, resetOperationalQueueForTests, syncOperationalMutations } from '../operationalQueue';
 
 jest.mock('@/features/transfers/api/transferApi', () => ({ createTransfer: jest.fn() }));
 jest.mock('@/features/production/api', () => ({ createProductionOrder: jest.fn() }));
@@ -57,4 +57,33 @@ test('never automatically retries an operation with an uncertain result', async 
 
   expect(createTransfer).toHaveBeenCalledTimes(1);
   expect(await listOperationalMutations(owner)).toEqual([expect.objectContaining({ status: 'uncertain' })]);
+});
+
+test('explicit receipt reconciliation preserves local audit and never resends old requests', async () => {
+  const old = await enqueueOperationalMutation(owner, { kind: 'receipt.confirm', payload: { receiptId: 'receipt-1' } });
+  await reconcileReceiptOperations(owner, 'receipt-1', [old.operationId], 'a'.repeat(64), () => true);
+  expect(await syncOperationalMutations(owner)).toEqual({ synced: 0, remaining: 0 });
+  expect(confirmReceipt).not.toHaveBeenCalled();
+  expect(await listOperationalMutations(owner)).toEqual([expect.objectContaining({
+    operationId: old.operationId, mutation: old.mutation, status: 'reconciled',
+    reconciliation: expect.objectContaining({ receiptFingerprint: 'a'.repeat(64) }),
+  })]);
+});
+test('receipt review cannot acknowledge another receipt or a changed session', async () => {
+  const old = await enqueueOperationalMutation(owner, { kind: 'receipt.confirm', payload: { receiptId: 'receipt-1' } });
+  await expect(reconcileReceiptOperations(owner, 'other', [old.operationId], 'a'.repeat(64), () => true)).rejects.toThrow();
+  await expect(reconcileReceiptOperations(owner, 'receipt-1', [old.operationId], 'a'.repeat(64), () => false)).rejects.toThrow();
+  expect((await listOperationalMutations(owner))[0].status).toBe('queued');
+});
+test('reconciliation only covers the explicitly reviewed operations', async () => {
+  const old = await enqueueOperationalMutation(owner, { kind: 'receipt.confirm', payload: { receiptId: 'receipt-1' } });
+  const newer = await enqueueOperationalMutation(owner, { kind: 'receipt.item', payload: { receiptId: 'receipt-1', itemId: 'i', quantityReceived: 2 } });
+  await reconcileReceiptOperations(owner, 'receipt-1', [old.operationId], 'a'.repeat(64), () => true);
+  expect((await listOperationalMutations(owner)).find((item) => item.operationId === newer.operationId)?.status).toBe('queued');
+});
+test('an unreadable queue is preserved and cannot be replaced by a new operation', async () => {
+  const key = 'offline_operational_queue_v1:tenant-1:user-1';
+  await AsyncStorage.setItem(key, '{broken');
+  await expect(enqueueOperationalMutation(owner, { kind: 'receipt.confirm', payload: { receiptId: 'receipt-1' } })).rejects.toThrow();
+  expect(await AsyncStorage.getItem(key)).toBe('{broken');
 });

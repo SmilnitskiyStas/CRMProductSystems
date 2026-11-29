@@ -24,7 +24,7 @@ export function formatLeadDate(iso: string): string {
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div style={{ display: "grid", gridTemplateColumns: "120px 1fr", gap: 12, padding: "6px 0" }}>
-      <span style={{ color: "#6B7280", fontSize: 12 }}>{label}</span>
+      <span style={{ color: "var(--text-secondary)", fontSize: 12 }}>{label}</span>
       <span style={{ color: "#D1D5DB", fontSize: 13, wordBreak: "break-word" }}>{children}</span>
     </div>
   );
@@ -87,7 +87,7 @@ export function LeadDetailDrawer({
   const utm = [lead.utmSource, lead.utmMedium, lead.utmCampaign].filter(Boolean).join(" / ");
   const requestType = leadRequestType(lead);
   const beauty = isVerifiedBeauty(lead);
-  const dash = <span style={{ color: "#4B5563" }}>—</span>;
+  const dash = <span style={{ color: "hsl(var(--muted-foreground))" }}>—</span>;
 
   return (
     <DetailDrawer
@@ -136,7 +136,7 @@ export function LeadDetailDrawer({
             {lead.message}
           </p>
         ) : (
-          <span style={{ color: "#6B7280", fontSize: 13 }}>{t("noMessage")}</span>
+          <span style={{ color: "var(--text-secondary)", fontSize: 13 }}>{t("noMessage")}</span>
         )}
       </Section>
 
@@ -151,7 +151,7 @@ export function LeadDetailDrawer({
         {beauty && (
           <Field label={t("beautyBusiness")}>
             {lead.beautyTenantName ?? dash}
-            {lead.beautyTenantSlug ? <span style={{ color: "#6B7280" }}> ({lead.beautyTenantSlug})</span> : null}
+            {lead.beautyTenantSlug ? <span style={{ color: "var(--text-secondary)" }}> ({lead.beautyTenantSlug})</span> : null}
           </Field>
         )}
         <Field label={t("fieldPage")}>{lead.pageUrl ? <SafeLink value={lead.pageUrl} /> : dash}</Field>

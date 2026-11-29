@@ -39,6 +39,9 @@ export interface ProductStockDto {
   lastCheckedAt: string;
   pricePurchase: number | null;
   priceRetail: number | null;
+  storeRetailPrice?: number | null;
+  storeDiscountedPrice?: number | null;
+  storeTimeZone?: string | null;
   defaultReimbursementType: "fixed" | "percent" | null;
   defaultReimbursementValue: number | null;
 }
@@ -95,7 +98,7 @@ export const STATUS_COLOR: Record<BatchStatus, { bg: string; text: string; dot: 
   warning: { bg: "#2D2208", text: "#FBBF24", dot: "#F59E0B" },
   critical: { bg: "#2D0F0F", text: "#F87171", dot: "#EF4444" },
   expired: { bg: "#1F0A0A", text: "#DC2626", dot: "#B91C1C" },
-  sold_out: { bg: "#111827", text: "#6B7280", dot: "#4B5563" },
-  archived: { bg: "#111827", text: "#6B7280", dot: "#4B5563" },
+  sold_out: { bg: "#111827", text: "var(--text-secondary)", dot: "#4B5563" },
+  archived: { bg: "#111827", text: "var(--text-secondary)", dot: "#4B5563" },
   needs_verification: { bg: "#1E1B2E", text: "#A78BFA", dot: "#7C3AED" },
 };

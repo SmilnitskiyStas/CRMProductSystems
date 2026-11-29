@@ -59,6 +59,7 @@ public static class TenantRoleCapabilities
 
     /// <summary>Read-only access to every GET on AnalyticsController (the whole controller is read-only).</summary>
     public const string AnalyticsView = "analytics.view";
+    public const string ConsumerAppAnalyticsView = "consumer_app.analytics.view";
 
     /// <summary>
     /// Widens <c>AnalyticsAuthorization.CanViewMargin</c>'s (backend/ShelfGuard.Infrastructure/
@@ -166,7 +167,7 @@ public static class TenantRoleCapabilities
     [
         LabelsPreview, LabelsTemplatesManage, LabelsPrint, LabelsBulk, LabelsAudit, LabelsPrintersManage, PricingView, PricingManage, ProductionView, ProductionManage, ProductionComplete, ProductionCancel, AiAssistantUse,
         UsersManage, SchedulesManage,
-        AnalyticsView, AnalyticsViewMargin, IntegrationsView, IntegrationsManage,
+        AnalyticsView, AnalyticsViewMargin, ConsumerAppAnalyticsView, IntegrationsView, IntegrationsManage,
         TenantUserPermissions.LegalEntitiesManage,
         OrdersManage, SuppliersView, SuppliersManage, ReceiptsView,
         AiOrdersView, AiOrdersManage,
@@ -205,6 +206,7 @@ public static class TenantRoleCapabilities
         new("Бухгалтер / Фінансист",
         [
             new(AnalyticsView, "Перегляд аналітики"),
+            new(ConsumerAppAnalyticsView, "Перегляд аналітики мобільного застосунку"),
             new(AnalyticsViewMargin, "Перегляд маржі/собівартості в аналітиці"),
             new(IntegrationsView, "Перегляд інтеграцій"),
             new(IntegrationsManage, "Керування інтеграціями"),

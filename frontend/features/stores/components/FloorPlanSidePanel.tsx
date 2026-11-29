@@ -36,7 +36,7 @@ export function FloorPlanSidePanel({ zones, layout, counts, selectedZoneId, onAd
             </Btn>
           </div>
         ) : (
-          <p style={{ color: "#6B7280", fontSize: 12, margin: 0, lineHeight: 1.5 }}>
+          <p style={{ color: "var(--text-secondary)", fontSize: 12, margin: 0, lineHeight: 1.5 }}>
             {t("toolsHint")}
           </p>
         )}
@@ -45,7 +45,7 @@ export function FloorPlanSidePanel({ zones, layout, counts, selectedZoneId, onAd
       {/* Unplaced zones */}
       <Panel title={t("unplacedTitle", { count: unplaced.length })}>
         {unplaced.length === 0 ? (
-          <p style={{ color: "#6B7280", fontSize: 12, margin: 0 }}>{t("allZonesPlaced")}</p>
+          <p style={{ color: "var(--text-secondary)", fontSize: 12, margin: 0 }}>{t("allZonesPlaced")}</p>
         ) : (
           <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
             {unplaced.map((zone) => (
@@ -98,7 +98,7 @@ export function FloorPlanSidePanel({ zones, layout, counts, selectedZoneId, onAd
             );
           })}
         </div>
-        <p style={{ color: "#4B5563", fontSize: 11, marginTop: 10, marginBottom: 0, lineHeight: 1.5 }}>
+        <p style={{ color: "hsl(var(--muted-foreground))", fontSize: 11, marginTop: 10, marginBottom: 0, lineHeight: 1.5 }}>
           {t("legendHint")}
         </p>
       </Panel>
@@ -106,7 +106,7 @@ export function FloorPlanSidePanel({ zones, layout, counts, selectedZoneId, onAd
       {/* Placed zone statuses */}
       <Panel title={t("placedTitle")}>
         {layout.zones.length === 0 ? (
-          <p style={{ color: "#6B7280", fontSize: 12, margin: 0 }}>—</p>
+          <p style={{ color: "var(--text-secondary)", fontSize: 12, margin: 0 }}>—</p>
         ) : (
           <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
             {layout.zones.map((p) => {

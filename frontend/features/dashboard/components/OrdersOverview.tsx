@@ -27,11 +27,11 @@ function Tile({
         borderRadius: 10, padding: "12px 14px", display: "flex", flexDirection: "column", gap: 4,
       }}
     >
-      <span style={{ display: "flex", alignItems: "center", gap: 6, color: "#6B7280", fontSize: 11, textTransform: "uppercase", letterSpacing: "0.05em" }}>
+      <span style={{ display: "flex", alignItems: "center", gap: 6, color: "var(--text-secondary)", fontSize: 11, textTransform: "uppercase", letterSpacing: "0.05em" }}>
         <span style={{ color }}>{icon}</span>{label}
       </span>
       <span style={{ color, fontSize: 24, fontWeight: 700, fontFamily: "monospace", lineHeight: 1.1 }}>{count ?? "—"}</span>
-      <span style={{ color: "#4B5563", fontSize: 11 }}>
+      <span style={{ color: "hsl(var(--muted-foreground))", fontSize: 11 }}>
         {quantity != null ? `${quantity.toLocaleString(undefined, { maximumFractionDigits: 0 })} ${unitsLabel}` : " "}
       </span>
     </Link>
@@ -88,14 +88,14 @@ export function OrdersOverview() {
           label={t("delayed")}
           count={summary?.overdue}
           quantity={summary?.overdueQuantity}
-          color={summary && summary.overdue > 0 ? "#F87171" : "#4B5563"}
+          color={summary && summary.overdue > 0 ? "#F87171" : "hsl(var(--muted-foreground))"}
           unitsLabel={t("units")}
         />
       </div>
 
       {delayed && delayed.items.length > 0 && (
         <div>
-          <div style={{ color: "#6B7280", fontSize: 11, textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 6 }}>
+          <div style={{ color: "var(--text-secondary)", fontSize: 11, textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 6 }}>
             {t("delayedList")}
           </div>
           <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
@@ -110,9 +110,9 @@ export function OrdersOverview() {
               >
                 <span style={{ color: "#E8EDF5", fontWeight: 600, flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                   {o.counterparty ?? t("noSupplier")}
-                  {o.number && <span style={{ color: "#4B5563", fontFamily: "monospace", fontWeight: 400 }}> · {o.number}</span>}
+                  {o.number && <span style={{ color: "hsl(var(--muted-foreground))", fontFamily: "monospace", fontWeight: 400 }}> · {o.number}</span>}
                 </span>
-                <span style={{ color: "#6B7280", whiteSpace: "nowrap" }}>{o.storeName ?? ""}</span>
+                <span style={{ color: "var(--text-secondary)", whiteSpace: "nowrap" }}>{o.storeName ?? ""}</span>
                 <span style={{ color: "#9CA3AF", fontFamily: "monospace", whiteSpace: "nowrap" }}>
                   {o.totalQuantity.toLocaleString(intl, { maximumFractionDigits: 0 })} {t("units")}
                 </span>
@@ -126,7 +126,7 @@ export function OrdersOverview() {
       )}
 
       {summary && summary.open === 0 && (
-        <p style={{ color: "#4B5563", fontSize: 12, margin: "10px 0 0" }}>{t("none")}</p>
+        <p style={{ color: "hsl(var(--muted-foreground))", fontSize: 12, margin: "10px 0 0" }}>{t("none")}</p>
       )}
     </div>
   );

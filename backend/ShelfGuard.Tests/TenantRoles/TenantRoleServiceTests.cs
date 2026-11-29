@@ -22,6 +22,30 @@ public sealed class TenantRoleServiceTests
 
     public TenantRoleServiceTests() => _sut = new TenantRoleService(_repo);
 
+    [Fact]
+    public async Task UpdatingAnalyticsDirectionsDistinguishesEmptyInheritAndOmitted()
+    {
+        var saved = TenantRole.Create(_tenantId, "Production", [], null);
+        _repo.GetByIdAsync(_tenantId, saved.Id, Arg.Any<CancellationToken>()).Returns(saved);
+
+        var (restricted, _) = await _sut.UpdateAsync(_tenantId, saved.Id,
+            new("Production", [], AnalyticsDirections: [AnalyticsDirections.Production]));
+        Assert.Equal(AnalyticsDirections.Production, Assert.Single(restricted!.AnalyticsDirections!));
+
+        var (unchanged, _) = await _sut.UpdateAsync(_tenantId, saved.Id, new("Production", []));
+        Assert.Equal(AnalyticsDirections.Production, Assert.Single(unchanged!.AnalyticsDirections!));
+
+        var (empty, _) = await _sut.UpdateAsync(_tenantId, saved.Id, new("Production", [], AnalyticsDirections: []));
+        Assert.Empty(empty!.AnalyticsDirections!);
+
+        var (inherited, _) = await _sut.UpdateAsync(_tenantId, saved.Id, new("Production", [], ResetAnalyticsDirections: true));
+        Assert.Null(inherited!.AnalyticsDirections);
+
+        var (invalid, error) = await _sut.UpdateAsync(_tenantId, saved.Id, new("Production", [], AnalyticsDirections: ["invalid"]));
+        Assert.Null(invalid);
+        Assert.NotNull(error);
+    }
+
     // ── Create ───────────────────────────────────────────────────────────
 
     [Fact]
@@ -231,7 +255,7 @@ public sealed class TenantRoleServiceTests
     // ── Tab catalog (TASK-391b; hierarchy + item-level keys since TASK-398) ─
 
     [Fact]
-    public void GetTabCatalog_FlattenedGroupAndItemKeys_MatchAll_WithLabels()
+    public void GetTabCatalog_FlattenedGroupAndItemKeys_MatchCurrentKeys_WithLabels()
     {
         var catalog = _sut.GetTabCatalog();
 
@@ -239,7 +263,7 @@ public sealed class TenantRoleServiceTests
         var itemKeys = catalog.SelectMany(g => g.Items).Select(i => i.Key);
         var flatKeys = groupKeys.Concat(itemKeys).Distinct().ToList();
 
-        Assert.Equal(TenantRoleTabs.All.OrderBy(k => k, StringComparer.Ordinal),
+        Assert.Equal(TenantRoleTabs.All.Except(TenantRoleTabs.LegacyAnalyticsKeys).OrderBy(k => k, StringComparer.Ordinal),
             flatKeys.OrderBy(k => k, StringComparer.Ordinal));
         Assert.All(catalog, g => Assert.False(string.IsNullOrWhiteSpace(g.GroupLabelUa)));
         Assert.All(catalog.SelectMany(g => g.Items), i => Assert.False(string.IsNullOrWhiteSpace(i.LabelUa)));

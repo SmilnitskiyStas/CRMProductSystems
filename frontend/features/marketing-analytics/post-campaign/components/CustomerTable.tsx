@@ -103,7 +103,7 @@ export function CustomerTable({ segmentId, storeIds, data, isLoading, sortBy, so
       cellStyle: { color: "#9CA3AF", fontSize: 11.5, whiteSpace: "nowrap" },
       render: (r) => (
         <>
-          {r.segmentBeforeLabelUa} <span style={{ color: "#4B5563" }}>→</span> <span style={{ color: "#E8EDF5" }}>{r.segmentAfterLabelUa}</span>
+          {r.segmentBeforeLabelUa} <span style={{ color: "hsl(var(--muted-foreground))" }}>→</span> <span style={{ color: "#E8EDF5" }}>{r.segmentAfterLabelUa}</span>
         </>
       ),
     },
@@ -114,8 +114,8 @@ export function CustomerTable({ segmentId, storeIds, data, isLoading, sortBy, so
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: 12 }}>
         <div>
           <div style={{ color: "#E8EDF5", fontSize: 15, fontWeight: 700 }}>{t("title")}</div>
-          <div style={{ color: "#6B7280", fontSize: 12, marginTop: 3 }}>{t("subtitle")}</div>
-          {data && <div style={{ color: "#6B7280", fontSize: 12, marginTop: 3 }}>{t("totalCount", { count: data.totalCount })}</div>}
+          <div style={{ color: "var(--text-secondary)", fontSize: 12, marginTop: 3 }}>{t("subtitle")}</div>
+          {data && <div style={{ color: "var(--text-secondary)", fontSize: 12, marginTop: 3 }}>{t("totalCount", { count: data.totalCount })}</div>}
         </div>
         {data && data.totalCount > 0 && (
           <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
@@ -134,9 +134,9 @@ export function CustomerTable({ segmentId, storeIds, data, isLoading, sortBy, so
       </div>
 
       {isLoading || !data ? (
-        <div style={{ color: "#4B5563", fontSize: 13, padding: "24px 0", textAlign: "center" }}>{t("loading")}</div>
+        <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 13, padding: "24px 0", textAlign: "center" }}>{t("loading")}</div>
       ) : data.rows.length === 0 ? (
-        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 10, padding: "36px 20px", color: "#4B5563", textAlign: "center" }}>
+        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 10, padding: "36px 20px", color: "hsl(var(--muted-foreground))", textAlign: "center" }}>
           <Users size={30} strokeWidth={1.5} />
           <div style={{ color: "#9CA3AF", fontSize: 14, fontWeight: 600 }}>{t("empty")}</div>
         </div>

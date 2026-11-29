@@ -69,7 +69,7 @@ export function PriceAudienceCards({ audiences, selectedAudience, onSelect }: Pr
             </div>
 
             <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11, marginTop: 2 }}>
-              <span style={{ color: "#4B5563" }}>{t("ltvLabel")}</span>
+              <span style={{ color: "hsl(var(--muted-foreground))" }}>{t("ltvLabel")}</span>
               <span style={{ color: "#9CA3AF", fontFamily: "monospace" }}>
                 {a.averageLtv.toLocaleString(intlLocale, { maximumFractionDigits: 0 })} ₴
               </span>
@@ -79,7 +79,7 @@ export function PriceAudienceCards({ audiences, selectedAudience, onSelect }: Pr
       })}
 
       {audiences.length > 0 && (
-        <p style={{ gridColumn: "1 / -1", color: "#4B5563", fontSize: 12, margin: "2px 0 0" }}>{t("percentBasisHint")}</p>
+        <p style={{ gridColumn: "1 / -1", color: "hsl(var(--muted-foreground))", fontSize: 12, margin: "2px 0 0" }}>{t("percentBasisHint")}</p>
       )}
     </div>
   );

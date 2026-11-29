@@ -30,7 +30,7 @@ export function StatsCards({ stats, isLoading, compare }: Props) {
     { label: t("safe"), key: "safe", color: "#22c55e", bg: "#0d2818", bgHover: "#112f1c", border: "#166534", dot: "#22c55e" },
     { label: t("warning"), key: "warning", color: "#f59e0b", bg: "#261c05", bgHover: "#2e2006", border: "#854d0e", dot: "#f59e0b" },
     { label: t("critical"), key: "critical", color: "#ef4444", bg: "#2a0a0a", bgHover: "#310c0c", border: "#991b1b", dot: "#ef4444" },
-    { label: t("expired"), key: "expired", color: "#6b7280", bg: "#141414", bgHover: "#1a1a1a", border: "#374151", dot: "#6b7280" },
+    { label: t("expired"), key: "expired", color: "var(--text-secondary)", bg: "#141414", bgHover: "#1a1a1a", border: "#374151", dot: "#6b7280" },
   ];
 
   return (
@@ -77,7 +77,7 @@ export function StatsCards({ stats, isLoading, compare }: Props) {
               )}
             </div>
             <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 6 }}>
-              <span style={{ color: "#4B5563", fontSize: 12 }}>{tCard("unitLabel")}</span>
+              <span style={{ color: "hsl(var(--muted-foreground))", fontSize: 12 }}>{tCard("unitLabel")}</span>
               {!isLoading && <TrendIndicator current={current} previous={previous} size="sm" />}
             </div>
           </Link>

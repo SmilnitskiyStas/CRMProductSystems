@@ -19,10 +19,11 @@ export interface QueuedOperationalMutation {
   operationId: string;
   owner: Owner;
   mutation: OperationalMutation;
-  status: 'queued' | 'syncing' | 'failed' | 'uncertain';
+  status: 'queued' | 'syncing' | 'failed' | 'uncertain' | 'reconciled';
   attempts: number;
   createdAt: string;
   message?: string;
+  reconciliation?: { reviewedAt: string; receiptFingerprint: string };
 }
 
 const PREFIX = 'offline_operational_queue_v1';
@@ -35,8 +36,9 @@ async function read(key: string): Promise<QueuedOperationalMutation[]> {
   try {
     const raw = await AsyncStorage.getItem(key);
     const value: unknown = raw ? JSON.parse(raw) : [];
-    return Array.isArray(value) ? value as QueuedOperationalMutation[] : [];
-  } catch { return []; }
+    if (!Array.isArray(value)) throw new Error('Invalid operational queue');
+    return value as QueuedOperationalMutation[];
+  } catch { throw new Error('Не вдалося прочитати збережені операції. Чергу не змінено.'); }
 }
 async function write(key: string, queue: QueuedOperationalMutation[]) {
   if (queue.length) await AsyncStorage.setItem(key, JSON.stringify(queue));
@@ -88,6 +90,25 @@ async function send(item: QueuedOperationalMutation) {
   }
 }
 
+/** Explicit review of server data; preserve original local requests, never resend them. */
+export async function reconcileReceiptOperations(owner: Owner, receiptId: string, operationIds: string[], fingerprint: string, isCurrent: () => boolean) {
+  if (!/^[0-9a-f]{64}$/.test(fingerprint) || !operationIds.length) throw new Error('Receipt review required');
+  const key = keyFor(owner);
+  return serialized(key, async () => {
+    const queue = await read(key);
+    if (!isCurrent()) throw new Error('Session changed');
+    const selected = queue.filter((item) => operationIds.includes(item.operationId));
+    if (selected.length !== operationIds.length || selected.some((item) => item.owner.tenantId !== owner.tenantId || item.owner.userId !== owner.userId
+        || item.status === 'syncing' || !['receipt.item', 'receipt.confirm'].includes(item.mutation.kind)
+        || !('receiptId' in item.mutation.payload) || item.mutation.payload.receiptId !== receiptId)) throw new Error('Queue changed; review again');
+    for (const item of selected) {
+      item.status = 'reconciled'; item.message = 'Поточний стан накладної переглянуто оператором; старий запит повторно не надсилається.';
+      item.reconciliation = { reviewedAt: new Date().toISOString(), receiptFingerprint: fingerprint };
+    }
+    await write(key, queue);
+  });
+}
+
 export async function syncOperationalMutations(owner: Owner) {
   const key = keyFor(owner);
   return serialized(key, async () => {
@@ -114,7 +135,7 @@ export async function syncOperationalMutations(owner: Owner) {
       }
       await write(key, queue);
     }
-    return { synced, remaining: queue.length };
+    return { synced, remaining: queue.filter((item) => item.status !== 'reconciled').length };
   });
 }
 

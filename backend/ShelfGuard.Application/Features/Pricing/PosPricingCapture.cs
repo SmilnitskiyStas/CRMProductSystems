@@ -24,7 +24,8 @@ public sealed record PricingArchivedDecision(int Version, string Policy, string 
     IReadOnlyList<PricingLineSource> Lines, IReadOnlyList<PricingRuleSource> Rules, BasketLoyalty? Loyalty,
     PricingLoyaltySource? LoyaltySource, bool? FirstPurchaseEligible, decimal? BalanceAfter,
     IReadOnlyList<PricingBonusEffect> BonusEffects, IReadOnlyList<PricingBonusConsumption> ConsumedLots,
-    decimal RedemptionWithoutLots, BasketPricingResult Result);
+    decimal RedemptionWithoutLots, BasketPricingResult Result,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] BasketBenefit? Benefit = null);
 
 /// <summary>Detached pricing evidence. Never holds cost, barcodes, proof tokens, customer/member identities or tracked entities.</summary>
 public sealed class PosPricingCapture(DateTime at, string channel, bool frozenBase, bool frozenPromotions)
@@ -41,6 +42,7 @@ public sealed class PosPricingCapture(DateTime at, string channel, bool frozenBa
     public void Consumed(LoyaltyBonusLot lot, decimal amount) => consumed.Add(new(lot.Id, amount, lot.RemainingAmount, lot.ExpiresAt));
     public string LoyaltyContextOrigin { get; set; } = "server-acceptance";
     public bool? FirstPurchaseEligible { get; set; }
+    public BasketBenefit? Benefit { get; init; }
     public void Line(string name, string unit, string? proofHash, BasketPricingLine input, PosBasePriceDecision? basis = null)
         => lines.Add(new(name, unit, proofHash, input, basis));
     public void Promotions(IReadOnlyList<PublishedPromotionRuleRow> published, string? timeZone)
@@ -65,10 +67,10 @@ public sealed class PosPricingCapture(DateTime at, string channel, bool frozenBa
         var gross = segments.Sum(i => i.Gross);
         var result = new BasketPricingResult(segments, applications.Select(a => new BasketRuleApplication(a.RuleId,
             a.VersionId, a.Units, a.DiscountAmount)).ToArray(), gross, redeemed, gross - tx.TotalAmount,
-            tx.TotalAmount, tx.TaxAmount, accrued);
+            tx.TotalAmount, tx.TaxAmount, accrued, tx.BenefitDiscountAmount);
         var payload = JsonSerializer.Serialize(new PricingArchivedDecision(1, CompatibilityBasket.Policy, channel,
             at, frozenBase, frozenPromotions, LoyaltyContextOrigin, zone, lines, rules, loyalty, source,
-            FirstPurchaseEligible, balanceAfter, effects, consumed, redeemed - consumed.Sum(c => c.Amount), result), Json);
+            FirstPurchaseEligible, balanceAfter, effects, consumed, redeemed - consumed.Sum(c => c.Amount), result, Benefit), Json);
         return new() { TenantId = tx.TenantId, StoreId = tx.StoreId, TransactionId = tx.Id, Channel = channel,
             EvaluatedAt = at, Payload = payload, ContentHash = Hash(payload) };
     }

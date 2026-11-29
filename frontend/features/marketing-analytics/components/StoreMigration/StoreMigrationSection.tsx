@@ -46,7 +46,7 @@ function KpiCard({
         gap: 6,
       }}
     >
-      <div style={{ color: "#4B5563", fontSize: 12, fontWeight: 500, textTransform: "uppercase", letterSpacing: "0.05em" }}>
+      <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 12, fontWeight: 500, textTransform: "uppercase", letterSpacing: "0.05em" }}>
         {label}
       </div>
       <div
@@ -59,7 +59,7 @@ function KpiCard({
       >
         {value}
       </div>
-      {sub && <div style={{ color: "#4B5563", fontSize: 11 }}>{sub}</div>}
+      {sub && <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 11 }}>{sub}</div>}
     </div>
   );
 }
@@ -105,11 +105,11 @@ export function StoreMigrationSection({ filters, enabled }: Props) {
       <h2 style={sectionTitle}>{t("title")}</h2>
 
       {!multiStore ? (
-        <div style={{ color: "#4B5563", fontSize: 13 }}>{t("singleStoreNotice")}</div>
+        <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 13 }}>{t("singleStoreNotice")}</div>
       ) : isLoading ? (
-        <div style={{ color: "#4B5563", fontSize: 13 }}>{tCommon("loading")}</div>
+        <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 13 }}>{tCommon("loading")}</div>
       ) : !overview ? (
-        <div style={{ color: "#4B5563", fontSize: 13 }}>{t("noData")}</div>
+        <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 13 }}>{t("noData")}</div>
       ) : (
         <>
           <div

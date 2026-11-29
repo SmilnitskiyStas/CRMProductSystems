@@ -7,6 +7,7 @@ using ShelfGuard.Application.Features.Loyalty;
 using ShelfGuard.Application.Features.Loyalty.Dtos;
 using ShelfGuard.Application.Features.Pos;
 using ShelfGuard.Application.Services;
+using ShelfGuard.Domain.Entities;
 using Xunit;
 
 namespace ShelfGuard.Tests.Pos;
@@ -24,14 +25,15 @@ public sealed class LoyaltyCertificationControllerTests
         service.ResolveCodeAsync(tenant, actor, "code", Arg.Any<CancellationToken>()).Returns((resolved, null, null));
         service.ResolveNumericIdentifierAsync(tenant, "card", "123", Arg.Any<CancellationToken>()).Returns((resolved, null, null));
         var quotes = Substitute.For<IPosLoyaltyQuoteIssuer>();
-        quotes.ForResolvedAsync(tenant, register, member, Arg.Any<CancellationToken>()).Returns(new PosLoyaltyGrant(
+        var method = identifier ? PosLoyaltyIdentification.CardNumber : PosLoyaltyIdentification.MobileQr;
+        quotes.ForResolvedAsync(tenant, register, member, Arg.Any<CancellationToken>(), method).Returns(new PosLoyaltyGrant(
             "lo1.synthetic", DateTime.UtcNow.AddDays(14), Guid.NewGuid(), "Frozen", 25, true, null));
         var controller = new LoyaltyController(service, context, quotes) { ControllerContext = new() { HttpContext = new DefaultHttpContext {
             User = new ClaimsPrincipal(new ClaimsIdentity([new(ClaimTypes.NameIdentifier, actor.ToString()), new("register_id", register.ToString())], "synthetic")) } } };
         var result = identifier ? await controller.ResolveIdentifier(new("card", "123"), default) : await controller.ResolveCode(new("code"), default);
         var dto = Assert.IsType<ResolveLoyaltyCodeResult>(Assert.IsType<OkObjectResult>(result).Value);
         Assert.Equal("lo1.synthetic", dto.LoyaltySnapshot); Assert.Equal(25, dto.TierDiscountPercent);
-        await quotes.Received(1).ForResolvedAsync(tenant, register, member, Arg.Any<CancellationToken>());
+        await quotes.Received(1).ForResolvedAsync(tenant, register, member, Arg.Any<CancellationToken>(), method);
     }
 
     [Theory]

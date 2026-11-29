@@ -136,7 +136,7 @@ export function SupplierWeekGrid({ schedule, canManage }: Props) {
                 width: 140,
                 padding: "10px 12px",
                 textAlign: "left",
-                color: "#4B5563",
+                color: "hsl(var(--muted-foreground))",
                 fontSize: 12,
                 fontWeight: 600,
                 borderBottom: "1px solid #1F2937",
@@ -162,7 +162,7 @@ export function SupplierWeekGrid({ schedule, canManage }: Props) {
                   borderLeft: "1px solid #1F2937",
                 }}
               >
-                <span style={{ color: "#6B7280" }}>{t(`dayShort.${DAY_KEYS[i]}`)}</span>{" "}
+                <span style={{ color: "var(--text-secondary)" }}>{t(`dayShort.${DAY_KEYS[i]}`)}</span>{" "}
                 <span>{formatDay(date)}</span>
               </th>
             ))}
@@ -217,7 +217,7 @@ export function SupplierWeekGrid({ schedule, canManage }: Props) {
                               background: "transparent",
                               border: "1px dashed #374151",
                               borderRadius: 6,
-                              color: "#4B5563",
+                              color: "hsl(var(--muted-foreground))",
                               fontSize: 11,
                               cursor: "pointer",
                               padding: "3px 0",
@@ -229,7 +229,7 @@ export function SupplierWeekGrid({ schedule, canManage }: Props) {
                             }}
                             onMouseLeave={(e) => {
                               (e.currentTarget as HTMLElement).style.borderColor = "#374151";
-                              (e.currentTarget as HTMLElement).style.color = "#4B5563";
+                              (e.currentTarget as HTMLElement).style.color = "hsl(var(--muted-foreground))";
                             }}
                           >
                             <Plus size={11} style={{ display: "inline", verticalAlign: "middle" }} />
@@ -263,7 +263,7 @@ export function SupplierWeekGrid({ schedule, canManage }: Props) {
           style={{
             padding: "48px 0",
             textAlign: "center",
-            color: "#4B5563",
+            color: "hsl(var(--muted-foreground))",
             fontSize: 13,
           }}
         >

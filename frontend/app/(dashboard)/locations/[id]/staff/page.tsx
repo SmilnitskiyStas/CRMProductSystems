@@ -98,7 +98,7 @@ export default function LocationStaffPage() {
       render: (u) => (
         <div>
           <div style={{ color: "#E8EDF5", fontWeight: 600, fontSize: 13 }}>{u.fullName}</div>
-          <div style={{ color: "#6B7280", fontSize: 11 }}>{u.email}</div>
+          <div style={{ color: "var(--text-secondary)", fontSize: 11 }}>{u.email}</div>
         </div>
       ),
     },
@@ -108,7 +108,7 @@ export default function LocationStaffPage() {
       key: "status",
       header: t("colStatus"),
       render: (u) => (
-        <span style={{ color: u.isActive ? "#22c55e" : "#6B7280", fontSize: 12, fontWeight: 600 }}>
+        <span style={{ color: u.isActive ? "#22c55e" : "var(--text-secondary)", fontSize: 12, fontWeight: 600 }}>
           {u.isActive ? t("active") : t("inactive")}
         </span>
       ),
@@ -116,7 +116,7 @@ export default function LocationStaffPage() {
     {
       key: "last",
       header: t("colLastActive"),
-      cellStyle: { color: "#6B7280", fontSize: 12 },
+      cellStyle: { color: "var(--text-secondary)", fontSize: 12 },
       render: (u) => (u.lastActiveAt ? new Date(u.lastActiveAt).toLocaleString(intlLocale) : "—"),
     },
     {
@@ -145,7 +145,7 @@ export default function LocationStaffPage() {
       <PageHeader title={t("title", { name: location?.name ?? "…" })} subtitle={t("hint")} />
 
       {!canView ? (
-        <div style={{ color: "#6B7280", fontSize: 13 }}>{t("noAccess")}</div>
+        <div style={{ color: "var(--text-secondary)", fontSize: 13 }}>{t("noAccess")}</div>
       ) : (
         <>
           <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
@@ -165,7 +165,7 @@ export default function LocationStaffPage() {
             {canEdit && (
               <div style={{ marginLeft: "auto", display: "flex", gap: 8, alignItems: "center" }}>
                 {candidates.length === 0 ? (
-                  <span style={{ color: "#6B7280", fontSize: 12 }}>{t("noCandidates")}</span>
+                  <span style={{ color: "var(--text-secondary)", fontSize: 12 }}>{t("noCandidates")}</span>
                 ) : (
                   <LocationsMultiSelectDropdown
                     locations={candidates.map((u) => ({ id: u.id, name: `${u.fullName} — ${getRoleLabel(tRoles, u.role)}` }))}

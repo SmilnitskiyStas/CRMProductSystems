@@ -184,7 +184,7 @@ function Inner({ initial, initialDetail }: { initial: WizardState; initialDetail
                   fontWeight: 600,
                   background: active ? "#1D3461" : "transparent",
                   border: `1px solid ${active ? "#3B82F6" : "#1F2937"}`,
-                  color: active ? "#BFDBFE" : done ? "#4ADE80" : "#6B7280",
+                  color: active ? "#BFDBFE" : done ? "#4ADE80" : "var(--text-secondary)",
                 }}
               >
                 <span>{done ? <Check size={13} /> : n}</span>
@@ -196,7 +196,7 @@ function Inner({ initial, initialDetail }: { initial: WizardState; initialDetail
 
         <div style={{ ...cardStyle, padding: 24 }}>
           <h2 style={{ color: "#E8EDF5", fontSize: 17, fontWeight: 700, margin: "0 0 4px" }}>{t(`steps.${STEP_KEYS[step - 1]}`)}</h2>
-          <p style={{ color: "#6B7280", fontSize: 13, margin: "0 0 18px" }}>{t(`stepHelp.${STEP_KEYS[step - 1]}`)}</p>
+          <p style={{ color: "var(--text-secondary)", fontSize: 13, margin: "0 0 18px" }}>{t(`stepHelp.${STEP_KEYS[step - 1]}`)}</p>
 
           {step === 1 && <StepType state={state} patch={patch} />}
           {step === 2 && <StepTargets state={state} patch={patch} />}
@@ -262,7 +262,7 @@ function Inner({ initial, initialDetail }: { initial: WizardState; initialDetail
                   {new Date(v.createdAt).toLocaleString("uk-UA")}
                   {v.createdByName ? ` - ${v.createdByName}` : ""}
                 </div>
-                {v.changeComment && <div style={{ color: "#6B7280" }}>{v.changeComment}</div>}
+                {v.changeComment && <div style={{ color: "var(--text-secondary)" }}>{v.changeComment}</div>}
               </div>
             ))}
           </div>
@@ -306,10 +306,10 @@ export function RuleWizard({ ruleId }: { ruleId?: string }) {
   }, [me?.role, primaryStoreId, locations]);
 
   if (!ruleId) {
-    if (meLoading || locsLoading) return <div style={{ color: "#6B7280" }}>{t("loading")}</div>;
+    if (meLoading || locsLoading) return <div style={{ color: "var(--text-secondary)" }}>{t("loading")}</div>;
     return <Inner initial={newInitial} initialDetail={null} />;
   }
-  if (isLoading || (detail && (catsLoading || itemsLoading))) return <div style={{ color: "#6B7280" }}>{t("loading")}</div>;
+  if (isLoading || (detail && (catsLoading || itemsLoading))) return <div style={{ color: "var(--text-secondary)" }}>{t("loading")}</div>;
   if (error || !detail || !initial) return <Note tone="error">{error?.message ?? t("notFound")}</Note>;
   return <Inner key={detail.id} initial={initial} initialDetail={detail} />;
 }

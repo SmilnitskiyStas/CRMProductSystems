@@ -85,7 +85,7 @@ function StatCard({
     >
       <div
         style={{
-          color: "#4B5563",
+          color: "hsl(var(--muted-foreground))",
           display: "flex",
           alignItems: "center",
           paddingTop: 2,
@@ -95,11 +95,11 @@ function StatCard({
         {icon}
       </div>
       <div style={{ minWidth: 0 }}>
-        <div style={{ color: "#4B5563", fontSize: 11, marginBottom: 4 }}>{label}</div>
+        <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 11, marginBottom: 4 }}>{label}</div>
         <div style={{ color: "#E8EDF5", fontSize: 13, fontWeight: 600, wordBreak: "break-word" }}>
           {value}
         </div>
-        {sub && <div style={{ color: "#4B5563", fontSize: 11, marginTop: 2 }}>{sub}</div>}
+        {sub && <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 11, marginTop: 2 }}>{sub}</div>}
       </div>
     </div>
   );
@@ -156,7 +156,7 @@ export default function ReceiptDetailPage() {
 
   if (isLoading) {
     return (
-      <div style={{ padding: 40, textAlign: "center", color: "#4B5563", fontSize: 13 }}>
+      <div style={{ padding: 40, textAlign: "center", color: "hsl(var(--muted-foreground))", fontSize: 13 }}>
         {tCommon("loading")}
       </div>
     );
@@ -259,7 +259,7 @@ export default function ReceiptDetailPage() {
     {
       key: "barcode",
       header: tDetail("headers.barcode"),
-      cellStyle: { fontFamily: "monospace", fontSize: 11, color: "#4B5563" },
+      cellStyle: { fontFamily: "monospace", fontSize: 11, color: "hsl(var(--muted-foreground))" },
       render: (item) => item.productBarcode ?? "—",
     },
     {
@@ -409,6 +409,12 @@ export default function ReceiptDetailPage() {
       {receive.error instanceof ApiError && <p role="alert" style={{ color: "#F87171" }}>{tDetail(
         (receive.error.body as { code?: string } | undefined)?.code === "receipt_receiving_storage" ? "receivingStorage" : "receivingFailed")}</p>}
 
+      {receivingPending && <p role="status" style={{ color: "#FBBF24" }}>{tDetail("receivingUncertain")}</p>}
+      {updateItems.error instanceof Error && <p role="alert" style={{ color: "#F87171" }}>{updateItems.error.message}</p>}
+      {reviewRequired && <button onClick={async () => { const result = await reloadReceipt(); if (!result.error) { setEdits({}); setReviewRequired(false); } }}>{tDetail("reviewReceiving")}</button>}
+      {receive.error instanceof ApiError && <p role="alert" style={{ color: "#F87171" }}>{tDetail(
+        (receive.error.body as { code?: string } | undefined)?.code === "receipt_receiving_storage" ? "receivingStorage" : "receivingFailed")}</p>}
+
       {/* ── Info cards ─────────────────────────────────────────────────── */}
       <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
         <StatCard
@@ -449,7 +455,7 @@ export default function ReceiptDetailPage() {
             <span style={{ color: "#9CA3AF", fontSize: 13, fontWeight: 500 }}>
               {tDetail("progress")}
             </span>
-            <span style={{ color: allProcessed ? "#4ADE80" : "#6B7280", fontSize: 13, fontWeight: 600 }}>
+            <span style={{ color: allProcessed ? "#4ADE80" : "var(--text-secondary)", fontSize: 13, fontWeight: 600 }}>
               {processedCount} / {receipt.items.length}
             </span>
           </div>
@@ -493,7 +499,7 @@ export default function ReceiptDetailPage() {
             padding: "14px 18px",
           }}
         >
-          <div style={{ color: "#4B5563", fontSize: 11, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 6 }}>
+          <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 11, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 6 }}>
             {t("drawer.notes")}
           </div>
           <div style={{ color: "#9CA3AF", fontSize: 13 }}>{receipt.notes}</div>

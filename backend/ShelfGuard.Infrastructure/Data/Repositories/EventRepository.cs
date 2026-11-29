@@ -39,6 +39,13 @@ public sealed class EventRepository : IEventRepository
             .Include(e => e.Stores)
             .FirstOrDefaultAsync(e => e.Id == id, ct);
 
+    public async Task LockForUpdateAsync(Guid id, CancellationToken ct = default)
+    {
+        if (_db.Database.IsNpgsql())
+            await _db.Database.ExecuteSqlInterpolatedAsync(
+                $"SELECT 1 FROM demand_events WHERE \"Id\" = {id} FOR UPDATE", ct);
+    }
+
     public async Task<List<DemandEvent>> GetCandidatesForDateAsync(
         Guid storeId, DateOnly date, CancellationToken ct = default)
     {

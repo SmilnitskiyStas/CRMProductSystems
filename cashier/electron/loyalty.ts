@@ -3,11 +3,16 @@ import type { HttpResponse } from './http';
 
 /** Wire shape of ResolveLoyaltyCodeResult (tier fields added by the backend, nullable). */
 export interface LoyaltyResolveWire {
-  membershipId: string;
+  loyaltySnapshot?: string | null;
+  loyaltySnapshotExpiresAt?: string | null;
+  loyaltyEnabled?: boolean | null;
+  membershipId?: string | null;
+  loyaltyIdentificationProof?: string;
+  loyaltyIdentificationExpiresAt?: string;
   customerId: string | null;
   customerName: string | null;
   maskedPhone: string | null;
-  balance: number;
+  balance?: number;
   tierId?: string | null;
   tierName?: string | null;
   tierDiscountPercent?: number | null;
@@ -49,11 +54,16 @@ export function mapLoyaltyError(res: Pick<HttpResponse<unknown>, 'status' | 'net
 
 export function mapLoyaltyMember(w: LoyaltyResolveWire): LoyaltyMember {
   return {
-    membershipId: w.membershipId,
+    membershipId: w.membershipId ?? null,
+    ...(w.loyaltyIdentificationProof && w.loyaltyIdentificationExpiresAt
+      ? { loyaltyIdentificationProof: w.loyaltyIdentificationProof, loyaltyIdentificationExpiresAt: w.loyaltyIdentificationExpiresAt }
+      : {}),
+    ...(w.loyaltySnapshot !== undefined ? { loyaltySnapshot: w.loyaltySnapshot,
+      loyaltySnapshotExpiresAt: w.loyaltySnapshotExpiresAt ?? null, loyaltyEnabled: w.loyaltyEnabled ?? null } : {}),
     customerId: w.customerId ?? null,
     customerName: w.customerName ?? null,
     maskedPhone: w.maskedPhone ?? null,
-    balance: w.balance,
+    balance: w.balance ?? 0,
     tierId: w.tierId ?? null,
     tierName: w.tierName ?? null,
     tierDiscountPercent: w.tierDiscountPercent ?? null,
@@ -61,7 +71,9 @@ export function mapLoyaltyMember(w: LoyaltyResolveWire): LoyaltyMember {
 }
 
 export function toLoyaltyResult(res: HttpResponse<LoyaltyResolveWire>, kind: LoyaltyLookup): Result<LoyaltyMember> {
-  if (!res.networkError && res.status === 200 && res.body?.membershipId) {
+  if (!res.networkError && res.status === 200 && res.body &&
+    (res.body.membershipId || (res.body.customerId && res.body.loyaltyIdentificationProof &&
+      res.body.loyaltyIdentificationExpiresAt))) {
     return { ok: true, data: mapLoyaltyMember(res.body) };
   }
   return { ok: false, error: mapLoyaltyError(res, kind) };

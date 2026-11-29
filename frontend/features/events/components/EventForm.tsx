@@ -4,14 +4,10 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useTranslations } from "next-intl";
-import { Modal } from "@/components/ui/Modal";
-import { Btn } from "@/components/ui/Btn";
 import type { StoreDto as Store } from "@/features/stores/types";
 import { LocationsMultiSelectDropdown } from "@/features/users/components/LocationsMultiSelectDropdown";
 import { EVENT_TYPES, getEventTypeLabel, type DemandEvent, type EventType, type UpsertEventPayload } from "../types";
-import { useAddCoefficient, useUpdateCoefficient } from "../hooks/useEvents";
-import { toast } from "sonner";
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 
 // Zod .min(1, message) messages need translated text, so the schema is built once per
 // render inside the component (see `useMemo(() => buildSchema(t), [t])` below) — mirrors
@@ -31,6 +27,14 @@ function buildSchema(t: ReturnType<typeof useTranslations>) {
       isRecurring: z.boolean(),
       notes: z.string().optional(),
     })
+    .refine((v) => v.scope !== "store" || !!v.storeId, {
+      message: t("validationStoresRequired"),
+      path: ["storeId"],
+    })
+    .refine((v) => v.endsAt >= v.startsAt, {
+      message: t("validationDateOrder"),
+      path: ["endsAt"],
+    })
     .refine((v) => v.scope !== "stores" || (v.storeIds && v.storeIds.length > 0), {
       message: t("validationStoresRequired"),
       path: ["storeIds"],
@@ -44,9 +48,7 @@ interface Props {
   initialDate?: string;
   stores: Store[];
   isPending: boolean;
-  onClose: () => void;
   onSubmit: (payload: UpsertEventPayload) => void;
-  onDelete?: (id: string) => void;
 }
 
 const inputStyle: React.CSSProperties = {
@@ -61,10 +63,9 @@ const labelStyle: React.CSSProperties = {
 
 const errStyle: React.CSSProperties = { color: "#F87171", fontSize: 11, marginTop: 3 };
 
-export function EventForm({ event, initialDate, stores, isPending, onClose, onSubmit, onDelete }: Props) {
+export function EventForm({ event, initialDate, stores, isPending, onSubmit }: Props) {
   const t = useTranslations("Dashboard.events.eventForm");
   const tTypes = useTranslations("Dashboard.events.types");
-  const isEditing = event !== null;
 
   const schema = useMemo(() => buildSchema(t), [t]);
 
@@ -86,6 +87,7 @@ export function EventForm({ event, initialDate, stores, isPending, onClose, onSu
   });
 
   const scope = watch("scope");
+  const storeId = watch("storeId") ?? "";
   const storeIds = watch("storeIds") ?? [];
 
   function toggleStoreId(id: string) {
@@ -108,26 +110,26 @@ export function EventForm({ event, initialDate, stores, isPending, onClose, onSu
   }
 
   return (
-    <Modal title={isEditing ? t("editTitle") : t("createTitle")} onClose={onClose} width={560}>
-      <form onSubmit={handleSubmit(submit)} style={{ display: "grid", gap: 14 }}>
+    <form id="event-settings-form" onSubmit={handleSubmit(submit)}>
+      <fieldset disabled={isPending} className="grid min-w-0 gap-3.5">
         <div>
-          <label style={labelStyle}>{t("nameLabel")}</label>
-          <input {...register("name")} style={inputStyle} placeholder={t("namePlaceholder")} />
+          <label htmlFor="event-name" style={labelStyle}>{t("nameLabel")}</label>
+          <input id="event-name" {...register("name")} style={inputStyle} placeholder={t("namePlaceholder")} />
           {errors.name && <div style={errStyle}>{errors.name.message}</div>}
         </div>
 
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
           <div>
-            <label style={labelStyle}>{t("typeLabel")}</label>
-            <select {...register("eventType")} style={inputStyle}>
+            <label htmlFor="event-eventType" style={labelStyle}>{t("typeLabel")}</label>
+            <select id="event-eventType" {...register("eventType")} style={inputStyle}>
               {EVENT_TYPES.map((value) => (
                 <option key={value} value={value}>{getEventTypeLabel(tTypes, value)}</option>
               ))}
             </select>
           </div>
           <div>
-            <label style={labelStyle}>{t("scopeLabel")}</label>
-            <select {...register("scope")} style={inputStyle}>
+            <label htmlFor="event-scope" style={labelStyle}>{t("scopeLabel")}</label>
+            <select id="event-scope" {...register("scope")} style={inputStyle}>
               <option value="network">{t("scopeNetworkOption")}</option>
               <option value="store">{t("scopeStoreOption")}</option>
               <option value="stores">{t("scopeStoresOption")}</option>
@@ -137,11 +139,12 @@ export function EventForm({ event, initialDate, stores, isPending, onClose, onSu
 
         {scope === "store" && (
           <div>
-            <label style={labelStyle}>{t("storeLabel")}</label>
-            <select {...register("storeId")} style={inputStyle}>
+            <label htmlFor="event-storeId" style={labelStyle}>{t("storeLabel")}</label>
+            <select id="event-storeId" {...register("storeId")} value={storeId} style={inputStyle}>
               <option value="">{t("storePlaceholder")}</option>
               {stores.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
             </select>
+            {errors.storeId && <div style={errStyle}>{errors.storeId.message}</div>}
           </div>
         )}
 
@@ -162,13 +165,13 @@ export function EventForm({ event, initialDate, stores, isPending, onClose, onSu
 
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
           <div>
-            <label style={labelStyle}>{t("startsAtLabel")}</label>
-            <input type="date" {...register("startsAt")} style={inputStyle} />
+            <label htmlFor="event-startsAt" style={labelStyle}>{t("startsAtLabel")}</label>
+            <input type="date" id="event-startsAt" {...register("startsAt")} style={inputStyle} />
             {errors.startsAt && <div style={errStyle}>{errors.startsAt.message}</div>}
           </div>
           <div>
-            <label style={labelStyle}>{t("endsAtLabel")}</label>
-            <input type="date" {...register("endsAt")} style={inputStyle} />
+            <label htmlFor="event-endsAt" style={labelStyle}>{t("endsAtLabel")}</label>
+            <input type="date" id="event-endsAt" {...register("endsAt")} style={inputStyle} />
             {errors.endsAt && <div style={errStyle}>{errors.endsAt.message}</div>}
           </div>
         </div>
@@ -179,92 +182,11 @@ export function EventForm({ event, initialDate, stores, isPending, onClose, onSu
         </label>
 
         <div>
-          <label style={labelStyle}>{t("notesLabel")}</label>
-          <input {...register("notes")} style={inputStyle} placeholder={t("notesPlaceholder")} />
+          <label htmlFor="event-notes" style={labelStyle}>{t("notesLabel")}</label>
+          <input id="event-notes" {...register("notes")} style={inputStyle} placeholder={t("notesPlaceholder")} />
         </div>
 
-        {isEditing && <CoefficientEditor event={event} />}
-
-        <div style={{ display: "flex", justifyContent: "space-between", marginTop: 6 }}>
-          <div>
-            {isEditing && onDelete && (
-              <Btn variant="danger" type="button" onClick={() => onDelete(event.id)}>
-                {t("deleteButton")}
-              </Btn>
-            )}
-          </div>
-          <div style={{ display: "flex", gap: 10 }}>
-            <Btn variant="ghost" type="button" onClick={onClose}>{t("cancelButton")}</Btn>
-            <Btn type="submit" disabled={isPending}>
-              {isPending ? t("savingButton") : t("saveButton")}
-            </Btn>
-          </div>
-        </div>
-      </form>
-    </Modal>
-  );
-}
-
-const COEFFICIENT_SCOPE_TYPES = ["category", "segment", "product"] as const;
-
-/** Inline editor for event order-multipliers. Category/segment pickers — follow-up. */
-function CoefficientEditor({ event }: { event: DemandEvent }) {
-  const t = useTranslations("Dashboard.events.eventForm.coefficientEditor");
-  const addCoef = useAddCoefficient();
-  const updateCoef = useUpdateCoefficient();
-  const [newK, setNewK] = useState("1.5");
-  const [newScope, setNewScope] = useState("category");
-
-  return (
-    <div style={{ background: "#111827", border: "1px solid #1F2937", borderRadius: 8, padding: 12 }}>
-      <div style={{ color: "#9CA3AF", fontSize: 12, fontWeight: 600, marginBottom: 8 }}>
-        {t("title", { count: event.coefficients.length })}
-      </div>
-
-      {event.coefficients.map((c) => (
-        <div key={c.id} style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 6 }}>
-          <span style={{ color: "#6B7280", fontSize: 12, width: 90 }}>
-            {t.has(`scopeTypes.${c.scopeType}`) ? t(`scopeTypes.${c.scopeType}`) : c.scopeType}
-          </span>
-          <span style={{ color: "#4B5563", fontSize: 10, fontFamily: "monospace", flex: 1 }}>
-            {c.scopeId ? c.scopeId.slice(0, 8) : t("unbound")}
-          </span>
-          <input
-            type="number" step="0.1" min={0.01} max={10} defaultValue={c.coefficient}
-            onBlur={(e) => {
-              const v = Number(e.target.value);
-              if (v !== c.coefficient && v > 0) {
-                updateCoef.mutate(
-                  { eventId: event.id, coefId: c.id, coefficient: v },
-                  { onSuccess: () => toast.success(t("toastUpdated")), onError: (err) => toast.error(err.message) },
-                );
-              }
-            }}
-            style={{ ...inputStyle, width: 80, padding: "4px 8px" }}
-          />
-        </div>
-      ))}
-
-      <div style={{ display: "flex", gap: 8, marginTop: 10 }}>
-        <select value={newScope} onChange={(e) => setNewScope(e.target.value)}
-          style={{ ...inputStyle, width: 110, padding: "4px 8px" }}>
-          {COEFFICIENT_SCOPE_TYPES.map((scopeType) => (
-            <option key={scopeType} value={scopeType}>{t(`scopeTypes.${scopeType}`)}</option>
-          ))}
-        </select>
-        <input type="number" step="0.1" min={0.01} max={10} value={newK}
-          onChange={(e) => setNewK(e.target.value)}
-          style={{ ...inputStyle, width: 80, padding: "4px 8px" }} />
-        <Btn size="sm" variant="ghost" type="button"
-          onClick={() =>
-            addCoef.mutate(
-              { eventId: event.id, payload: { scopeType: newScope, scopeId: null, coefficient: Number(newK) } },
-              { onSuccess: () => toast.success(t("toastAdded")), onError: (err) => toast.error(err.message) },
-            )
-          }>
-          {t("addButton")}
-        </Btn>
-      </div>
-    </div>
+      </fieldset>
+    </form>
   );
 }

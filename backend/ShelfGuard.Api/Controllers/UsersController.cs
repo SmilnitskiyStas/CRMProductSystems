@@ -79,7 +79,7 @@ public sealed class UsersController : ControllerBase
 
     /// <summary>Creates a new user (invite). Store manager and above, or a "users.manage" TenantRole capability holder.</summary>
     [HttpPost("invite")]
-    [RequireRecentMfa]
+    [RequireRecentMfaIfEnrolled]
     [Authorize(Policy = AppPolicies.StoreManagerOrUsersManage)]
     [ProducesResponseType(typeof(UserDto), StatusCodes.Status201Created)]
     [ProducesResponseType(typeof(object), StatusCodes.Status400BadRequest)]

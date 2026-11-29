@@ -37,7 +37,7 @@ export function HorizonToggle() {
                 border: `1px solid ${active ? "#3B82F6" : "#1F2937"}`,
                 cursor: "pointer",
                 background: active ? "#1D3461" : "#0D1117",
-                color: active ? "#93C5FD" : "#6B7280",
+                color: active ? "#93C5FD" : "var(--text-secondary)",
               }}
             >
               {t(h === "InPeriod" ? "inPeriod" : "allTime")}
@@ -45,7 +45,7 @@ export function HorizonToggle() {
           );
         })}
       </div>
-      <p style={{ color: "#4B5563", fontSize: 12, margin: 0, maxWidth: 480 }}>
+      <p style={{ color: "hsl(var(--muted-foreground))", fontSize: 12, margin: 0, maxWidth: 480 }}>
         {t(horizon === "InPeriod" ? "inPeriodHint" : "allTimeHint")}
       </p>
     </div>

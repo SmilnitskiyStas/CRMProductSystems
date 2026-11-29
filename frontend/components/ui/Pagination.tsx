@@ -1,6 +1,9 @@
 "use client";
 
+import { useRef } from "react";
 import { useTranslations } from "next-intl";
+import { Btn } from "./Btn";
+import { filterInputStyle } from "./fieldStyles";
 
 /**
  * Generic prev/next + "page X / Y" + total-count-label pagination footer, in the existing
@@ -24,20 +27,30 @@ export function Pagination({
 }) {
   const t = useTranslations("Common");
   const totalLabel = t("totalLabel", { count: totalCount });
+  const pageInputRef = useRef<HTMLInputElement>(null);
+
+  function jumpToPage() {
+    const input = pageInputRef.current;
+    if (!input?.reportValidity()) return;
+    const targetPage = input.valueAsNumber;
+    input.value = "";
+    if (targetPage !== page) onPageChange(targetPage);
+  }
 
   if (totalPages <= 1) {
     return (
-      <div style={{ color: "#4B5563", fontSize: 12, marginTop: 10, textAlign: "right" }}>
+      <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 12, marginTop: 10, textAlign: "right" }}>
         {totalLabel}
       </div>
     );
   }
 
   return (
-    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginTop: 14 }}>
-      <span style={{ color: "#4B5563", fontSize: 12 }}>{totalLabel}</span>
-      <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
+    <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center", justifyContent: "space-between", marginTop: 14 }}>
+      <span style={{ color: "hsl(var(--muted-foreground))", fontSize: 12 }}>{totalLabel}</span>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 6, alignItems: "center" }}>
         <button
+          type="button"
           disabled={page <= 1}
           onClick={() => onPageChange(page - 1)}
           style={{
@@ -52,8 +65,9 @@ export function Pagination({
         >
           {t("prev")}
         </button>
-        <span style={{ color: "#6B7280", fontSize: 12 }}>{t("pageOf", { page, totalPages })}</span>
+        <span style={{ color: "var(--text-secondary)", fontSize: 12 }}>{t("pageOf", { page, totalPages })}</span>
         <button
+          type="button"
           disabled={page >= totalPages}
           onClick={() => onPageChange(page + 1)}
           style={{
@@ -68,6 +82,29 @@ export function Pagination({
         >
           {t("next")}
         </button>
+        <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
+          <input
+            key={page}
+            ref={pageInputRef}
+            type="number"
+            inputMode="numeric"
+            min={1}
+            max={totalPages}
+            step={1}
+            required
+            aria-label={t("pageNumber")}
+            placeholder={String(page)}
+            onKeyDown={(event) => {
+              if (event.key !== "Enter") return;
+              event.preventDefault();
+              jumpToPage();
+            }}
+            style={{ ...filterInputStyle, width: "calc(4ch + 18px)", fontSize: 12, padding: "5px 8px" }}
+          />
+          <Btn variant="ghost" size="sm" aria-label={t("goToPage")} onClick={jumpToPage}>
+            {t("goToPageButton")}
+          </Btn>
+        </div>
       </div>
     </div>
   );

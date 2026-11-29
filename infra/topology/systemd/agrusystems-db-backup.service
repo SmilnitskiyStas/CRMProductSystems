@@ -1,0 +1,11 @@
+[Unit]
+Description=AgruSystems database backup on BACKUP
+After=docker.service network-online.target
+Requires=docker.service
+OnFailure=agrusystems-alert.service
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /opt/agrusystems/infra/topology/backup/maintenance.py backup --role backup --env-file /etc/agrusystems/shelfguard/backup.env
+TimeoutStartSec=3h
+Nice=10
+UMask=0077

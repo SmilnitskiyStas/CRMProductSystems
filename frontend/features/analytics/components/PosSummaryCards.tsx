@@ -39,7 +39,7 @@ function KpiCard({
         gap: 6,
       }}
     >
-      <div style={{ color: "#4B5563", fontSize: 12, fontWeight: 500, textTransform: "uppercase", letterSpacing: "0.05em" }}>
+      <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 12, fontWeight: 500, textTransform: "uppercase", letterSpacing: "0.05em" }}>
         {label}
       </div>
       <div style={{ color: color ?? "#E8EDF5", fontSize: 26, fontWeight: 700, fontFamily: "monospace", lineHeight: 1.1 }}>
@@ -49,7 +49,7 @@ function KpiCard({
         <TrendIndicator current={current} previous={previous ?? null} format={format} size="sm" />
       )}
       {sub && (
-        <div style={{ color: "#4B5563", fontSize: 11 }}>{sub}</div>
+        <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 11 }}>{sub}</div>
       )}
     </div>
   );

@@ -1,0 +1,20 @@
+# Transitional repository BEFORE a dedicated BACKUP host exists.
+# Use this config with the pgBackRest-enabled PostgreSQL image on the current host.
+[global]
+repo1-type=s3
+repo1-path=/shelfguard
+repo1-s3-bucket=REPLACE
+repo1-s3-endpoint=REPLACE
+repo1-s3-region=REPLACE
+repo1-s3-key=REPLACE
+repo1-s3-key-secret=REPLACE
+repo1-cipher-type=aes-256-cbc
+repo1-cipher-pass=REPLACE_WITH_SEPARATE_BACKUP_ENCRYPTION_SECRET
+repo1-retention-full=4
+process-max=1
+log-level-console=warn
+log-level-file=off
+[shelfguard]
+pg1-path=/var/lib/postgresql/data
+pg1-socket-path=/var/run/postgresql
+pg1-user=postgres

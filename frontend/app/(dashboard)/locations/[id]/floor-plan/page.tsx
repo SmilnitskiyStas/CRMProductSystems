@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { PanelRightClose, PanelRightOpen, Save } from "lucide-react";
@@ -8,18 +8,19 @@ import { useTranslations } from "next-intl";
 import { Btn } from "@/components/ui/Btn";
 import { PageContainer } from "@/components/ui/PageContainer";
 import { PageHeader } from "@/components/ui/PageHeader";
-import { filterInputStyle } from "@/components/ui/fieldStyles";
 import { FloorPlanCanvas } from "@/features/locations/components/FloorPlanCanvas";
 import { FloorPlanSidePanel } from "@/features/locations/components/FloorPlanSidePanel";
 import { ZoneDialog } from "@/features/locations/components/ZoneDialog";
-import { useLocation, useLocations } from "@/features/locations/hooks/useLocations";
+import { useLocation } from "@/features/locations/hooks/useLocations";
+import { useStoreContext, useStoreScopeReady } from "@/lib/useStoreContext";
 import {
   parseFloorPlan,
+  parseShelfPlan,
   useUpdateFloorPlan,
   useUploadFloorPlanBackground,
   useZoneStatusCounts,
 } from "@/features/locations/hooks/useFloorPlan";
-import { PLAN_MAX_BYTES, prepareFloorPlanFile } from "@/features/locations/lib/floorPlanBackground";
+import { PLAN_MAX_BYTES, PLAN_MAX_SOURCE_BYTES, prepareFloorPlanFile } from "@/features/locations/lib/floorPlanBackground";
 import type { FloorPlanLayout, LocationZoneDto } from "@/features/locations/types";
 
 const DEFAULT_W = 160;
@@ -36,7 +37,10 @@ export default function FloorPlanPage() {
   const router = useRouter();
   const locationId = params.id;
 
-  const { data: locations } = useLocations();
+  const selectedStoreIds = useStoreContext((s) => s.selectedStoreIds);
+  const storeScopeReady = useStoreScopeReady();
+  const activeLocationRef = useRef(locationId);
+  activeLocationRef.current = locationId;
   const { data: location, isLoading } = useLocation(locationId);
   const { data: counts } = useZoneStatusCounts(locationId);
   const updateFloorPlan = useUpdateFloorPlan(locationId);
@@ -49,6 +53,12 @@ export default function FloorPlanPage() {
   const [dirty, setDirty] = useState(false);
   const [showZoneDialog, setShowZoneDialog] = useState(false);
   const [panelCollapsed, setPanelCollapsed] = useState(false);
+
+  useEffect(() => {
+    if (storeScopeReady && selectedStoreIds.length > 0 && !selectedStoreIds.includes(locationId)) {
+      router.replace(`/locations/${selectedStoreIds[0]}/floor-plan`);
+    }
+  }, [storeScopeReady, selectedStoreIds, locationId, router]);
 
   useEffect(() => {
     if (location) {
@@ -79,12 +89,14 @@ export default function FloorPlanPage() {
     }));
   }
 
-  function handleAdd(zoneId: string) {
+  function handleAdd(zoneId: string, createdZone?: LocationZoneDto) {
+    const zone = createdZone ?? zones.find((z) => z.id === zoneId);
+    const equipment = zone ? parseShelfPlan(zone.position).equipment : undefined;
     patchLayout((prev) => {
       const n = prev.zones.length;
       // Over a real plan, new objects start small so they can be dragged onto the drawn shapes.
       const w = prev.background ? COMPACT_W : DEFAULT_W;
-      const h = prev.background ? COMPACT_H : DEFAULT_H;
+      const h = equipment ? Math.max(20, Math.round(w * equipment.depthCm / equipment.widthCm)) : prev.background ? COMPACT_H : DEFAULT_H;
       const x = prev.grid * 2 + (n % 4) * (w + prev.grid);
       const y = prev.grid * 2 + Math.floor(n / 4) * (h + prev.grid);
       return { ...prev, zones: [...prev.zones, { zoneId, x, y, w, h }] };
@@ -102,8 +114,8 @@ export default function FloorPlanPage() {
   }
 
   async function handleUploadBackground(file: File) {
-    if (file.size > PLAN_MAX_BYTES * 2) {
-      toast.error(t("backgroundTooBig"));
+    if (file.size > PLAN_MAX_SOURCE_BYTES) {
+      toast.error(t("backgroundSourceTooBig"));
       return;
     }
     setPreparingPlan(true);
@@ -117,6 +129,7 @@ export default function FloorPlanPage() {
         file: prepared.blob,
         fileName: prepared.fileName,
       });
+      if (activeLocationRef.current !== locationId) return;
       patchLayout((prev) => {
         // Adapt canvas height to the image aspect ratio (width kept), snapped to the grid.
         const h = Math.round((prev.canvasW * prepared.naturalH) / prepared.naturalW / prev.grid) * prev.grid;
@@ -149,7 +162,7 @@ export default function FloorPlanPage() {
 
   function handleZoneCreated(zone: LocationZoneDto) {
     setShowZoneDialog(false);
-    handleAdd(zone.id);
+    handleAdd(zone.id, zone);
   }
 
   function handleOpenShelves(zoneId: string) {
@@ -198,19 +211,6 @@ export default function FloorPlanPage() {
         }
         actions={
           <>
-            {locations && locations.length > 1 && (
-              <select
-                value={locationId}
-                onChange={(e) => router.replace(`/locations/${e.target.value}/floor-plan`)}
-                style={filterInputStyle}
-              >
-                {locations.map((loc) => (
-                  <option key={loc.id} value={loc.id}>
-                    {loc.name}
-                  </option>
-                ))}
-              </select>
-            )}
             <Btn
               variant="ghost"
               icon={panelCollapsed ? <PanelRightOpen size={15} /> : <PanelRightClose size={15} />}
@@ -232,7 +232,7 @@ export default function FloorPlanPage() {
 
       {/* Canvas + side panel */}
       {isLoading || !layout ? (
-        <div style={{ color: "#4B5563", fontSize: 13, textAlign: "center", padding: "48px 0" }}>
+        <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 13, textAlign: "center", padding: "48px 0" }}>
           {tCommon("loading")}
         </div>
       ) : (

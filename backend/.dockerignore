@@ -1,0 +1,17 @@
+**/bin
+**/obj
+**/.refactor-obj*
+**/.build-check*
+**/.test-check*
+**/.obj-check*
+**/.catalog-obj*
+**/node_modules
+**/TestResults
+**/.vs
+**/appsettings.Secrets.json
+**/appsettings.Development.json
+**/appsettings.*.local.json
+**/wwwroot/uploads
+**/private-uploads
+**/*.log
+.env*

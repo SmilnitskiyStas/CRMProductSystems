@@ -46,7 +46,7 @@ function ReviewStatsWidget() {
         <span style={{ color: "#E8EDF5", fontSize: 15, fontWeight: 700 }}>
           {stats.averageRating != null ? stats.averageRating.toFixed(1) : "—"}
         </span>
-        <span style={{ color: "#6B7280", fontSize: 13 }}>{t("totalLabel", { count: stats.total })}</span>
+        <span style={{ color: "var(--text-secondary)", fontSize: 13 }}>{t("totalLabel", { count: stats.total })}</span>
         <span style={{ color: "#34D399", fontSize: 13 }}>{t("positiveLabel", { count: stats.positive })}</span>
         <span style={{ color: "#9CA3AF", fontSize: 13 }}>{t("neutralLabel", { count: stats.neutral })}</span>
         <span style={{ color: "#F87171", fontSize: 13 }}>{t("negativeLabel", { count: stats.negative })}</span>
@@ -102,7 +102,7 @@ function ReviewReplyBlock({ review }: { review: CabinetReview }) {
           </span>
           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
             {review.repliedAt && (
-              <span style={{ color: "#4B5563", fontSize: 11 }}>
+              <span style={{ color: "hsl(var(--muted-foreground))", fontSize: 11 }}>
                 {new Date(review.repliedAt).toLocaleDateString(intlLocale)}
               </span>
             )}
@@ -219,7 +219,7 @@ export function CabinetReviews() {
         <span style={{ color: "#E8EDF5", fontSize: 20, fontWeight: 700 }}>
           {metrics?.rating != null ? metrics.rating.toFixed(1) : "—"}
         </span>
-        <span style={{ color: "#6B7280", fontSize: 13 }}>
+        <span style={{ color: "var(--text-secondary)", fontSize: 13 }}>
           {t("reviewCount", { count: data?.total ?? 0 })}
         </span>
       </div>
@@ -233,7 +233,7 @@ export function CabinetReviews() {
           style={{
             textAlign: "center",
             padding: "48px 0",
-            color: "#4B5563",
+            color: "hsl(var(--muted-foreground))",
             fontSize: 14,
             background: "#111827",
             border: "1px solid #1F2937",
@@ -263,7 +263,7 @@ export function CabinetReviews() {
                   {review.rating}/5
                 </span>
                 <span style={{ color: "#9CA3AF", fontSize: 12 }}>{review.reviewerName}</span>
-                <span style={{ color: "#4B5563", fontSize: 12, marginLeft: "auto" }}>
+                <span style={{ color: "hsl(var(--muted-foreground))", fontSize: 12, marginLeft: "auto" }}>
                   {new Date(review.createdAt).toLocaleDateString(intlLocale)}
                 </span>
               </div>

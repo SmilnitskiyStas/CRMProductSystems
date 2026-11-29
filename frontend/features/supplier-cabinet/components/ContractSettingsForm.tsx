@@ -122,7 +122,7 @@ function ImageUploadField({
           >
             {upload.isPending ? t("uploading") : imageUrl ? t("replaceButton") : t("uploadButton")}
           </Btn>
-          <div style={{ color: "#4B5563", fontSize: 11, marginTop: 6 }}>
+          <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 11, marginTop: 6 }}>
             {disabled ? disabledHint : t("uploadHint")}
           </div>
         </div>
@@ -189,7 +189,7 @@ export function ContractSettingsForm() {
   }
 
   if (isLoading) {
-    return <div style={{ color: "#4B5563", fontSize: 13 }}>{t("loading")}</div>;
+    return <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 13 }}>{t("loading")}</div>;
   }
 
   if (error && !notFilledYet) {
@@ -211,7 +211,7 @@ export function ContractSettingsForm() {
           maxWidth: 760,
         }}
       >
-        <p style={{ color: "#6B7280", fontSize: 13, margin: "0 0 18px" }}>
+        <p style={{ color: "var(--text-secondary)", fontSize: 13, margin: "0 0 18px" }}>
           {t("intro")}
         </p>
 

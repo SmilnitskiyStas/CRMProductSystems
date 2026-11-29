@@ -68,7 +68,7 @@ export function RangeFilter({ min, max, onChange, placeholder }: RangeFilterProp
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
       {placeholder && (
-        <span style={{ color: "#6B7280", fontSize: 12, whiteSpace: "nowrap" }}>{placeholder}</span>
+        <span style={{ color: "var(--text-secondary)", fontSize: 12, whiteSpace: "nowrap" }}>{placeholder}</span>
       )}
       <input
         type="number"
@@ -81,7 +81,7 @@ export function RangeFilter({ min, max, onChange, placeholder }: RangeFilterProp
         }}
         style={inputStyle}
       />
-      <span style={{ color: "#4B5563" }}>–</span>
+      <span style={{ color: "hsl(var(--muted-foreground))" }}>–</span>
       <input
         type="number"
         inputMode="decimal"

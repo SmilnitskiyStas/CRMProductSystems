@@ -35,7 +35,7 @@ const labelStyle: React.CSSProperties = {
 };
 
 const hintStyle: React.CSSProperties = {
-  color: "#4B5563",
+  color: "hsl(var(--muted-foreground))",
   fontSize: 12,
   margin: 0,
   lineHeight: 1.5,
@@ -350,7 +350,7 @@ export function TwoFactorSection() {
           </>
         ) : (
           <>
-            <ShieldOff size={16} color="#6B7280" />
+            <ShieldOff size={16} color="var(--text-secondary)" />
             <span style={{ color: "#9CA3AF", fontSize: 13, fontWeight: 600 }}>{t("idleDisabledLabel")}</span>
           </>
         )}

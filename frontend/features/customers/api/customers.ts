@@ -23,6 +23,14 @@ export const customersApi = {
     return api.get<CustomerDetail>(`/api/customers/${id}`);
   },
 
+  getPhysicalCard(id: string) {
+    return api.get<{ code: string | null }>(`/api/customers/${id}/physical-card`);
+  },
+
+  setPhysicalCard(id: string, code: string | null) {
+    return api.put<{ code: string | null }>(`/api/customers/${id}/physical-card`, { code });
+  },
+
   /** Purchase analytics for the customer page (totals, stores, monthly trend, top products). */
   getActivity(id: string): Promise<CustomerActivity> {
     return api.get<CustomerActivity>(`/api/customers/${id}/activity`);

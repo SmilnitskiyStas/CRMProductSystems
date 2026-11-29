@@ -31,10 +31,10 @@ export function TermChips() {
             fontSize: 12.5,
           }}
         >
-          {term.kind === "Category" ? <TagIcon size={11} color="#60A5FA" /> : <Type size={11} color="#6B7280" />}
+          {term.kind === "Category" ? <TagIcon size={11} color="#60A5FA" /> : <Type size={11} color="var(--text-secondary)" />}
           <span>{term.kind === "Category" ? term.categoryName : term.text}</span>
           {term.kind === "Category" && term.categoryItemCount != null && (
-            <span style={{ color: "#4B5563" }}>· {t("categoryItemCount", { count: term.categoryItemCount })}</span>
+            <span style={{ color: "hsl(var(--muted-foreground))" }}>· {t("categoryItemCount", { count: term.categoryItemCount })}</span>
           )}
           <button
             type="button"

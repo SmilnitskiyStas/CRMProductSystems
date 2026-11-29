@@ -43,7 +43,7 @@ export function SupplierProfileForm() {
   }, [data]);
 
   const hintStyle: React.CSSProperties = {
-    color: "#6B7280",
+    color: "var(--text-secondary)",
     fontSize: 11,
     margin: "-2px 0 6px",
   };
@@ -83,7 +83,7 @@ export function SupplierProfileForm() {
 
   if (isLoading) {
     return (
-      <div style={{ color: "#4B5563", fontSize: 13, padding: "16px 0" }}>
+      <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 13, padding: "16px 0" }}>
         {t("loading")}
       </div>
     );
@@ -103,7 +103,7 @@ export function SupplierProfileForm() {
         <h2 style={{ color: "#E8EDF5", fontSize: 16, fontWeight: 600, margin: 0 }}>
           {t("title")}
         </h2>
-        <p style={{ color: "#4B5563", fontSize: 13, marginTop: 6 }}>
+        <p style={{ color: "hsl(var(--muted-foreground))", fontSize: 13, marginTop: 6 }}>
           {t("subtitle")}
         </p>
       </div>
@@ -142,7 +142,7 @@ export function SupplierProfileForm() {
       <CollapsibleSection title={t("categoryReadonlyLabel")} defaultOpen>
         <div
           style={{
-            color: categoryLabel ? "#E8EDF5" : "#6B7280",
+            color: categoryLabel ? "#E8EDF5" : "var(--text-secondary)",
             fontSize: 13,
           }}
         >
@@ -203,7 +203,7 @@ export function SupplierProfileForm() {
           <div style={{ color: "#E8EDF5", fontSize: 13, fontWeight: 600 }}>
             {t("visibleToggleTitle")}
           </div>
-          <div style={{ color: "#4B5563", fontSize: 12, marginTop: 3 }}>
+          <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 12, marginTop: 3 }}>
             {t("visibleToggleBody")}
           </div>
         </div>

@@ -54,7 +54,7 @@ const compactInputStyle: React.CSSProperties = {
 
 const miniLabelStyle: React.CSSProperties = {
   display: "block",
-  color: "#6B7280",
+  color: "var(--text-secondary)",
   fontSize: 10,
   marginBottom: 3,
 };
@@ -246,7 +246,7 @@ export function SupplierReceiptForm({ warehouseId, warehouseName, receiptId = nu
               <ReceiptStatusPill status={receipt.status} />
             </div>
           )}
-          <div style={{ color: "#6B7280", fontSize: 12 }}>
+          <div style={{ color: "var(--text-secondary)", fontSize: 12 }}>
             {t("warehouseLabel", { name: receipt?.warehouseName || warehouseName })}
           </div>
 
@@ -303,7 +303,7 @@ export function SupplierReceiptForm({ warehouseId, warehouseName, receiptId = nu
           )}
 
           {draftId && receiptLoading && !receipt && (
-            <div style={{ color: "#4B5563", fontSize: 13 }}>{t("loading")}</div>
+            <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 13 }}>{t("loading")}</div>
           )}
 
           {receipt && (
@@ -312,7 +312,7 @@ export function SupplierReceiptForm({ warehouseId, warehouseName, receiptId = nu
               <div>
                 <label style={labelStyle}>{t("linesSectionTitle", { count: savedLines.length })}</label>
                 {savedLines.length === 0 ? (
-                  <div style={{ color: "#4B5563", fontSize: 12, padding: "8px 0" }}>{t("noLinesYet")}</div>
+                  <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 12, padding: "8px 0" }}>{t("noLinesYet")}</div>
                 ) : (
                   <div
                     style={{
@@ -341,8 +341,8 @@ export function SupplierReceiptForm({ warehouseId, warehouseName, receiptId = nu
                             : t("expiryMissing")}
                         </span>
                         <span style={{ color: "#9CA3AF" }}>{num(line.quantity)}</span>
-                        <span style={{ color: "#6B7280" }}>{line.batchNumber || "—"}</span>
-                        <span style={{ color: "#6B7280" }}>
+                        <span style={{ color: "var(--text-secondary)" }}>{line.batchNumber || "—"}</span>
+                        <span style={{ color: "var(--text-secondary)" }}>
                           {line.unitCost != null ? num(line.unitCost) : "—"}
                         </span>
                         <span style={{ display: "flex", gap: 4, justifyContent: "flex-end" }}>
@@ -356,7 +356,7 @@ export function SupplierReceiptForm({ warehouseId, warehouseName, receiptId = nu
                                   background: "transparent",
                                   border: "1px solid #1F2937",
                                   borderRadius: 6,
-                                  color: "#6B7280",
+                                  color: "var(--text-secondary)",
                                   cursor: "pointer",
                                   padding: "3px 6px",
                                   display: "flex",
@@ -412,7 +412,7 @@ export function SupplierReceiptForm({ warehouseId, warehouseName, receiptId = nu
                       }}
                     >
                       {filteredCatalog.length === 0 ? (
-                        <div style={{ color: "#4B5563", fontSize: 12, padding: "10px 12px" }}>
+                        <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 12, padding: "10px 12px" }}>
                           {t("productSearchEmpty")}
                         </div>
                       ) : (
@@ -471,7 +471,7 @@ export function SupplierReceiptForm({ warehouseId, warehouseName, receiptId = nu
                                 style={{
                                   background: "transparent",
                                   border: "none",
-                                  color: "#6B7280",
+                                  color: "var(--text-secondary)",
                                   fontSize: 16,
                                   lineHeight: 1,
                                   cursor: "pointer",

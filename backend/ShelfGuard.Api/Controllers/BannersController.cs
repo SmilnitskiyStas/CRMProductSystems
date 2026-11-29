@@ -15,7 +15,7 @@ namespace ShelfGuard.Api.Controllers;
 /// </summary>
 [ApiController]
 [Route("api/banners")]
-[Authorize(Policy = AppPolicies.ConsumerAppManageOrCapability)]
+[Authorize]
 [RequireModule("mobile_app")] // TASK-674: "Застосунок" admin section
 public sealed class BannersController : ControllerBase
 {
@@ -29,6 +29,18 @@ public sealed class BannersController : ControllerBase
     }
 
     /// <summary>List banners for the current tenant. Supports ?locationId and ?activeOnly filters.</summary>
+    [HttpGet("analytics-content")]
+    [RequireAnalyticsReport(AnalyticsReport.MobileApp)]
+    public async Task<IActionResult> AnalyticsContent([FromServices] TenantAnalyticsAccess access, CancellationToken ct)
+    {
+        var scope = (await access.GetScopeAsync(ct))!;
+        var rows = await _service.GetAllAsync(scope.TenantId, new BannerListQuery(null, false), ct);
+        return Ok(rows.Where(row => scope.CanReadAnalyticsContent(row.LocationIds))
+            .Select(row => new AnalyticsContentItem(row.Id, row.Title, row.LifecycleStatus,
+                scope.AnalyticsContentLocations(row.LocationIds))));
+    }
+
+    [Authorize(Policy = AppPolicies.ConsumerAppManageOrCapability)]
     [HttpGet]
     [ProducesResponseType(typeof(IReadOnlyList<BannerDto>), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetAll(
@@ -43,6 +55,7 @@ public sealed class BannersController : ControllerBase
         return Ok(result);
     }
 
+    [Authorize(Policy = AppPolicies.ConsumerAppManageOrCapability)]
     [HttpGet("{id:guid}")]
     [ProducesResponseType(typeof(BannerDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -56,6 +69,7 @@ public sealed class BannersController : ControllerBase
     }
 
     /// <summary>Creates a banner and its location/product assignments in one transaction.</summary>
+    [Authorize(Policy = AppPolicies.ConsumerAppManageOrCapability)]
     [HttpPost]
     [ProducesResponseType(typeof(BannerDto), StatusCodes.Status201Created)]
     [ProducesResponseType(typeof(object), StatusCodes.Status400BadRequest)]
@@ -71,6 +85,7 @@ public sealed class BannersController : ControllerBase
     }
 
     /// <summary>Full replace, including locationIds/productIds.</summary>
+    [Authorize(Policy = AppPolicies.ConsumerAppManageOrCapability)]
     [HttpPut("{id:guid}")]
     [ProducesResponseType(typeof(BannerDto), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(object), StatusCodes.Status400BadRequest)]
@@ -88,6 +103,7 @@ public sealed class BannersController : ControllerBase
     }
 
     /// <summary>First-publish — sets PublishedAt (idempotent, no-op if already published).</summary>
+    [Authorize(Policy = AppPolicies.ConsumerAppManageOrCapability)]
     [HttpPost("{id:guid}/publish")]
     [ProducesResponseType(typeof(BannerDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -101,6 +117,7 @@ public sealed class BannersController : ControllerBase
     }
 
     /// <summary>Soft-hide — sets IsActive=false. Never a hard delete.</summary>
+    [Authorize(Policy = AppPolicies.ConsumerAppManageOrCapability)]
     [HttpDelete("{id:guid}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -114,6 +131,7 @@ public sealed class BannersController : ControllerBase
     }
 
     /// <summary>Uploads/replaces the banner's image. Same 5MB cap and format allowlist as ItemsController.UploadImage.</summary>
+    [Authorize(Policy = AppPolicies.ConsumerAppManageOrCapability)]
     [HttpPost("{id:guid}/image")]
     [ProducesResponseType(typeof(object), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(object), StatusCodes.Status400BadRequest)]
@@ -139,11 +157,13 @@ public sealed class BannersController : ControllerBase
     }
 
     /// <summary>Views/clicks/CTR aggregated from banner_events.</summary>
+    [RequireAnalyticsReport(AnalyticsReport.MobileApp)]
     [HttpGet("{id:guid}/analytics")]
     [ProducesResponseType(typeof(BannerAnalyticsDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> GetAnalytics(
         Guid id,
+        [FromServices] TenantAnalyticsAccess access,
         [FromQuery] DateTime? from = null,
         [FromQuery] DateTime? to = null,
         [FromQuery] Guid[]? storeIds = null,
@@ -157,6 +177,11 @@ public sealed class BannersController : ControllerBase
 
         var fromUtc = UtcDateRange.StartOfDay(from);
         var toExclusive = UtcDateRange.StartOfDay(to)?.AddDays(1);
+        if (await access.GetScopeAsync(ct) is { TenantWide: false } scope)
+        {
+            var (banner, _) = await _service.GetByIdAsync(tenantId.Value, id, ct);
+            if (banner is null || !scope.CanReadAnalyticsContent(banner.LocationIds)) return NotFound();
+        }
         var (analytics, error) = await _service.GetAnalyticsAsync(tenantId.Value, id, fromUtc, toExclusive, storeIds, ct);
         return analytics is null ? NotFound(new { error }) : Ok(analytics);
     }

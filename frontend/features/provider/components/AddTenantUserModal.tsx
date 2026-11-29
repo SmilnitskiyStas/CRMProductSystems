@@ -91,7 +91,7 @@ export function AddTenantUserModal({ tenantId, businessType, onClose, onCreated 
               {t("createdMessage", { email: createdUser.email })}
             </div>
             {isSupplier && (
-              <div style={{ color: "#6B7280", fontSize: 12 }}>
+              <div style={{ color: "var(--text-secondary)", fontSize: 12 }}>
                 {t("supplierLoginHint")}
               </div>
             )}
@@ -165,7 +165,7 @@ export function AddTenantUserModal({ tenantId, businessType, onClose, onCreated 
                 style={inputStyle}
               >
                 <div style={{ color: "#E8EDF5", fontSize: 13 }}>{t("roleSingleLabel", { role: roles[0].label })}</div>
-                <div style={{ color: "#6B7280", fontSize: 11, marginTop: 2 }}>{roles[0].description}</div>
+                <div style={{ color: "var(--text-secondary)", fontSize: 11, marginTop: 2 }}>{roles[0].description}</div>
               </div>
             )}
           </div>

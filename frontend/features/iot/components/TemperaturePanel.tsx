@@ -32,7 +32,7 @@ export function TemperaturePanel({ storeId, devices }: Props) {
 
   if (tempSensors.length === 0) {
     return (
-      <div style={{ background: "#161B26", border: "1px solid #1F2937", borderRadius: 12, padding: 24, color: "#4B5563", fontSize: 13, textAlign: "center" }}>
+      <div style={{ background: "#161B26", border: "1px solid #1F2937", borderRadius: 12, padding: 24, color: "hsl(var(--muted-foreground))", fontSize: 13, textAlign: "center" }}>
         {t("noSensors")}
       </div>
     );
@@ -74,7 +74,7 @@ export function TemperaturePanel({ storeId, devices }: Props) {
                 {reading ? `${reading.temperature}°C` : "—"}
               </div>
               {reading?.humidity != null && (
-                <div style={{ color: "#4B5563", fontSize: 11, marginTop: 2 }}>{t("humiditySuffix", { value: reading.humidity })}</div>
+                <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 11, marginTop: 2 }}>{t("humiditySuffix", { value: reading.humidity })}</div>
               )}
               {alert && <div style={{ color: "#ef4444", fontSize: 11, fontWeight: 600, marginTop: 4 }}>{t("alertLabel")}</div>}
             </button>
@@ -88,9 +88,9 @@ export function TemperaturePanel({ storeId, devices }: Props) {
           {t("chartTitle")}
         </h3>
         {readingsLoading ? (
-          <div style={{ color: "#4B5563", fontSize: 13, textAlign: "center", padding: 32 }}>{t("loading")}</div>
+          <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 13, textAlign: "center", padding: 32 }}>{t("loading")}</div>
         ) : chartData.length === 0 ? (
-          <div style={{ color: "#4B5563", fontSize: 13, textAlign: "center", padding: 32 }}>{t("noReadings")}</div>
+          <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 13, textAlign: "center", padding: 32 }}>{t("noReadings")}</div>
         ) : (
           <ResponsiveContainer width="100%" height={260}>
             <LineChart data={chartData} margin={{ top: 4, right: 12, bottom: 0, left: -16 }}>

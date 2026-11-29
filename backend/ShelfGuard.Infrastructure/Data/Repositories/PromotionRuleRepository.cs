@@ -34,6 +34,12 @@ public sealed class PromotionRuleRepository : IPromotionRuleRepository
         return await q.OrderByDescending(r => r.UpdatedAt).ThenBy(r => r.Id).ToListAsync(ct);
     }
 
+    public async Task<IReadOnlyList<PromotionRule>> GetEventRulesAsync(
+        Guid tenantId, Guid eventId, CancellationToken ct = default) =>
+        await _db.PromotionRules
+            .Where(r => r.TenantId == tenantId && r.DemandEventId == eventId && r.Status == PromotionRule.StatusPublished)
+            .ToListAsync(ct);
+
     public async Task<IReadOnlyList<PromotionRuleVersion>> GetVersionsByIdsAsync(
         IEnumerable<Guid> ids, CancellationToken ct = default)
     {

@@ -9,7 +9,7 @@ interface Props {
 }
 
 const FIELD_LABEL: React.CSSProperties = {
-  color: "#4B5563",
+  color: "hsl(var(--muted-foreground))",
   fontSize: 11,
   fontWeight: 600,
   textTransform: "uppercase",

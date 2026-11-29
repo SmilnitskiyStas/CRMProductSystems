@@ -31,7 +31,7 @@ function Field({
     <div>
       <label style={labelStyle}>{label}</label>
       {hint && (
-        <p style={{ color: "#6B7280", fontSize: 11, margin: "-2px 0 6px" }}>{hint}</p>
+        <p style={{ color: "var(--text-secondary)", fontSize: 11, margin: "-2px 0 6px" }}>{hint}</p>
       )}
       {children}
     </div>
@@ -189,7 +189,7 @@ export function CabinetProfileForm() {
         <CollapsibleSection title={t("categoryReadonlyLabel")} defaultOpen>
           <div
             style={{
-              color: categoryLabel ? "#E8EDF5" : "#6B7280",
+              color: categoryLabel ? "#E8EDF5" : "var(--text-secondary)",
               fontSize: 13,
             }}
           >

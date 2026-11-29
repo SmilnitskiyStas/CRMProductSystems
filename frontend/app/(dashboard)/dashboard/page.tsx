@@ -27,7 +27,7 @@ export default function DashboardPage() {
   const { data: me } = useMe();
   const { data: stats, isLoading: statsLoading } = useDashboardStats();
   const { data: attentionItems, isLoading: attentionLoading } = useAttentionItems();
-  const { data: zones, isLoading: zonesLoading } = useStoreZones();
+  const { data: zones, isLoading: zonesLoading, isError: zonesError, refetch: refetchZones } = useStoreZones();
   const { data: expiryCompare } = useExpirySummaryCompare();
   const { data: weeklyKpi, isLoading: weeklyKpiLoading } = useWeeklyKpi();
 
@@ -62,7 +62,7 @@ export default function DashboardPage() {
       </div>
 
       {/* Store map */}
-      <StoreMap zones={zones} isLoading={zonesLoading} />
+      <StoreMap zones={zones} isLoading={zonesLoading} isError={zonesError} onRetry={() => { void refetchZones(); }} />
     </PageContainer>
   );
 }

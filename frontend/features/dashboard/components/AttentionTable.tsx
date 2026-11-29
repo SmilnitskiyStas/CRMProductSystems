@@ -14,7 +14,7 @@ const STATUS_CONFIG: Record<ItemStatus, { color: string; bg: string }> = {
   warning: { color: "#f59e0b", bg: "#261c05" },
   critical: { color: "#ef4444", bg: "#2a0a0a" },
   expired: { color: "#9ca3af", bg: "#1a1a1a" },
-  sold_out: { color: "#6B7280", bg: "#111827" },
+  sold_out: { color: "var(--text-secondary)", bg: "#111827" },
   needs_verification: { color: "#A78BFA", bg: "#1E1B2E" },
 };
 
@@ -23,7 +23,7 @@ const STATUS_CONFIG: Record<ItemStatus, { color: string; bg: string }> = {
 // actually guaranteed to match the type, so this keeps unmapped values from
 // crashing the render (see AGREEMENT_STATUS_COLORS ?? GRAY pattern in
 // features/marketplace/components/CooperationBadges.tsx).
-const DEFAULT_STATUS_CONFIG = { color: "#6B7280", bg: "#111827" };
+const DEFAULT_STATUS_CONFIG = { color: "var(--text-secondary)", bg: "#111827" };
 
 // Narrower than ItemStatus on purpose: `stats` (DashboardStats) only has counts for
 // these 4 keys, and the filter bar intentionally doesn't expose sold_out /
@@ -60,7 +60,7 @@ export function AttentionTable({ items = [], isLoading, stats }: Props) {
     {
       key: "sku",
       header: t("headers.sku"),
-      cellStyle: { color: "#6B7280", fontFamily: "monospace", fontSize: 12 },
+      cellStyle: { color: "var(--text-secondary)", fontFamily: "monospace", fontSize: 12 },
       render: (item) => item.sku,
     },
     {
@@ -86,7 +86,7 @@ export function AttentionTable({ items = [], isLoading, stats }: Props) {
     {
       key: "reorderLevel",
       header: t("headers.reorderLevel"),
-      cellStyle: { color: "#6B7280", fontFamily: "monospace" },
+      cellStyle: { color: "var(--text-secondary)", fontFamily: "monospace" },
       render: (item) => item.reorderLevel,
     },
     {
@@ -103,7 +103,7 @@ export function AttentionTable({ items = [], isLoading, stats }: Props) {
               padding: "3px 10px",
               borderRadius: 6,
               background: cfg.bg,
-              border: `1px solid ${cfg.color}30`,
+              border: `1px solid color-mix(in srgb, ${cfg.color} 19%, transparent)`,
               color: cfg.color,
               fontSize: 12,
               fontWeight: 500,
@@ -182,7 +182,7 @@ export function AttentionTable({ items = [], isLoading, stats }: Props) {
                   borderRadius: 6,
                   border: active ? "1px solid #3B82F6" : "1px solid #1F2937",
                   background: active ? "#1D3461" : "transparent",
-                  color: active ? "#93C5FD" : "#6B7280",
+                  color: active ? "#93C5FD" : "var(--text-secondary)",
                   fontSize: 12,
                   cursor: "pointer",
                   fontWeight: active ? 600 : 400,
@@ -211,11 +211,11 @@ export function AttentionTable({ items = [], isLoading, stats }: Props) {
 
       {/* Table */}
       {isLoading ? (
-        <div style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", color: "#4B5563", fontSize: 13 }}>
+        <div style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", color: "hsl(var(--muted-foreground))", fontSize: 13 }}>
           {tCommon("loading")}
         </div>
       ) : filtered.length === 0 ? (
-        <div style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", color: "#4B5563", fontSize: 13 }}>
+        <div style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", color: "hsl(var(--muted-foreground))", fontSize: 13 }}>
           {t("empty")}
         </div>
       ) : (

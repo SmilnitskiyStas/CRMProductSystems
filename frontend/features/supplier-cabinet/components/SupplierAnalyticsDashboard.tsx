@@ -53,7 +53,7 @@ function KpiCard({ label, value, color, delta, format }: KpiCardProps) {
     >
       <div
         style={{
-          color: "#4B5563",
+          color: "hsl(var(--muted-foreground))",
           fontSize: 12,
           fontWeight: 500,
           textTransform: "uppercase",
@@ -67,7 +67,7 @@ function KpiCard({ label, value, color, delta, format }: KpiCardProps) {
       </div>
       <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
         <TrendIndicator current={delta.current} previous={delta.previous} format={format} size="sm" />
-        <span style={{ color: "#4B5563", fontSize: 11 }}>{t("vsPreviousPeriod")}</span>
+        <span style={{ color: "hsl(var(--muted-foreground))", fontSize: 11 }}>{t("vsPreviousPeriod")}</span>
       </div>
     </div>
   );

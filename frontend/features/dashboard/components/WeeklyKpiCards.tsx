@@ -94,7 +94,7 @@ export function WeeklyKpiCards({ data, isLoading }: Props) {
                   lowerIsBetter={card.key === "writeOffLoss"}
                 />
               )}
-              <span style={{ color: "#4B5563", fontSize: 11 }}>{t("comparisonNote")}</span>
+              <span style={{ color: "hsl(var(--muted-foreground))", fontSize: 11 }}>{t("comparisonNote")}</span>
             </div>
           );
         })}

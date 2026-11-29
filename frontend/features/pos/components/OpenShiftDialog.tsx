@@ -15,7 +15,7 @@ interface Props {
 
 const LABEL: React.CSSProperties = {
   display: "block",
-  color: "#6B7280",
+  color: "var(--text-secondary)",
   fontSize: 11,
   fontWeight: 600,
   textTransform: "uppercase",
@@ -58,7 +58,7 @@ export function OpenShiftDialog({ isOpen, onClose, onConfirm, isLoading }: Props
         <div>
           <label style={LABEL}>{t("storeLabel")}</label>
           {storesLoading ? (
-            <div style={{ color: "#4B5563", fontSize: 13 }}>{t("loadingStores")}</div>
+            <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 13 }}>{t("loadingStores")}</div>
           ) : (
             <select
               value={storeId}

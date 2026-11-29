@@ -2,6 +2,7 @@ import { app, BrowserWindow, ipcMain, session, shell } from 'electron';
 import { join } from 'node:path';
 import type { AppPrefs, CameraPrefs, PrintSettings, SaleSubmitRequest } from '@shared/types';
 import { CashierService } from './service';
+import { configureHttpTransport } from './http';
 
 const isDev = !app.isPackaged && !!process.env['ELECTRON_RENDERER_URL'];
 
@@ -25,6 +26,7 @@ function registerIpc(svc: CashierService): void {
   ipcMain.handle('catalog:lookup', (_e, barcode: string) => svc.lookupBarcode(String(barcode)));
   ipcMain.handle('catalog:search', (_e, q: string) => svc.searchCatalog(String(q)));
   ipcMain.handle('sales:submit', (_e, req: SaleSubmitRequest) => svc.submitSale(req));
+  ipcMain.handle('sales:quote', (_e, req: Omit<SaleSubmitRequest, 'clientTransactionId'>) => svc.quoteSale(req));
   ipcMain.handle('queue:list', () => svc.queueList());
   ipcMain.handle('queue:summary', () => svc.queueSummary());
   ipcMain.handle('queue:syncNow', () => svc.queueSyncNow());
@@ -37,8 +39,9 @@ function registerIpc(svc: CashierService): void {
   ipcMain.handle('print:receipt', (_e, id: string) => svc.printReceipt(String(id)));
   ipcMain.handle('print:drawer', () => svc.openDrawer());
   ipcMain.handle('loyalty:resolveCode', (_e, code: string) => svc.resolveLoyaltyCode(String(code)));
+  ipcMain.handle('benefit:resolve', (_e, code: string) => svc.resolveBenefitCode(String(code)));
   ipcMain.handle('loyalty:resolveIdentifier', (_e, type: string, value: string) =>
-    svc.resolveLoyaltyIdentifier(type === 'account' || type === 'card' ? type : 'phone', String(value)),
+    svc.resolveLoyaltyIdentifier(type === 'account' || type === 'card' || type === 'physical-card' ? type : 'phone', String(value)),
   );
   ipcMain.handle('promotions:get', () => svc.getPromotions());
   ipcMain.handle('promotions:sync', () => svc.syncPromotions());
@@ -129,6 +132,9 @@ if (!app.requestSingleInstanceLock()) {
   });
 
   void app.whenReady().then(async () => {
+    configureHttpTransport({
+      allowLoopbackHttp: !app.isPackaged && process.env.CASHIER_ALLOW_LOOPBACK_HTTP === 'true',
+    });
     service = new CashierService({
       onlineChange: (s) => send('evt:online', s),
       sessionExpired: () => send('evt:sessionExpired'),

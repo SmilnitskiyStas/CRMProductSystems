@@ -1,5 +1,5 @@
 import { api } from "@/lib/api";
-import type { LocationDto, LocationType, LocationZoneDto } from "../types";
+import type { LocationDto, LocationType, LocationZoneDto, ZoneStatusCounts, ZoneEquipment } from "../types";
 
 export interface CreateLocationDto {
   name: string;
@@ -36,11 +36,13 @@ export interface CreateZoneDto {
   shelvesCount: number;
   tempMin?: number | null;
   tempMax?: number | null;
+  equipment?: ZoneEquipment;
 }
 
 export const locationsApi = {
   getAll: () => api.get<LocationDto[]>("/api/locations"),
   getById: (id: string) => api.get<LocationDto>(`/api/locations/${id}`),
+  getZoneStockStatus: (id: string) => api.get<({ zoneId: string } & ZoneStatusCounts)[]>(`/api/locations/${id}/zone-stock-status`),
   create: (data: CreateLocationDto) => api.post<LocationDto>("/api/locations", data),
   update: (id: string, data: UpdateLocationDto) =>
     api.put<LocationDto>(`/api/locations/${id}`, data),

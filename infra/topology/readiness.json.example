@@ -1,0 +1,8 @@
+{
+  "ingress_reviewed": false,
+  "backup_restore_tested": false,
+  "security_reviewed": false,
+  "schema_current": false,
+  "database_restored": false,
+  "writers_stopped": false
+}

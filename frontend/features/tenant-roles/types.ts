@@ -1,3 +1,5 @@
+import type { AnalyticsDirection } from "@/features/analytics/reportCatalog";
+
 // TenantRole — custom capability-template roles (ADR-020, TASK-345/346/348).
 // Backend source of truth: backend/ShelfGuard.Application/Features/TenantRoles/Dtos/TenantRoleDtos.cs
 // and backend/ShelfGuard.Domain/Constants/TenantRoleCapabilities.cs.
@@ -11,6 +13,7 @@ export interface TenantRoleDto {
    *  from `capabilities`: controls whether a whole nav section is visible, not what
    *  actions the user can perform. UI-only signal, no Tier 2 backend enforcement yet. */
   allowedTabs: string[];
+  analyticsDirections?: AnalyticsDirection[] | null;
   /** false once archived (DELETE /api/tenant-roles/:id) — never hard-deleted, users may still reference it. */
   isActive: boolean;
   createdAt: string;
@@ -21,12 +24,15 @@ export interface CreateTenantRoleRequest {
   name: string;
   capabilities: string[];
   allowedTabs: string[];
+  analyticsDirections?: AnalyticsDirection[] | null;
 }
 
 export interface UpdateTenantRoleRequest {
+  resetAnalyticsDirections?: boolean;
   name: string;
   capabilities: string[];
   allowedTabs: string[];
+  analyticsDirections?: AnalyticsDirection[] | null;
 }
 
 /** A single grantable capability — label is backend-sourced Ukrainian text, never hardcode it here. */

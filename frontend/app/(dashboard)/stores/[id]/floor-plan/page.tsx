@@ -17,7 +17,7 @@ export default function LegacyFloorPlanPage() {
 
   return (
     <PageContainer>
-      <div style={{ color: "#4B5563", fontSize: 13, textAlign: "center", padding: "48px 0" }}>
+      <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 13, textAlign: "center", padding: "48px 0" }}>
         {t("redirecting")}
       </div>
     </PageContainer>

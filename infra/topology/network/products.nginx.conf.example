@@ -1,0 +1,46 @@
+# OPTIONAL host-edge vhosts. Keep existing root/api vhosts. Requires issued SAN certificates.
+# The current provider intercepts public 443; map these subdomains to host TLS :8443 ONLY after review.
+# Once this host edge is the sole backend caller, APP mappings can be loopback-bound.
+map $http_upgrade $agru_product_connection {
+    default upgrade;
+    '' close;
+}
+
+server {
+    listen 8443 ssl;
+    server_name shelfguard.agrusystems.pp.ua;
+    ssl_certificate /etc/letsencrypt/live/shelfguard.agrusystems.pp.ua/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/shelfguard.agrusystems.pp.ua/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    # Avoid bearer tokens/query strings in logs. Existing API gateway keeps sanitized access logs.
+    access_log off;
+    error_log /var/log/nginx/shelfguard-product.error.log crit;
+    client_max_body_size 15m;
+    location / {
+        proxy_pass http://127.0.0.1:3100;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection $agru_product_connection;
+    }
+    location /api/ {
+        # Nginx default raw errors can include SignalR query tokens; suppress this route's errors.
+        error_log /dev/null;
+        proxy_pass http://127.0.0.1:5100;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection $agru_product_connection;
+        proxy_read_timeout 3600s;
+        proxy_buffering off;
+    }
+}
+
+# Add Beauty only when its OWN frontend/API images exist and capacity passes acceptance.
+# Copy the server block with beauty.agrusystems.pp.ua and its certificate;
+# use private WEB :3101 and API :5101, or private addresses of its future APP node.
+# Clients continue using standard public HTTPS :443 in either case.

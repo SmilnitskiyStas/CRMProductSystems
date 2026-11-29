@@ -6446,6 +6446,124 @@
         }
       }
     },
+    "/api/competitor-prices": {
+      "get": {
+        "tags": ["CompetitorPrices"],
+        "parameters": [
+          { "name": "page", "in": "query", "schema": { "type": "integer", "minimum": 1, "default": 1 } },
+          { "name": "pageSize", "in": "query", "schema": { "type": "integer", "minimum": 1, "maximum": 50, "default": 20 } },
+          { "name": "search", "in": "query", "schema": { "type": "string", "maxLength": 256 } },
+          { "name": "locationId", "in": "query", "schema": { "type": "string", "format": "uuid" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CompetitorPriceComparisonPage" } } }
+          },
+          "400": { "description": "Bad Request" },
+          "401": { "description": "Unauthorized" },
+          "403": { "description": "Forbidden" },
+          "404": { "description": "Location not found" }
+        }
+      }
+    },
+    "/api/competitor-prices/preferences": {
+      "get": {
+        "tags": ["CompetitorPrices"],
+        "parameters": [
+          { "name": "locationId", "in": "query", "schema": { "type": "string", "format": "uuid" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ShelfGuard.Application.Features.CompetitorPrices.CompetitorPreferencesDto" } } }
+          },
+          "400": { "description": "Bad Request" },
+          "401": { "description": "Unauthorized" },
+          "403": { "description": "Forbidden" },
+          "404": { "description": "Location not found" }
+        }
+      },
+      "put": {
+        "tags": ["CompetitorPrices"],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ShelfGuard.Application.Features.CompetitorPrices.SaveCompetitorPreferencesRequest" } } }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ShelfGuard.Application.Features.CompetitorPrices.CompetitorPreferencesDto" } } }
+          },
+          "400": { "description": "Bad Request" },
+          "401": { "description": "Unauthorized" },
+          "403": { "description": "Forbidden" },
+          "404": { "description": "Location not found" }
+        }
+      }
+    },
+    "/api/competitor-prices/selection": {
+      "post": {
+        "tags": ["CompetitorPrices"],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ShelfGuard.Application.Features.CompetitorPrices.CompetitorPriceSelectionRequest" } } }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CompetitorPriceComparisonPage" } } }
+          },
+          "400": { "description": "Bad Request" },
+          "401": { "description": "Unauthorized" },
+          "403": { "description": "Forbidden" },
+          "404": { "description": "Location not found" }
+        }
+      }
+    },
+    "/api/competitor-prices/{itemId}": {
+      "get": {
+        "tags": [
+          "CompetitorPrices"
+        ],
+        "parameters": [
+          {
+            "name": "itemId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          { "name": "locationId", "in": "query", "schema": { "type": "string", "format": "uuid" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShelfGuard.Application.Features.CompetitorPrices.CompetitorPriceComparisonDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
     "/api/consumer-auth/register": {
       "post": {
         "tags": [
@@ -38042,6 +38160,113 @@
           }
         },
         "additionalProperties": false
+      },
+      "CompetitorPriceComparisonPage": {
+        "type": "object",
+        "required": ["items", "totalCount", "page", "pageSize", "totalPages"],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ShelfGuard.Application.Features.CompetitorPrices.CompetitorPriceComparisonDto" }
+          },
+          "totalCount": { "type": "integer" },
+          "page": { "type": "integer" },
+          "pageSize": { "type": "integer" },
+          "totalPages": { "type": "integer" }
+        }
+      },
+      "ShelfGuard.Application.Features.CompetitorPrices.CompetitorPriceSelectionRequest": {
+        "type": "object",
+        "required": ["itemIds"],
+        "properties": {
+          "itemIds": {
+            "type": "array",
+            "maxItems": 1000,
+            "items": { "type": "string", "format": "uuid" }
+          },
+          "page": { "type": "integer", "minimum": 1, "default": 1 },
+          "pageSize": { "type": "integer", "minimum": 1, "maximum": 50, "default": 20 },
+          "search": { "type": "string", "maxLength": 256, "nullable": true },
+          "locationId": { "type": "string", "format": "uuid", "nullable": true }
+        }
+      },
+      "ShelfGuard.Application.Features.CompetitorPrices.SaveCompetitorPreferencesRequest": {
+        "type": "object",
+        "required": ["retailerIds"],
+        "properties": {
+          "locationId": { "type": "string", "format": "uuid", "nullable": true },
+          "city": { "type": "string", "maxLength": 120, "nullable": true },
+          "retailerIds": { "type": "array", "maxItems": 32, "items": { "type": "string" } }
+        }
+      },
+      "ShelfGuard.Application.Features.CompetitorPrices.CompetitorPreferencesDto": {
+        "type": "object",
+        "required": ["locationId", "city", "retailerIds", "retailers", "hasPreferences", "inherited", "canEdit"],
+        "properties": {
+          "locationId": { "type": "string", "format": "uuid", "nullable": true },
+          "city": { "type": "string", "nullable": true },
+          "retailerIds": { "type": "array", "items": { "type": "string" } },
+          "retailers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["id", "name"],
+              "properties": { "id": { "type": "string" }, "name": { "type": "string" } }
+            }
+          },
+          "hasPreferences": { "type": "boolean" },
+          "inherited": { "type": "boolean" },
+          "canEdit": { "type": "boolean" }
+        }
+      },
+      "ShelfGuard.Application.Features.CompetitorPrices.CompetitorPriceComparisonDto": {
+        "type": "object",
+        "required": ["itemId", "itemName", "barcodes", "ownPrice", "currency", "offers"],
+        "properties": {
+          "itemId": { "type": "string", "format": "uuid" },
+          "itemName": { "type": "string" },
+          "barcodes": { "type": "array", "items": { "type": "string" } },
+          "ownPrice": { "type": "number", "format": "double", "nullable": true },
+          "currency": { "type": "string", "enum": ["UAH"] },
+          "offers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ShelfGuard.Application.Features.CompetitorPrices.CompetitorPriceOffer"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "ShelfGuard.Application.Features.CompetitorPrices.CompetitorPriceOffer": {
+        "type": "object",
+        "required": ["retailer", "price", "currency", "url", "status", "checkedAt"],
+        "properties": {
+          "retailer": { "type": "string" },
+          "price": { "type": "number", "format": "double", "nullable": true },
+          "currency": { "type": "string" },
+          "url": { "type": "string", "format": "uri", "nullable": true },
+          "status": { "type": "string", "enum": ["available", "outOfStock", "unavailable"] },
+          "checkedAt": { "type": "string", "format": "date-time", "nullable": true },
+          "promotions": {
+            "type": "array",
+            "nullable": true,
+            "items": { "$ref": "#/components/schemas/ShelfGuard.Application.Features.CompetitorPrices.CompetitorPricePromotion" }
+          }
+        },
+        "additionalProperties": false
+      },
+      "ShelfGuard.Application.Features.CompetitorPrices.CompetitorPricePromotion": {
+        "type": "object",
+        "required": ["price", "regularPrice", "startsAt", "endsAt", "state", "title", "url"],
+        "properties": {
+          "price": { "type": "number", "format": "double" },
+          "regularPrice": { "type": "number", "format": "double", "nullable": true },
+          "startsAt": { "type": "string", "format": "date-time", "nullable": true },
+          "endsAt": { "type": "string", "format": "date-time", "nullable": true },
+          "state": { "type": "string", "enum": ["active", "upcoming"] },
+          "title": { "type": "string", "nullable": true },
+          "url": { "type": "string", "format": "uri", "nullable": true }
+        }
       },
       "ShelfGuard.Application.Features.Catalog.Dtos.ItemDto": {
         "type": "object",

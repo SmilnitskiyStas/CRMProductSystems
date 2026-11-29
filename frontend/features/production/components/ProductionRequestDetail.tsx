@@ -63,7 +63,7 @@ export function ProductionRequestDetail({ id, mode, canProduce, onClose }: Props
   if (isLoading || isError || !req) {
     return (
       <Modal title={t("title")} onClose={onClose}>
-        <div style={{ color: isError ? "#F87171" : "#6B7280", fontSize: 13 }}>
+        <div style={{ color: isError ? "#F87171" : "var(--text-secondary)", fontSize: 13 }}>
           {isError ? t("loadError") : t("loading")}
         </div>
       </Modal>
@@ -160,7 +160,7 @@ export function ProductionRequestDetail({ id, mode, canProduce, onClose }: Props
           </div>
 
           {(req.submittedAt || req.reviewedAt || req.shippedAt) && (
-            <div style={{ display: "flex", gap: 16, flexWrap: "wrap", color: "#6B7280", fontSize: 12 }}>
+            <div style={{ display: "flex", gap: 16, flexWrap: "wrap", color: "var(--text-secondary)", fontSize: 12 }}>
               {req.submittedAt && <span>{t("submittedAt")}: {fmtDateTime(req.submittedAt, intlLocale)}</span>}
               {req.reviewedAt && <span>{t("reviewedAt")}: {fmtDateTime(req.reviewedAt, intlLocale)}</span>}
               {req.shippedAt && <span>{t("shippedAt")}: {fmtDateTime(req.shippedAt, intlLocale)}</span>}
@@ -327,7 +327,7 @@ function ReviewDialog({
           return (
             <div key={r.id} style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
               <span style={{ flex: "1 1 160px", color: "#E8EDF5", fontSize: 13 }}>{r.itemName}</span>
-              <span style={{ color: "#6B7280", fontSize: 12 }}>
+              <span style={{ color: "var(--text-secondary)", fontSize: 12 }}>
                 {t("requested")}: {r.requestedQty} {r.unit}
               </span>
               <input

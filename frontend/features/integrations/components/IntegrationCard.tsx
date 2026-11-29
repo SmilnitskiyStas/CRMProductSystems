@@ -61,7 +61,7 @@ export function IntegrationCard({ meta, summary, onConfigure }: Props) {
             </StatusPill>
           )}
         </div>
-        <p style={{ color: "#4B5563", fontSize: 12, margin: 0, lineHeight: 1.5 }}>
+        <p style={{ color: "hsl(var(--muted-foreground))", fontSize: 12, margin: 0, lineHeight: 1.5 }}>
           {tServices(`${meta.service}.description`)}
         </p>
         {summary && (

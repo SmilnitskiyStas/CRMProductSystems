@@ -42,7 +42,8 @@ describe('loyalty resolve error mapping', () => {
   });
 });
 
-const bread: CatalogItem = { id: 'a', name: 'Bread', barcodes: ['111'], price: 100, vatRate: 20, unit: 'pcs', categoryId: 'c1' };
+const bread: CatalogItem = { id: 'a', name: 'Bread', barcodes: ['111'], price: 100, vatRate: 20, unit: 'pcs', categoryId: 'c1',
+  priceSnapshot: 'synthetic-confirmed-price', priceSnapshotExpiresAt: '2099-01-01T00:00:00Z' };
 const catalog = { findByBarcode: (b: string) => (b === '111' ? bread : null) } as unknown as CatalogStore;
 const memberRule: PromotionRule = {
   id: '00000000-0000-0000-0000-000000000101',

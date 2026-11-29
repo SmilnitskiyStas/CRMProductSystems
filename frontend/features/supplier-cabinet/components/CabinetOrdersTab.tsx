@@ -99,7 +99,7 @@ export function CabinetOrdersTab() {
         const eta = getShippingEta(order.shippedAt, order.estimatedDeliveryDays);
         return (
           <>
-            <span style={{ color: "#6B7280", fontSize: 12, fontStyle: "italic" }}>
+            <span style={{ color: "var(--text-secondary)", fontSize: 12, fontStyle: "italic" }}>
               {t("awaitingClientConfirmationHint")}
             </span>
             {eta?.isOverdue && (
@@ -125,7 +125,7 @@ export function CabinetOrdersTab() {
       key: "expand",
       header: "",
       width: 30,
-      cellStyle: { color: "#6B7280" },
+      cellStyle: { color: "var(--text-secondary)" },
       render: (order) =>
         expandedId === order.id ? <ChevronDown size={14} /> : <ChevronRight size={14} />,
     },
@@ -312,10 +312,10 @@ function OrderExpandedContent({
               <>
                 {item.itemName}
                 {item.unit && (
-                  <span style={{ color: "#4B5563", fontSize: 11 }}> · {item.unit}</span>
+                  <span style={{ color: "hsl(var(--muted-foreground))", fontSize: 11 }}> · {item.unit}</span>
                 )}
                 {item.batches.length > 0 && (
-                  <div style={{ marginTop: 4, fontSize: 11, color: "#6B7280" }}>
+                  <div style={{ marginTop: 4, fontSize: 11, color: "var(--text-secondary)" }}>
                     <span style={{ color: "#9CA3AF", fontWeight: 600 }}>{t("batchesLabel")}</span>
                     {item.batches.map((b) => (
                       <div key={b.id}>
@@ -435,7 +435,7 @@ function ShippingEtaHint({ order }: { order: MarketplaceOrderDto }) {
   if (!eta) return null;
 
   return (
-    <div style={{ fontSize: 11, color: eta.isOverdue ? "#FBBF24" : "#6B7280", marginTop: 3 }}>
+    <div style={{ fontSize: 11, color: eta.isOverdue ? "#FBBF24" : "var(--text-secondary)", marginTop: 3 }}>
       {eta.isOverdue
         ? t("etaOverdue")
         : t("etaInTransit", {
@@ -461,7 +461,7 @@ function DeliveryOutcomeCell({ order }: { order: MarketplaceOrderDto }) {
     order.deliveredAt,
     order.estimatedDeliveryDays
   );
-  if (!outcome) return <span style={{ color: "#4B5563" }}>—</span>;
+  if (!outcome) return <span style={{ color: "hsl(var(--muted-foreground))" }}>—</span>;
 
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>

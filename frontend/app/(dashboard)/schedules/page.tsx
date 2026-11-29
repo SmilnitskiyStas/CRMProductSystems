@@ -50,7 +50,7 @@ function WeekGridPanel({
 
   if (isLoading) {
     return (
-      <div style={{ padding: "24px", color: "#4B5563", fontSize: 13 }}>{t("loadingShifts")}</div>
+      <div style={{ padding: "24px", color: "hsl(var(--muted-foreground))", fontSize: 13 }}>{t("loadingShifts")}</div>
     );
   }
 
@@ -77,7 +77,7 @@ function WeekGridPanel({
           </Btn>
         )}
         {status === "draft" && (
-          <span style={{ color: "#6B7280", fontSize: 12 }}>{t("draftHint")}</span>
+          <span style={{ color: "var(--text-secondary)", fontSize: 12 }}>{t("draftHint")}</span>
         )}
       </div>
       <WeekGrid schedule={detail} canManage={canManage} />
@@ -192,7 +192,7 @@ export default function SchedulesPage() {
                   <h2 style={{ color: "#E8EDF5", fontSize: 15, fontWeight: 700, margin: 0 }}>
                     {selectedSchedule.name}
                   </h2>
-                  <p style={{ color: "#4B5563", fontSize: 12, margin: "4px 0 0" }}>
+                  <p style={{ color: "hsl(var(--muted-foreground))", fontSize: 12, margin: "4px 0 0" }}>
                     {selectedSchedule.locationName}
                   </p>
                 </div>
@@ -206,7 +206,7 @@ export default function SchedulesPage() {
                   alignItems: "center",
                   justifyContent: "center",
                   height: 300,
-                  color: "#4B5563",
+                  color: "hsl(var(--muted-foreground))",
                   fontSize: 13,
                   gap: 8,
                 }}

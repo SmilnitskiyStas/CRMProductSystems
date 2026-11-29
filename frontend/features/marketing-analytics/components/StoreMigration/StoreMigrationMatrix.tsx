@@ -47,10 +47,10 @@ export function StoreMigrationMatrix({ flows }: Props) {
   return (
     <div style={{ background: "#0D1117", border: "1px solid #1F2937", borderRadius: 10, padding: "16px 16px" }}>
       <div style={{ color: "#E8EDF5", fontSize: 14, fontWeight: 600, marginBottom: 4 }}>{t("title")}</div>
-      <div style={{ color: "#6B7280", fontSize: 11.5, marginBottom: 12 }}>{t("subtitle")}</div>
+      <div style={{ color: "var(--text-secondary)", fontSize: 11.5, marginBottom: 12 }}>{t("subtitle")}</div>
 
       {axis.length === 0 ? (
-        <div style={{ color: "#4B5563", fontSize: 13, padding: "20px 0", textAlign: "center" }}>{t("empty")}</div>
+        <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 13, padding: "20px 0", textAlign: "center" }}>{t("empty")}</div>
       ) : (
         <div style={{ overflowX: "auto", border: "1px solid #1F2937", borderRadius: 8 }}>
           <table style={{ borderCollapse: "collapse", fontSize: 11.5 }}>
@@ -65,7 +65,7 @@ export function StoreMigrationMatrix({ flows }: Props) {
                     padding: "6px 10px",
                     borderBottom: "1px solid #1F2937",
                     borderRight: "1px solid #1F2937",
-                    color: "#4B5563",
+                    color: "hsl(var(--muted-foreground))",
                     fontWeight: 600,
                     textAlign: "left",
                     minWidth: 140,
@@ -79,7 +79,7 @@ export function StoreMigrationMatrix({ flows }: Props) {
                     style={{
                       padding: "6px 8px",
                       borderBottom: "1px solid #1F2937",
-                      color: "#6B7280",
+                      color: "var(--text-secondary)",
                       fontWeight: 600,
                       textAlign: "center",
                       minWidth: 90,

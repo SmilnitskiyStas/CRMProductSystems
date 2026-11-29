@@ -1,16 +1,16 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
+import { Eye, EyeOff } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useInviteUser } from "../hooks/useUsers";
-import { useSetUserLocations } from "../hooks/useUserLocations";
 import { getRoleLabel, ROLE_KEYS } from "@/features/profile/types";
 import { ROLE_RANK, isLocationScopedRole } from "../types";
 import { LocationsMultiSelectDropdown } from "./LocationsMultiSelectDropdown";
 import { Btn } from "@/components/ui/Btn";
 import { useLegalEntities } from "@/features/legal-entities/hooks/useLegalEntities";
 import { useLocations } from "@/features/locations/hooks/useLocations";
-import { useTenantRoles, useAssignTenantRole } from "@/features/tenant-roles/hooks/useTenantRoles";
+import { useTenantRoles } from "@/features/tenant-roles/hooks/useTenantRoles";
 import { useMe } from "@/features/auth/hooks/useAuth";
 import { hasRole, AT_LEAST_ENTERPRISE_ADMIN } from "@/lib/roles";
 import { Modal } from "@/components/ui/Modal";
@@ -32,23 +32,18 @@ interface Props {
 export function InviteUserModal({ onClose }: Props) {
   const t = useTranslations("Dashboard.users.inviteModal");
   const tRoles = useTranslations("Dashboard.roles");
+  const tAuth = useTranslations("Dashboard.auth");
+  const passwordId = useId();
   const invite = useInviteUser();
-  const setUserLocations = useSetUserLocations();
   const { data: legalEntities } = useLegalEntities();
   const activeLegalEntities = (legalEntities ?? []).filter((e) => e.isActive);
   const { data: locations } = useLocations();
   const activeLocations = (locations ?? []).filter((l) => l.isActive);
 
-  // TenantRole template (ADR-020) — assigned via a second, separate call right after the
-  // invite succeeds. This modal only ever renders for enterprise_admin+ (gated in
-  // app/(dashboard)/users/page.tsx), but the check is repeated here defensively, mirroring
-  // TenantRoleSelector/TenantRoleBadge — POST /api/users/:id/tenant-role is
-  // AtLeastEnterpriseAdmin-only with no capability bypass.
   const { data: me } = useMe();
   const canManageTenantRole = hasRole(me?.role, AT_LEAST_ENTERPRISE_ADMIN);
   const { data: tenantRoles, isLoading: tenantRolesLoading } = useTenantRoles(false, canManageTenantRole);
   const activeTenantRoles = tenantRoles ?? [];
-  const assignTenantRole = useAssignTenantRole();
 
   // Dynamic, rank-filtered invite role list (TASK-392c) — replaces the previous hardcoded
   // INVITE_ROLES array, which silently capped every inviter at "store_manager and below"
@@ -67,20 +62,13 @@ export function InviteUserModal({ onClose }: Props) {
   );
   const [roleTouched,  setRoleTouched]  = useState(false);
   const [password,     setPassword]     = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [legalEntityId, setLegalEntityId] = useState("");
   const [tenantRoleId, setTenantRoleId]  = useState("");
-  // Store-scoped assignment (TASK-392c, Feature 2 Stage 1; unified across every restricted
-  // role in TASK-397 — no more silent auto-bind/fallback single picker). territoryIds backs
-  // the multi-select shown for ANY isLocationScopedRole pick, applied via a separate PUT right
-  // after the invite succeeds (same two-step pattern network_manager already used pre-397).
   const [territoryIds, setTerritoryIds]   = useState<string[]>([]);
   const [territorySeeded, setTerritorySeeded] = useState(false);
   const [errors,       setErrors]       = useState<Record<string, string>>({});
-
-  // Set once the invite call succeeds — flips the primary button into a "close" action so
-  // a template-assignment failure below can never lead to a duplicate invite attempt.
-  const [createdUserId, setCreatedUserId] = useState<string | null>(null);
-  const [partialError,  setPartialError]  = useState<string | null>(null);
+  const passwordToggleLabel = tAuth(showPassword ? "hidePassword" : "showPassword");
 
   // Pre-select the inviter's own store as a sensible starting default (TASK-397 — product
   // owner explicitly wants no more silent/hidden assignment, but a helpful default is fine)
@@ -108,67 +96,24 @@ export function InviteUserModal({ onClose }: Props) {
     return Object.keys(e).length === 0;
   }
 
-  async function handleSubmit(e: React.FormEvent) {
+  function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (!validate() || invite.isPending) return;
 
-    // Phase 2: the user was already created but template assignment failed below —
-    // the form's only job now is to close, never to re-submit the same invite.
-    if (createdUserId) {
-      onClose();
-      return;
-    }
-
-    if (!validate()) return;
-
-    const newUser = await invite.mutateAsync({
-      email:    email.trim().toLowerCase(),
+    invite.mutate({
+      email: email.trim().toLowerCase(),
       fullName: fullName.trim(),
       role,
       password,
-      // storeId is never set on the initial create anymore (TASK-397) — every
-      // location-scoped role's assignment is applied via the dedicated multi-select PUT right
-      // below instead, same two-step flow network_manager already used pre-397.
-      storeId: null,
       legalEntityId: legalEntityId || null,
-    });
-
-    // Store/location assignment (TASK-392c; unified across every restricted role in
-    // TASK-397): a second call, same "already created, never retry the invite" discipline as
-    // the TenantRole assignment below. Skipped entirely when the admin didn't pick any store —
-    // an empty PUT would be a no-op anyway (a fresh user has no user_locations rows yet).
-    if (isLocationScopedRole(role) && territoryIds.length > 0) {
-      try {
-        await setUserLocations.mutateAsync({ userId: newUser.id, locationIds: territoryIds });
-      } catch (err) {
-        setCreatedUserId(newUser.id);
-        const reason = ((err as Error)?.message ?? t("createErrorFallback")).replace(/\.+$/, "");
-        setPartialError(t("partialErrorMessageLocations", { reason }));
-        return;
-      }
-    }
-
-    if (tenantRoleId) {
-      try {
-        await assignTenantRole.mutateAsync({ userId: newUser.id, tenantRoleId });
-      } catch (err) {
-        // The user was created successfully — that must stay visible and must not be
-        // rolled back. Only the template assignment failed; let the admin finish that
-        // part manually via TenantRoleSelector on the user's profile.
-        setCreatedUserId(newUser.id);
-        // Strip a trailing period from the server message — it already ends this
-        // sentence, avoiding a "...archived TenantRole.. Assign it..." double-stop.
-        const reason = ((err as Error)?.message ?? t("createErrorFallback")).replace(/\.+$/, "");
-        setPartialError(t("partialErrorMessage", { reason }));
-        return;
-      }
-    }
-
-    onClose();
+      locationIds: canManageTenantRole && isLocationScopedRole(role) ? territoryIds : undefined,
+      tenantRoleId: canManageTenantRole && tenantRoleId ? tenantRoleId : undefined,
+    }, { onSuccess: onClose });
   }
 
   return (
     <Modal title={t("modalTitle")} onClose={onClose} width={480}>
-      <p style={{ color: "#4B5563", fontSize: 12, margin: "-14px 0 16px" }}>{t("modalSubtitle")}</p>
+      <p style={{ color: "hsl(var(--muted-foreground))", fontSize: 12, margin: "-14px 0 16px" }}>{t("modalSubtitle")}</p>
 
         {/* Form */}
         <form onSubmit={handleSubmit}>
@@ -180,7 +125,7 @@ export function InviteUserModal({ onClose }: Props) {
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
                 placeholder={t("fullNamePlaceholder")}
-                disabled={Boolean(createdUserId)}
+                disabled={invite.isPending}
                 style={{ ...inputStyle, borderColor: errors.fullName ? "#EF4444" : "#374151" }}
               />
               {errors.fullName && (
@@ -196,7 +141,7 @@ export function InviteUserModal({ onClose }: Props) {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder={t("emailPlaceholder")}
-                disabled={Boolean(createdUserId)}
+                disabled={invite.isPending}
                 style={{ ...inputStyle, borderColor: errors.email ? "#EF4444" : "#374151" }}
               />
               {errors.email && (
@@ -210,7 +155,7 @@ export function InviteUserModal({ onClose }: Props) {
               <select
                 value={role}
                 onChange={(e) => { setRole(e.target.value); setRoleTouched(true); }}
-                disabled={Boolean(createdUserId)}
+                disabled={invite.isPending}
                 style={{
                   ...inputStyle,
                   appearance: "none",
@@ -225,15 +170,11 @@ export function InviteUserModal({ onClose }: Props) {
               </select>
             </div>
 
-            {/* Stores (multi) — every location-scoped role, not just network_manager
-                (TASK-397, previously TASK-392c's network_manager-only territory picker).
-                Applied via a separate PUT /api/users/:id/locations right after the invite
-                succeeds (useSetUserLocations) — no more silent auto-bind/single picker. */}
-            {isLocationScopedRole(role) && (
+            {canManageTenantRole && isLocationScopedRole(role) && (
               <div>
                 <label style={labelStyle}>{t("territoryLabel")}</label>
                 {activeLocations.length === 0 ? (
-                  <p style={{ color: "#4B5563", fontSize: 11 }}>{t("territoryEmptyHint")}</p>
+                  <p style={{ color: "hsl(var(--muted-foreground))", fontSize: 11 }}>{t("territoryEmptyHint")}</p>
                 ) : (
                   <LocationsMultiSelectDropdown
                     locations={activeLocations}
@@ -242,17 +183,15 @@ export function InviteUserModal({ onClose }: Props) {
                     summaryLabel={t("territorySelectedCount", { count: territoryIds.length })}
                     placeholderLabel={t("territoryPlaceholder")}
                     doneLabel={t("territoryDoneButton")}
-                    disabled={Boolean(createdUserId)}
+                    disabled={invite.isPending}
                   />
                 )}
-                <p style={{ color: "#4B5563", fontSize: 11, marginTop: 4 }}>
+                <p style={{ color: "hsl(var(--muted-foreground))", fontSize: 11, marginTop: 4 }}>
                   {t("territoryHint")}
                 </p>
               </div>
             )}
 
-            {/* TenantRole template (ADR-020) — optional, assigned via a second API call
-                right after invite succeeds; independent from the base Role above. */}
             {canManageTenantRole && (
               <div>
                 <label style={labelStyle}>{t("tenantRoleLabel")}</label>
@@ -267,7 +206,7 @@ export function InviteUserModal({ onClose }: Props) {
                     // sensible starting point for the common "template-only" hire.
                     if (next && !roleTouched) setRole("staff");
                   }}
-                  disabled={tenantRolesLoading || Boolean(createdUserId)}
+                  disabled={tenantRolesLoading || invite.isPending}
                   style={{ ...inputStyle, appearance: "none", cursor: "pointer" }}
                 >
                   <option value="" style={{ background: "#0D1117" }}>{t("tenantRoleNoneOption")}</option>
@@ -277,7 +216,7 @@ export function InviteUserModal({ onClose }: Props) {
                     </option>
                   ))}
                 </select>
-                <p style={{ color: "#4B5563", fontSize: 11, marginTop: 4 }}>
+                <p style={{ color: "hsl(var(--muted-foreground))", fontSize: 11, marginTop: 4 }}>
                   {t("tenantRoleHint")}
                 </p>
                 {!tenantRolesLoading && activeTenantRoles.length === 0 && (
@@ -294,7 +233,7 @@ export function InviteUserModal({ onClose }: Props) {
               <select
                 value={legalEntityId}
                 onChange={(e) => setLegalEntityId(e.target.value)}
-                disabled={Boolean(createdUserId)}
+                disabled={invite.isPending}
                 style={{ ...inputStyle, appearance: "none", cursor: "pointer" }}
               >
                 <option value="" style={{ background: "#0D1117" }}>{t("legalEntityNoneOption")}</option>
@@ -308,16 +247,29 @@ export function InviteUserModal({ onClose }: Props) {
 
             {/* Temporary password */}
             <div>
-              <label style={labelStyle}>{t("passwordLabel")}</label>
-              <input
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder={t("passwordPlaceholder")}
-                autoComplete="new-password"
-                disabled={Boolean(createdUserId)}
-                style={{ ...inputStyle, borderColor: errors.password ? "#EF4444" : "#374151" }}
-              />
+              <label htmlFor={passwordId} style={labelStyle}>{t("passwordLabel")}</label>
+              <div className="relative">
+                <input
+                  id={passwordId}
+                  type={showPassword ? "text" : "password"}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder={t("passwordPlaceholder")}
+                  autoComplete="new-password"
+                  disabled={invite.isPending}
+                  style={{ ...inputStyle, paddingRight: 40, borderColor: errors.password ? "#EF4444" : "#374151" }}
+                />
+                <button
+                  type="button"
+                  aria-label={passwordToggleLabel}
+                  aria-controls={passwordId}
+                  title={passwordToggleLabel}
+                  onClick={() => setShowPassword((visible) => !visible)}
+                  className="absolute right-1 top-1/2 inline-flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded border border-border bg-card text-foreground hover:bg-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring"
+                >
+                  {showPassword ? <EyeOff size={16} aria-hidden="true" /> : <Eye size={16} aria-hidden="true" />}
+                </button>
+              </div>
               {errors.password && (
                 <p style={{ color: "#EF4444", fontSize: 11, marginTop: 4 }}>{errors.password}</p>
               )}
@@ -328,43 +280,17 @@ export function InviteUserModal({ onClose }: Props) {
           <div style={{ display: "flex", gap: 10, marginTop: 22 }}>
             <Btn
               type="submit"
-              disabled={invite.isPending || setUserLocations.isPending || assignTenantRole.isPending}
+              disabled={invite.isPending}
               style={{ flex: 1, justifyContent: "center" }}
             >
-              {createdUserId
-                ? t("closeButton")
-                : invite.isPending
-                ? t("creatingButton")
-                : setUserLocations.isPending
-                ? t("assigningLocationsButton")
-                : assignTenantRole.isPending
-                ? t("assigningButton")
-                : t("submitButton")}
+              {invite.isPending ? t("creatingButton") : t("submitButton")}
             </Btn>
-            {!createdUserId && (
-              <Btn type="button" variant="ghost" onClick={onClose}>
-                {t("cancelButton")}
-              </Btn>
-            )}
+            <Btn type="button" variant="ghost" onClick={onClose} disabled={invite.isPending}>
+              {t("cancelButton")}
+            </Btn>
           </div>
 
-          {partialError && (
-            <p
-              style={{
-                color: "#FBBF24",
-                fontSize: 12,
-                marginTop: 10,
-                padding: "8px 10px",
-                background: "#1F170A",
-                border: "1px solid #78350F",
-                borderRadius: 8,
-              }}
-            >
-              {partialError}
-            </p>
-          )}
-
-          {invite.isError && !createdUserId && (
+          {invite.isError && (
             <p style={{ color: "#F87171", fontSize: 12, marginTop: 10 }}>
               {(invite.error as Error)?.message ?? t("createErrorFallback")}
             </p>

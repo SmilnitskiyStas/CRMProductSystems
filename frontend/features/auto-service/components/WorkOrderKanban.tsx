@@ -126,7 +126,7 @@ export function WorkOrderKanban() {
                 <span
                   style={{
                     background: "#1F2937",
-                    color: "#6B7280",
+                    color: "var(--text-secondary)",
                     borderRadius: 12,
                     padding: "1px 8px",
                     fontSize: 11,

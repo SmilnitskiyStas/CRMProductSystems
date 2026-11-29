@@ -10,5 +10,8 @@ import { LoginCard } from "@/features/auth/components/LoginCard";
 export const metadata = { title: "Вхід — ShelfGuard" };
 
 export default function LoginPage() {
-  return <LoginCard />;
+  const demoEmail = process.env.NODE_ENV === "development"
+    ? process.env.SHELFGUARD_LOCAL_DEMO_EMAIL
+    : undefined;
+  return <LoginCard demoEmail={demoEmail} />;
 }

@@ -31,6 +31,8 @@ public sealed record LocationZoneDto(
     bool IsActive
 );
 
+public sealed record ZoneStockStatusDto(Guid ZoneId, int Safe, int Warning, int Critical, int Expired, int Unplaced);
+
 public sealed record CreateLocationRequest(
     string Name,
     string? Address,
@@ -70,8 +72,16 @@ public sealed record CreateZoneRequest(
     string? Position,
     int ShelvesCount,
     decimal? TempMin,
-    decimal? TempMax
+    decimal? TempMax,
+    ZoneEquipmentRequest? Equipment = null
 );
+
+/// <summary>Top-down equipment dimensions in centimetres. Null basket sizes use the available interior.</summary>
+public sealed record ZoneEquipmentRequest(
+    decimal WidthCm, decimal DepthCm, decimal WallCm,
+    int Rows, int Columns, decimal DividerCm,
+    int CompartmentRows, int CompartmentColumns,
+    decimal? BasketWidthCm = null, decimal? BasketDepthCm = null);
 
 public sealed record UpdateZoneRequest(
     string Name,

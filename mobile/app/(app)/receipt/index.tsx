@@ -24,10 +24,10 @@ const FILTERS: { value: Filter; label: string }[] = [
 
 function StandardReceiptCard({ item, onPress }: { item: Receipt; onPress: () => void }) {
   const statusLabel: Record<Receipt['status'], string> = {
-    draft: 'Очікує приймання', in_transit: 'В дорозі', received: 'Прийнято', cancelled: 'Скасовано',
+    draft: 'Очікує приймання', ordered: 'Замовлено', in_transit: 'В дорозі', received: 'Прийнято', cancelled: 'Скасовано',
   };
   const statusColor: Record<Receipt['status'], string> = {
-    draft: 'text-amber-700 bg-amber-100', in_transit: 'text-blue-700 bg-blue-100',
+    draft: 'text-amber-700 bg-amber-100', ordered: 'text-blue-700 bg-blue-100', in_transit: 'text-blue-700 bg-blue-100',
     received: 'text-green-700 bg-green-100', cancelled: 'text-red-700 bg-red-100',
   };
   return (
@@ -38,7 +38,7 @@ function StandardReceiptCard({ item, onPress }: { item: Receipt; onPress: () => 
             <View className="bg-gray-100 rounded-md px-2 py-1 mr-2"><Text className="text-[10px] font-semibold text-gray-600">ПОСТАВКА</Text></View>
             <Text className="text-base font-semibold text-gray-900">№{receiptNumber(item)}</Text>
           </View>
-          <Text className="text-sm text-gray-500 mt-2">{item.supplierName ?? 'Без постачальника'} → {item.destinationLocationName}</Text>
+          <Text className="text-sm text-gray-500 mt-2">{item.supplierName ?? 'Без постачальника'} → {item.destinationStoreName}</Text>
         </View>
         <View className={`px-2 py-1 rounded-full ${statusColor[item.status]}`}><Text className="text-xs font-medium">{statusLabel[item.status]}</Text></View>
       </View>

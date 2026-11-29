@@ -446,6 +446,40 @@ public sealed class ProductionServiceTests
         Assert.Equal(ProductionOrderStatus.Cancelled, order.Status);
     }
 
+    [Theory]
+    [InlineData(true, true, true, true, true)]
+    [InlineData(false, true, true, true, false)]
+    [InlineData(true, false, true, true, false)]
+    [InlineData(true, true, false, true, false)]
+    [InlineData(true, true, true, false, false)]
+    public async Task CreateRecipe_RequiresActiveOwnOutputAndEligibleIngredients(
+        bool ownOutput, bool outputActive, bool allowedIngredient, bool ingredientActive, bool accepted)
+    {
+        var repo = new FakeProductionRepo();
+        var output = new Item { TenantId = TenantId, Name = "Bread", IsOwnProduction = ownOutput, IsActive = outputActive };
+        var ingredient = new Item { TenantId = TenantId, Name = "Flour", CanUseInProduction = allowedIngredient, IsActive = ingredientActive };
+        repo.Items.AddRange([output, ingredient]);
+        var dto = new RecipeCreateDto("Bread recipe", output.Id, 1m, "kg", null, [new(ingredient.Id, 1m, "kg")]);
+
+        var (recipe, error, code) = await BuildSvc(repo).CreateRecipeAsync(dto, TenantId);
+
+        if (accepted) { Assert.NotNull(recipe); Assert.Null(error); Assert.Single(repo.Recipes); }
+        else { Assert.Null(recipe); Assert.Equal(422, code); Assert.Empty(repo.Recipes); Assert.Empty(repo.Ingredients); }
+    }
+
+    [Fact]
+    public async Task ReplaceIngredients_RejectsUnmarkedItemBeforeRemovingExistingLines()
+    {
+        var repo = new FakeProductionRepo();
+        var output = new Item { TenantId = TenantId, Name = "Bread", IsOwnProduction = true };
+        var ingredient = new Item { TenantId = TenantId, Name = "Not approved" };
+        var recipe = new Recipe { TenantId = TenantId, OutputItemId = output.Id, Name = "Bread", OutputQty = 1m, Unit = "kg" };
+        repo.Items.AddRange([output, ingredient]); repo.Recipes.Add(recipe);
+        var old = Build.Ingredient(recipe.Id, output.Id); repo.Ingredients.Add(old);
+        var (_, error, code) = await BuildSvc(repo).ReplaceIngredientsAsync(recipe.Id, [new(ingredient.Id, 1m, "kg")]);
+        Assert.Equal(422, code); Assert.NotNull(error); Assert.Same(old, Assert.Single(repo.Ingredients));
+    }
+
     // ── CreateRecipeAsync — empty ingredients → 400 ───────────────────────────
 
     [Fact]

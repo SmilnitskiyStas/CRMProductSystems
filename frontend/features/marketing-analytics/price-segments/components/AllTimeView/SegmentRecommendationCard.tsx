@@ -33,7 +33,7 @@ export function SegmentRecommendationCard({ recommendation, selectedSegment, sto
           borderRadius: 10,
           padding: "24px 16px",
           textAlign: "center",
-          color: "#4B5563",
+          color: "hsl(var(--muted-foreground))",
           fontSize: 13,
         }}
       >

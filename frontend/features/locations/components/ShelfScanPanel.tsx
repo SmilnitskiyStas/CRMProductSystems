@@ -128,16 +128,16 @@ export function ShelfScanPanel({ onClose, locationId, zoneId, sections, scans, a
             {create.isPending ? t("scanAnalyzing") : t("scanChoosePhoto")}
           </Btn>
         </div>
-        <p style={{ color: "#6B7280", fontSize: 12, margin: 0 }}>{t("scanHint")}</p>
+        <p style={{ color: "var(--text-secondary)", fontSize: 12, margin: 0 }}>{t("scanHint")}</p>
 
         {activeScan && <ScanResult scan={activeScan} />}
 
         <div>
-          <div style={{ color: "#4B5563", fontSize: 11, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 6 }}>
+          <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 11, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 6 }}>
             {t("scanHistory")}
           </div>
           {scans.length === 0 ? (
-            <p style={{ color: "#4B5563", fontSize: 12, margin: 0 }}>{t("scanHistoryEmpty")}</p>
+            <p style={{ color: "hsl(var(--muted-foreground))", fontSize: 12, margin: 0 }}>{t("scanHistoryEmpty")}</p>
           ) : (
             <div style={{ display: "flex", flexDirection: "column", gap: 6, maxHeight: 220, overflowY: "auto" }}>
               {scans.map((s) => (
@@ -237,12 +237,12 @@ function ScanResult({ scan }: { scan: ShelfScanDto }) {
                 </span>
                 <span style={{ flex: 1, minWidth: 0, color: "#E8EDF5", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                   {it.name}
-                  {it.note && <span style={{ color: "#6B7280" }}> — {it.note}</span>}
+                  {it.note && <span style={{ color: "var(--text-secondary)" }}> — {it.note}</span>}
                 </span>
                 <span style={{ color: "#9CA3AF", fontFamily: "monospace", whiteSpace: "nowrap" }}>
                   ~{it.estimatedCount}
                 </span>
-                <span style={{ color: "#6B7280", fontFamily: "monospace", whiteSpace: "nowrap" }} title={t("scanIndicative")}>
+                <span style={{ color: "var(--text-secondary)", fontFamily: "monospace", whiteSpace: "nowrap" }} title={t("scanIndicative")}>
                   {Math.round(it.confidence * 100)}%
                 </span>
               </div>

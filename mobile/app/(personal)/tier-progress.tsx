@@ -5,7 +5,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { MembershipSelector } from '@/features/loyalty/components/MembershipSelector';
 import { useAutoSelectMembership, useLoyaltyTierLadder, useLoyaltyTierProgress, useMemberships } from '@/features/loyalty/hooks/useLoyalty';
-import type { LoyaltyTierDefinition, LoyaltyTierProgressMetrics, LoyaltyTierRequirements } from '@/features/loyalty/types';
+import type { LoyaltyTierDefinition, LoyaltyTierProgress } from '@/features/loyalty/types';
+import { buildTierRequirementRows, formatTierRequirementValue, getTierProgressModel, getTierRequirementAction, hasExplicitTierRequirements, type TierRequirementProgress } from '@/features/loyalty/tierProgress';
 import { resolveApiAssetUrl } from '@/lib/api-client';
 import { selectMembershipForTenant } from '@/features/loyalty/selection';
 import { useLoyaltyUiStore } from '@/features/loyalty/store';
@@ -25,12 +26,6 @@ export default function TierProgressScreen() {
     if (selectedMembership?.tenantId) void refetchTier();
   }, [refetchTier, selectedMembership?.tenantId]));
 
-  const score = tier.data?.compositeScore ?? 0;
-  const remaining = tier.data?.scoreToNextTier ?? 0;
-  const targetScore = score + remaining;
-  const progressPercent = tier.data?.nextTierName
-    ? targetScore <= 0 ? 100 : Math.min(100, Math.max(0, score / targetScore * 100))
-    : 100;
 
   return <SafeAreaView className="flex-1 bg-gray-50">
     <View className="flex-row items-center border-b border-gray-100 bg-white px-4 py-3">
@@ -52,11 +47,11 @@ export default function TierProgressScreen() {
 
               <View className="mt-4 rounded-3xl border border-gray-100 bg-white p-5">
                 {tier.data.nextTierName ? <>
-                  <View className="flex-row items-center justify-between"><Text className="font-bold text-gray-900">Наступний ранг</Text><Text className="font-bold text-amber-700">{tier.data.nextTierName}</Text></View>
-                  <View className="mt-5 h-3 overflow-hidden rounded-full bg-amber-100"><View className="h-full rounded-full bg-amber-500" style={{ width: `${progressPercent}%` as `${number}%` }} /></View>
-                  <View className="mt-2 flex-row justify-between"><Text className="text-xs text-gray-500">{score.toFixed(2)} бала</Text><Text className="text-xs font-semibold text-gray-700">{progressPercent.toFixed(0)}%</Text><Text className="text-xs text-gray-500">{targetScore.toFixed(2)} бала</Text></View>
-                  <View className="mt-5 rounded-2xl bg-amber-50 p-4"><Text className="text-center text-sm text-amber-900">{remaining > 0 ? <>До рангу «{tier.data.nextTierName}» залишилося <Text className="font-bold">{remaining.toFixed(2)} бала</Text></> : <>Умови виконано. Ранг буде присвоєно після перерахунку.</>}</Text></View>
-                  {tier.data.metrics && tier.data.nextTierRequirements ? <RequirementsProgress metrics={tier.data.metrics} requirements={tier.data.nextTierRequirements} /> : null}
+                  <NextTierProgress
+                    progress={tier.data}
+                    nextTier={ladder.data?.find((item) => item.id === tier.data.nextTierId)}
+                    onOpenProfile={() => router.push('/(personal)/account')}
+                  />
                 </> : <View className="items-center py-3"><Ionicons name="ribbon" size={42} color="#16a34a" /><Text className="mt-3 text-lg font-bold text-gray-900">Найвищий ранг досягнуто</Text><Text className="mt-1 text-center text-sm text-gray-500">Наступного рівня в цій програмі поки немає.</Text></View>}
               </View>
 
@@ -68,9 +63,9 @@ export default function TierProgressScreen() {
                 <View className="mt-4 gap-3">
                   {(ladder.data?.length ? ladder.data : fallbackTiers(tier.data)).map((item) => <TierRow key={item.id} item={item} currentTierId={tier.data.currentTierId} nextTierId={tier.data.nextTierId} />)}
                 </View>
-                {ladder.isError ? <Text className="mt-4 text-xs leading-5 text-amber-700">Поки показано доступні дані про поточний і наступний ранги. Повний перелік з’явиться після оновлення consumer API.</Text> : null}
+                {ladder.isError ? <Text className="mt-4 text-xs leading-5 text-amber-700">Поки показано доступні дані про поточний і наступний ранги. Спробуйте оновити екран пізніше.</Text> : null}
               </View>
-              <Text className="mt-4 px-2 text-center text-xs leading-5 text-gray-400">Усі вибрані магазином умови повинні бути виконані. Прогрес перераховується щоночі.</Text>
+              <Text className="mt-4 px-2 text-center text-xs leading-5 text-gray-400">Показники та ранг оновлюються після нічного перерахунку. Нові покупки й зміни профілю можуть з’явитися тут не одразу.</Text>
             </View>}
     </ScrollView>
   </SafeAreaView>;
@@ -90,18 +85,62 @@ function TierRow({ item, currentTierId, nextTierId }: { item: LoyaltyTierDefinit
   const current = item.id === currentTierId;
   const next = item.id === nextTierId;
   const image = resolveApiAssetUrl(item.imageUrl);
-  return <View className="flex-row items-center rounded-2xl border p-3" style={{ borderColor: current ? '#f59e0b' : '#f3f4f6', backgroundColor: current ? '#fffbeb' : '#ffffff' }}>{image ? <Image source={{ uri: image }} className="h-12 w-12 rounded-2xl" /> : <View className="h-12 w-12 items-center justify-center rounded-2xl" style={{ backgroundColor: current ? '#f59e0b' : '#f3f4f6' }}><Ionicons name={current ? 'trophy' : 'ribbon-outline'} size={20} color={current ? '#ffffff' : '#6b7280'} /></View>}<View className="ml-3 flex-1"><View className="flex-row items-center"><Text className="font-bold text-gray-900">{item.name}</Text>{current ? <Text className="ml-2 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-800">Ваш ранг</Text> : next ? <Text className="ml-2 rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-bold text-blue-700">Наступний</Text> : null}</View>{item.description ? <Text className="mt-1 text-xs text-gray-500">{item.description}</Text> : null}<Text className="mt-1 text-xs text-gray-500">кешбек {item.accrualMultiplier.toFixed(2)}% · знижка {item.discountPercent.toFixed(2)}%</Text></View></View>;
+  return <View className="flex-row items-center rounded-2xl border p-3" style={{ borderColor: current ? '#f59e0b' : '#f3f4f6', backgroundColor: current ? '#fffbeb' : '#ffffff' }}>{image ? <Image source={{ uri: image }} className="h-12 w-12 rounded-2xl" /> : <View className="h-12 w-12 items-center justify-center rounded-2xl" style={{ backgroundColor: current ? '#f59e0b' : '#f3f4f6' }}><Ionicons name={current ? 'trophy' : 'ribbon-outline'} size={20} color={current ? '#ffffff' : '#6b7280'} /></View>}<View className="ml-3 flex-1"><View className="flex-row items-center"><Text className="font-bold text-gray-900">{item.name}</Text>{current ? <Text className="ml-2 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-800">Ваш ранг</Text> : next ? <Text className="ml-2 rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-bold text-blue-700">Наступний</Text> : null}</View>{item.description ? <Text className="mt-1 text-xs text-gray-500">{item.description}</Text> : null}<Text className="mt-1 text-xs text-gray-500">кешбек {item.accrualMultiplier.toFixed(2)}% · знижка {item.discountPercent.toFixed(2)}%</Text>{!current ? <Text className="mt-2 text-xs leading-5 text-gray-600">{tierRequirementsSummary(item)}</Text> : null}</View></View>;
 }
 
-function RequirementsProgress({ metrics, requirements }: { metrics: LoyaltyTierProgressMetrics; requirements: LoyaltyTierRequirements }) {
-  const rows: Array<[string, number | boolean, number | boolean]> = [];
-  if (requirements.requireCompletedProfile) rows.push(['Профіль заповнений', metrics.profileCompleted, true]);
-  if (requirements.minMembershipDays !== null) rows.push(['Днів у програмі', metrics.membershipDays, requirements.minMembershipDays]);
-  if (requirements.minEarnedBonuses !== null) rows.push(['Накопичено бонусів', metrics.earnedBonuses, requirements.minEarnedBonuses]);
-  if (requirements.minCashSpend !== null) rows.push(['Оплачено грошима', metrics.cashSpend, requirements.minCashSpend]);
-  if (requirements.minBonusSpend !== null) rows.push(['Оплачено бонусами', metrics.bonusSpend, requirements.minBonusSpend]);
-  if (requirements.minPurchaseCount !== null) rows.push(['Кількість покупок', metrics.purchaseCount, requirements.minPurchaseCount]);
-  if (requirements.minReviewCount !== null) rows.push(['Кількість відгуків', metrics.reviewCount, requirements.minReviewCount]);
-  if (!rows.length) return null;
-  return <View className="mt-5 border-t border-gray-100 pt-4"><Text className="mb-3 font-bold text-gray-900">Умови переходу</Text>{rows.map(([name, actual, target]) => { const done = typeof target === 'boolean' ? actual === target : Number(actual) >= target; return <View key={name} className="mb-2 flex-row items-center"><Ionicons name={done ? 'checkmark-circle' : 'ellipse-outline'} size={19} color={done ? '#16a34a' : '#9ca3af'} /><Text className="ml-2 flex-1 text-sm text-gray-700">{name}</Text><Text className={done ? 'text-sm font-semibold text-green-700' : 'text-sm text-gray-500'}>{typeof target === 'boolean' ? (done ? 'Так' : 'Ні') : `${Number(actual).toFixed(2)} / ${target}`}</Text></View>; })}</View>;
+function ProgressBar({ percent, label }: { percent: number; label: string }) {
+  return <View accessibilityRole="progressbar" accessibilityLabel={label} accessibilityValue={{ min: 0, max: 100, now: Math.round(percent) }} className="h-2 overflow-hidden rounded-full bg-gray-100"><View className="h-full rounded-full bg-amber-500" style={{ width: `${percent}%` as `${number}%` }} /></View>;
+}
+
+function NextTierProgress({ progress, nextTier, onOpenProfile }: { progress: LoyaltyTierProgress; nextTier?: LoyaltyTierDefinition; onOpenProfile: () => void }) {
+  const model = getTierProgressModel(progress, nextTier);
+  const complete = model.mode === 'requirements' ? model.completed === model.rows.length : model.mode === 'rating' && model.percent === 100;
+
+  return <>
+    <Text className="text-xs font-semibold uppercase tracking-wide text-gray-500">Наступний ранг</Text>
+    <Text className="mt-1 text-2xl font-bold text-amber-700">{progress.nextTierName}</Text>
+    {nextTier ? <Text className="mt-2 text-sm text-gray-600">Ваші переваги: кешбек {nextTier.accrualMultiplier.toFixed(2)}% · знижка {nextTier.discountPercent.toFixed(2)}%</Text> : null}
+
+    {model.mode === 'requirements' ? <>
+      <Text className="mt-4 text-base font-bold text-gray-900">Що зробити для переходу</Text>
+      <Text className="mt-1 text-sm leading-5 text-gray-500">Потрібно виконати всі умови нижче. Бонусний баланс і прогрес рангу — різні показники.</Text>
+      <View className="mt-4"><ProgressBar percent={model.percent} label="Виконані умови переходу" /></View>
+      <Text className="mt-2 text-sm font-semibold text-gray-700">Виконано {model.completed} з {model.rows.length} умов</Text>
+      <RequirementsProgress rows={model.rows} onOpenProfile={onOpenProfile} />
+    </> : model.mode === 'rating' ? <>
+      <Text className="mt-4 text-base font-bold text-gray-900">Рейтинг активності</Text>
+      <Text className="mt-1 text-sm leading-5 text-gray-500">Магазин визначає ранг за давністю, частотою та сумою покупок. Це оцінка до 5, а не бонуси чи кількість покупок.</Text>
+      <View className="mt-4"><ProgressBar percent={model.percent} label="Рейтинг до наступного рангу" /></View>
+      <Text className="mt-2 text-sm font-semibold text-gray-700">{progress.compositeScore.toFixed(2)} / {model.targetScore.toFixed(2)} рейтингу</Text>
+      <Text className="mt-2 text-sm leading-5 text-gray-600">Регулярно робіть покупки з бонусною карткою. Фіксованої кількості покупок для цього рангу магазин не задав.</Text>
+    </> : <View className="mt-4 rounded-2xl bg-amber-50 p-4">
+      <Text className="font-bold text-amber-900">{model.mode === 'invalid' ? 'Магазину потрібно уточнити умови рангу' : 'Умови переходу поки недоступні'}</Text>
+      <Text className="mt-2 text-sm leading-5 text-amber-900">{model.mode === 'invalid'
+        ? 'Для наступного рангу встановлено поріг, якого поточний розрахунок не може досягти. Магазин має налаштувати конкретні умови покупок, бонусів чи участі у програмі.'
+        : 'Оновіть екран пізніше або уточніть правила у магазину. Поточний ранг і бонусний баланс збережено.'}</Text>
+    </View>}
+
+    {complete ? <View className="mt-4 rounded-2xl bg-green-50 p-4"><Text className="font-semibold text-green-800">За останніми даними всі умови виконано</Text><Text className="mt-1 text-sm leading-5 text-green-800">Оновлення рангу відбудеться після нічного перерахунку.</Text></View> : null}
+  </>;
+}
+
+function RequirementsProgress({ rows, onOpenProfile }: { rows: TierRequirementProgress[]; onOpenProfile: () => void }) {
+  return <View className="mt-4 gap-3">{rows.map((row) => <View key={row.key} className="rounded-2xl border border-gray-100 p-4">
+    <View className="flex-row items-start"><Ionicons name={row.complete ? 'checkmark-circle' : 'ellipse-outline'} size={21} color={row.complete ? '#16a34a' : '#9ca3af'} /><Text className="ml-2 flex-1 text-sm font-semibold text-gray-900">{row.title}</Text></View>
+    {row.unit !== 'profile' ? <Text className="mt-2 text-sm text-gray-600">{row.actual === null ? 'Ще немає даних' : formatTierRequirementValue(row.actual, row.unit)} / {formatTierRequirementValue(row.target, row.unit)}</Text> : null}
+    {row.percent !== null ? <View className="mt-3"><ProgressBar percent={row.percent} label={row.title} /></View> : null}
+    <Text className={row.complete ? 'mt-2 text-sm font-semibold text-green-700' : 'mt-2 text-sm leading-5 text-gray-600'}>{getTierRequirementAction(row)}</Text>
+    {row.unit === 'profile' && !row.complete ? <TouchableOpacity accessibilityRole="button" onPress={onOpenProfile} className="mt-3 self-start rounded-xl bg-amber-50 px-3 py-2"><Text className="text-sm font-semibold text-amber-800">Заповнити профіль</Text></TouchableOpacity> : null}
+  </View>)}</View>;
+}
+
+function tierRequirementsSummary(tier: LoyaltyTierDefinition): string {
+  if (hasExplicitTierRequirements(tier)) {
+    const requirements = buildTierRequirementRows(tier);
+    return 'Потрібно: ' + requirements.map((row) => row.unit === 'profile'
+      ? 'заповнити ім’я та email'
+      : `${row.title.toLocaleLowerCase('uk-UA')} — ${formatTierRequirementValue(row.target, row.unit)}`).join('; ') + '. Усі умови одночасно.';
+  }
+  return tier.minCompositeScore > 5 ? 'Умови переходу потребують уточнення магазину.'
+    : `Потрібний рейтинг активності: ${tier.minCompositeScore.toFixed(2)} з 5.`;
 }

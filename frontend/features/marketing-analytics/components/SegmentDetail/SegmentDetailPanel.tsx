@@ -69,7 +69,7 @@ export function SegmentDetailPanel({ segmentKey, filters, periodFrom, periodTo, 
         <div style={{ minWidth: 0 }}>
           <div style={{ color: "#E8EDF5", fontSize: 17, fontWeight: 700 }}>{detail?.labelUa ?? "…"}</div>
           {detail?.shortDescriptionUa && (
-            <div style={{ color: "#6B7280", fontSize: 13, marginTop: 3 }}>{detail.shortDescriptionUa}</div>
+            <div style={{ color: "var(--text-secondary)", fontSize: 13, marginTop: 3 }}>{detail.shortDescriptionUa}</div>
           )}
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: 12, flexShrink: 0 }}>
@@ -102,7 +102,7 @@ export function SegmentDetailPanel({ segmentKey, filters, periodFrom, periodTo, 
       </div>
 
       {isLoading || !detail ? (
-        <div style={{ color: "#4B5563", fontSize: 13, padding: "24px 0", textAlign: "center" }}>{t("loading")}</div>
+        <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 13, padding: "24px 0", textAlign: "center" }}>{t("loading")}</div>
       ) : isEmpty ? (
         <div
           style={{
@@ -112,7 +112,7 @@ export function SegmentDetailPanel({ segmentKey, filters, periodFrom, periodTo, 
             justifyContent: "center",
             gap: 10,
             padding: "36px 20px",
-            color: "#4B5563",
+            color: "hsl(var(--muted-foreground))",
             textAlign: "center",
           }}
         >

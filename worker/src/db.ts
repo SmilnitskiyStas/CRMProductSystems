@@ -1,6 +1,4 @@
 import { Pool } from "pg";
+import { databaseOptions } from "./connection-options";
 
-const connectionString =
-  process.env.DATABASE_URL ?? "postgresql://postgres:postgres@localhost:5432/shelfguard";
-
-export const db = new Pool({ connectionString });
+export const db = new Pool(databaseOptions());

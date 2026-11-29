@@ -7,7 +7,8 @@ import { MemoryOutboxRepo } from './outboxMemory';
 import { receiptLines } from './print/layout';
 import { mergeServerSale, OutboxSalesGateway } from './salesGateway';
 
-const bread: CatalogItem = { id: 'a', name: 'Bread Kyivkhlib', barcodes: ['111'], price: 42.73, vatRate: 20, unit: 'pcs', categoryId: 'c1' };
+const bread: CatalogItem = { id: 'a', name: 'Bread Kyivkhlib', barcodes: ['111'], price: 42.73, vatRate: 20, unit: 'pcs', categoryId: 'c1',
+  priceSnapshot: 'synthetic-confirmed-price', priceSnapshotExpiresAt: '2099-01-01T00:00:00Z' };
 const catalog = { findByBarcode: (b: string) => (b === '111' ? bread : null) } as unknown as CatalogStore;
 const rule: PromotionRule = {
   id: '00000000-0000-0000-0000-000000000101',
@@ -86,8 +87,8 @@ const req = (id: string, qty: number, pay: number) => ({
   paymentAmount: pay,
 });
 
-describe('offline sale priced with promotions + server re-pricing report', () => {
-  it('the provisional receipt uses the promo total and promo sub-lines; the payload still sends only barcode+quantity', async () => {
+describe('offline sale priced with promotions and historical price confirmation', () => {
+  it('the provisional receipt uses promo sub-lines and the payload preserves the confirmed price and total', async () => {
     const { gw, repo } = setup([rule]);
     const r = await gw.submit(req('a', 3, 100));
     expect(r.ok && r.sale.subtotal).toBe(85.47);
@@ -96,10 +97,11 @@ describe('offline sale priced with promotions + server re-pricing report', () =>
       [2, 42.73, null],
       [1, 0.01, 'Акція 2+1'],
     ]);
-    expect(repo.get('a')!.payload.items).toEqual([{ barcode: '111', quantity: 3 }]);
+    expect(repo.get('a')!.payload.items).toEqual([{ barcode: '111', quantity: 3, priceSnapshot: 'synthetic-confirmed-price' }]);
+    expect(repo.get('a')!.payload.expectedTotal).toBe(85.47);
   });
 
-  it('a different server total is stored on the queue entry (difference) and the receipt carries localTotal', async () => {
+  it('a different server total rejects synchronization and retains the original paid receipt for reconciliation', async () => {
     const { gw, outbox, repo, setRespond } = setup([rule]);
     await gw.submit(req('a', 3, 100));
     setRespond((p) => ({
@@ -125,13 +127,14 @@ describe('offline sale priced with promotions + server re-pricing report', () =>
     }));
     await outbox.syncNow(true);
     const row = repo.get('a')!;
-    expect(row.status).toBe('synced');
-    expect(row.receipt.subtotal).toBe(128.19);
-    expect(row.receipt.localTotal).toBe(85.47);
-    expect(row.receipt.change).toBe(0); // tendered 100 < server total: no change due
+    expect(row.status).toBe('rejected');
+    expect(row.receipt.subtotal).toBe(85.47);
+    expect(row.receipt.localTotal).toBeUndefined();
+    expect(row.receipt.change).toBe(14.53);
+    expect(row.receipt.local).toBe(true);
+    expect(row.lastError).toContain('Початковий чек збережено');
     const e = toEntry(row);
-    expect(e.totalDifference).toBe(42.72);
-    expect(e.serverTotal).toBe(128.19);
+    expect(e.serverReceiptNo).toBe('R-9');
   });
 
   it('identical totals leave no re-pricing marker; server promo sub-lines and labels are kept', async () => {

@@ -167,7 +167,7 @@ export default function LocationsPage() {
     {
       key: "address",
       header: t("headers.address"),
-      cellStyle: { color: "#6B7280", fontSize: 13 },
+      cellStyle: { color: "var(--text-secondary)", fontSize: 13 },
       render: (loc) => loc.address ?? "—",
     },
     {
@@ -180,7 +180,7 @@ export default function LocationsPage() {
       key: "status",
       header: t("headers.status"),
       render: (loc) => (
-        <span style={{ color: loc.isActive ? "#22c55e" : "#6B7280", fontSize: 12, fontWeight: 600 }}>
+        <span style={{ color: loc.isActive ? "#22c55e" : "var(--text-secondary)", fontSize: 12, fontWeight: 600 }}>
           {loc.isActive ? t("statusActive") : t("statusInactive")}
         </span>
       ),

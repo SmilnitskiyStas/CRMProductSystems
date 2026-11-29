@@ -167,6 +167,8 @@ public sealed class ItemService : IItemService
             CountryOrigin = request.CountryOrigin,
             PerishabilityClass = request.PerishabilityClass ?? "standard",
             SourceSupplierItemId = request.SourceSupplierItemId,
+            IsOwnProduction = request.IsOwnProduction ?? false,
+            CanUseInProduction = request.CanUseInProduction ?? request.ItemType == "raw_material",
         };
 
         await _repo.AddAsync(product, ct);
@@ -228,6 +230,8 @@ public sealed class ItemService : IItemService
         product.Manufacturer = request.Manufacturer;
         product.CountryOrigin = request.CountryOrigin;
         product.PerishabilityClass = request.PerishabilityClass ?? "standard";
+        if (request.IsOwnProduction.HasValue) product.IsOwnProduction = request.IsOwnProduction.Value;
+        if (request.CanUseInProduction.HasValue) product.CanUseInProduction = request.CanUseInProduction.Value;
 
         _repo.Update(product);
         await _repo.SaveChangesAsync(ct);
@@ -513,7 +517,9 @@ public sealed class ItemService : IItemService
             sug?.SuggestedSafetyBuffer,
             sug?.AduEffective,
             sug?.CalculatedAt,
-            zoneNames?.GetValueOrDefault(p.Id));
+            zoneNames?.GetValueOrDefault(p.Id),
+            p.IsOwnProduction,
+            p.CanUseInProduction);
     }
 
     private static ProductSupplierSettingDto ToSupplierDto(ProductSupplierSetting s) => new(

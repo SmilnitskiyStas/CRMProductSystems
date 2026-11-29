@@ -8,7 +8,9 @@ import {
   ActivityIndicator,
   ScrollView,
 } from 'react-native';
+import { useState } from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { Ionicons } from '@expo/vector-icons';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useRouter } from 'expo-router';
@@ -21,6 +23,7 @@ import {
 export default function ConsumerRegisterScreen() {
   const router = useRouter();
   const { mutate, isPending, error } = useConsumerRegister();
+  const [isPasswordVisible, setIsPasswordVisible] = useState(false);
 
   const { control, handleSubmit, formState: { errors } } = useForm<ConsumerRegisterFormData>({
     resolver: zodResolver(consumerRegisterSchema),
@@ -107,15 +110,26 @@ export default function ConsumerRegisterScreen() {
                 control={control}
                 name="password"
                 render={({ field: { onChange, onBlur, value } }) => (
-                  <TextInput
-                    className="border border-gray-300 rounded-xl px-4 py-3 text-base text-gray-900 bg-gray-50"
-                    placeholder="••••••••••••"
-                    secureTextEntry
-                    autoComplete="password-new"
-                    value={value}
-                    onBlur={onBlur}
-                    onChangeText={onChange}
-                  />
+                  <View className="relative">
+                    <TextInput
+                      className="border border-gray-300 rounded-xl px-4 py-3 pr-12 text-base text-gray-900 bg-gray-50"
+                      placeholder="••••••••••••"
+                      secureTextEntry={!isPasswordVisible}
+                      autoComplete="password-new"
+                      value={value}
+                      onBlur={onBlur}
+                      onChangeText={onChange}
+                    />
+                    <TouchableOpacity
+                      accessibilityRole="button"
+                      accessibilityLabel={isPasswordVisible ? 'Приховати пароль' : 'Показати пароль'}
+                      accessibilityState={{ selected: isPasswordVisible }}
+                      onPress={() => setIsPasswordVisible((visible) => !visible)}
+                      className="absolute right-0 top-0 h-full w-12 items-center justify-center"
+                    >
+                      <Ionicons name={isPasswordVisible ? 'eye-off-outline' : 'eye-outline'} size={22} color="#6b7280" />
+                    </TouchableOpacity>
+                  </View>
                 )}
               />
               <Text className="text-gray-400 text-xs mt-1">Щонайменше 12 символів, літера і цифра</Text>

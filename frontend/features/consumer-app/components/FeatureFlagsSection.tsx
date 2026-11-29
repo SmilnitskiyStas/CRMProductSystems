@@ -137,7 +137,7 @@ export function FeatureFlagsSection() {
     return <div style={{ ...cardStyle, color: "#F87171", fontSize: 13 }}>{t("loadError")}</div>;
   }
   if (draftQuery.isLoading || !features) {
-    return <div style={{ ...cardStyle, color: "#4B5563", fontSize: 13 }}>{t("loading")}</div>;
+    return <div style={{ ...cardStyle, color: "hsl(var(--muted-foreground))", fontSize: 13 }}>{t("loading")}</div>;
   }
 
   return (
@@ -168,7 +168,7 @@ export function FeatureFlagsSection() {
               <div style={{ color: "#E8EDF5", fontSize: 13, fontWeight: 500 }}>
                 {t(`keys.${key}`)}
               </div>
-              <div style={{ color: "#4B5563", fontSize: 11, marginTop: 2 }}>
+              <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 11, marginTop: 2 }}>
                 {t(`hints.${key}`)}
               </div>
             </div>
@@ -203,7 +203,7 @@ export function FeatureFlagsSection() {
         <Btn onClick={handleSave} disabled={save.isPending || !isDirty}>
           {save.isPending ? t("savingButton") : t("saveButton")}
         </Btn>
-        {!isDirty && <span style={{ color: "#4B5563", fontSize: 12 }}>{t("noChanges")}</span>}
+        {!isDirty && <span style={{ color: "hsl(var(--muted-foreground))", fontSize: 12 }}>{t("noChanges")}</span>}
       </div>
     </div>
   );

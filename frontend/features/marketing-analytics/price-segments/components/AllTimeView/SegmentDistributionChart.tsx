@@ -41,12 +41,12 @@ export function SegmentDistributionChart({ distribution, selectedSegment, onSele
   return (
     <div style={{ background: "#0D1117", border: "1px solid #1F2937", borderRadius: 10, padding: "16px 16px 12px" }}>
       <div style={{ color: "#E8EDF5", fontSize: 14, fontWeight: 600, marginBottom: 2 }}>{t("title")}</div>
-      <div style={{ color: "#6B7280", fontSize: 11.5, marginBottom: 12 }}>{t("subtitle")}</div>
+      <div style={{ color: "var(--text-secondary)", fontSize: 11.5, marginBottom: 12 }}>{t("subtitle")}</div>
       <ResponsiveContainer width="100%" height={240}>
         <BarChart data={data} margin={{ left: 0, right: 8, top: 4, bottom: 0 }}>
           <CartesianGrid strokeDasharray="3 3" stroke="#161B26" vertical={false} />
-          <XAxis dataKey="name" tick={{ fill: "#6B7280", fontSize: 11 }} axisLine={false} tickLine={false} />
-          <YAxis tick={{ fill: "#4B5563", fontSize: 11 }} axisLine={false} tickLine={false} />
+          <XAxis dataKey="name" tick={{ fill: "var(--text-secondary)", fontSize: 11 }} axisLine={false} tickLine={false} />
+          <YAxis tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 11 }} axisLine={false} tickLine={false} />
           <Tooltip
             contentStyle={{ background: "#111827", border: "1px solid #1F2937", borderRadius: 8, color: "#E8EDF5", fontSize: 12 }}
             formatter={(value, name) => [
@@ -83,7 +83,7 @@ export function SegmentDistributionChart({ distribution, selectedSegment, onSele
             border: "1px solid #1F2937",
             cursor: "pointer",
             background: selectedSegment === null ? "#1D3461" : "#0D1117",
-            color: selectedSegment === null ? "#93C5FD" : "#6B7280",
+            color: selectedSegment === null ? "#93C5FD" : "var(--text-secondary)",
           }}
         >
           {t("allSegmentsButton")}
@@ -100,7 +100,7 @@ export function SegmentDistributionChart({ distribution, selectedSegment, onSele
               border: "1px solid #1F2937",
               cursor: "pointer",
               background: selectedSegment === d.segment ? "#1D3461" : "#0D1117",
-              color: selectedSegment === d.segment ? "#93C5FD" : "#6B7280",
+              color: selectedSegment === d.segment ? "#93C5FD" : "var(--text-secondary)",
             }}
           >
             {d.rangeLabelUa}

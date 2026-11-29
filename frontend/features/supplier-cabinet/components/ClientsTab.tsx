@@ -43,7 +43,7 @@ export function ClientsTab() {
         )}
       </div>
 
-      {isLoading && <div style={{ color: "#4B5563", fontSize: 13 }}>{t("loading")}</div>}
+      {isLoading && <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 13 }}>{t("loading")}</div>}
       {isError && <div style={{ color: "#F87171", fontSize: 13 }}>{t("errorLoad")}</div>}
 
       {!isLoading && !isError && (
@@ -65,7 +65,7 @@ export function ClientsTab() {
                 <div style={{ color: "#E8EDF5", fontSize: 14, fontWeight: 600, marginBottom: 4 }}>
                   {client.tenantName}
                 </div>
-                <div style={{ display: "flex", gap: 14, flexWrap: "wrap", color: "#6B7280", fontSize: 12 }}>
+                <div style={{ display: "flex", gap: 14, flexWrap: "wrap", color: "var(--text-secondary)", fontSize: 12 }}>
                   <span style={{ display: "flex", alignItems: "center", gap: 4 }}>
                     <Star size={12} color="#FBBF24" />
                     {client.avgRating != null ? client.avgRating.toFixed(1) : "—"}
@@ -87,7 +87,7 @@ export function ClientsTab() {
           ))}
 
           {(!clients || clients.length === 0) && (
-            <div style={{ color: "#4B5563", fontSize: 13, textAlign: "center", padding: "24px 0" }}>
+            <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 13, textAlign: "center", padding: "24px 0" }}>
               {t("empty")}
             </div>
           )}

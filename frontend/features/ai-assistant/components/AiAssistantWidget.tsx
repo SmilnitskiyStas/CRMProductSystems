@@ -95,7 +95,7 @@ export function AiAssistantWidget() {
           <h2 style={{ color: "#E8EDF5", fontSize: 15, fontWeight: 600, margin: 0 }}>
             {t("title")}
           </h2>
-          <p style={{ color: "#4B5563", fontSize: 11, margin: 0 }}>
+          <p style={{ color: "hsl(var(--muted-foreground))", fontSize: 11, margin: 0 }}>
             {t("subtitle")}
           </p>
         </div>
@@ -113,12 +113,12 @@ export function AiAssistantWidget() {
         }}
       >
         {messages.length === 0 && (
-          <div style={{ color: "#4B5563", fontSize: 13, textAlign: "center", marginTop: 24 }}>
+          <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 13, textAlign: "center", marginTop: 24 }}>
             {t("greeting")}
             <br />
-            <em style={{ color: "#6B7280" }}>{t("example1")}</em>
+            <em style={{ color: "var(--text-secondary)" }}>{t("example1")}</em>
             <br />
-            <em style={{ color: "#6B7280" }}>{t("example2")}</em>
+            <em style={{ color: "var(--text-secondary)" }}>{t("example2")}</em>
           </div>
         )}
 
@@ -159,7 +159,7 @@ export function AiAssistantWidget() {
               display: "flex",
               alignItems: "center",
               gap: 8,
-              color: "#4B5563",
+              color: "hsl(var(--muted-foreground))",
               fontSize: 12,
             }}
           >

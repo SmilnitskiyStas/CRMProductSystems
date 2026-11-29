@@ -129,7 +129,7 @@ export function InviteProviderMemberModal({ onClose }: Props) {
 
           {/* Role selector */}
           <div>
-            <div style={{ color: "#6B7280", fontSize: 12, marginBottom: 6 }}>{t("roleLabel")}</div>
+            <div style={{ color: "var(--text-secondary)", fontSize: 12, marginBottom: 6 }}>{t("roleLabel")}</div>
             <select
               value={form.selectedRoleId}
               onChange={(e) => {
@@ -154,7 +154,7 @@ export function InviteProviderMemberModal({ onClose }: Props) {
 
           {/* Permissions */}
           <div style={{ background: "#0D1117", border: "1px solid #1F2937", borderRadius: 8, padding: "12px 14px" }}>
-            <div style={{ color: "#6B7280", fontSize: 12, marginBottom: 10 }}>
+            <div style={{ color: "var(--text-secondary)", fontSize: 12, marginBottom: 10 }}>
               {t("permissionsLabel")}
               <span style={{ color: "#374151", marginLeft: 6 }}>
                 {t("permissionsUncheckedHint")}
@@ -171,7 +171,7 @@ export function InviteProviderMemberModal({ onClose }: Props) {
                     onChange={() => togglePerm(p)}
                     style={{ width: 14, height: 14, cursor: "pointer", accentColor: "#3B82F6" }}
                   />
-                  <span style={{ color: checked ? "#E8EDF5" : "#4B5563", fontSize: 13, flex: 1 }}>
+                  <span style={{ color: checked ? "#E8EDF5" : "hsl(var(--muted-foreground))", fontSize: 13, flex: 1 }}>
                     {tPermissions(p)}
                   </span>
                   {state === "role" && (

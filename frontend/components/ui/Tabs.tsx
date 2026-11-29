@@ -35,7 +35,7 @@ export function Tabs<K extends string = string>({
               padding: "8px 14px",
               fontSize: 13,
               fontWeight: active ? 600 : 400,
-              color: active ? "#60A5FA" : "#6B7280",
+              color: active ? "#60A5FA" : "var(--text-secondary)",
               cursor: "pointer",
               display: "inline-flex",
               alignItems: "center",
@@ -44,7 +44,7 @@ export function Tabs<K extends string = string>({
             }}
           >
             {it.label}
-            {it.count != null && <span style={{ fontSize: 11, color: active ? "#60A5FA" : "#4B5563" }}>{it.count}</span>}
+            {it.count != null && <span style={{ fontSize: 11, color: active ? "#60A5FA" : "hsl(var(--muted-foreground))" }}>{it.count}</span>}
           </button>
         );
       })}

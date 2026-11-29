@@ -6,7 +6,7 @@ import { getRoleLabel } from "../types";
 
 const labelStyle: React.CSSProperties = {
   display: "block",
-  color: "#6B7280",
+  color: "var(--text-secondary)",
   fontSize: 11,
   fontWeight: 500,
   marginBottom: 4,
@@ -139,7 +139,7 @@ export function UserProfileCard() {
           borderRadius: 8,
         }}
       >
-        <p style={{ color: "#4B5563", fontSize: 12, margin: 0, lineHeight: 1.5 }}>
+        <p style={{ color: "hsl(var(--muted-foreground))", fontSize: 12, margin: 0, lineHeight: 1.5 }}>
           {t("footerHintPrefix")}{" "}
           <a
             href="/settings-user"

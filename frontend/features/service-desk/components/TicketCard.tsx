@@ -51,7 +51,7 @@ export function TicketCard({ ticket, selected, onClick }: Props) {
     >
       {/* Top row: number + badges */}
       <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8, flexWrap: "wrap" }}>
-        <span style={{ color: "#4B5563", fontSize: 12, fontWeight: 600 }}>
+        <span style={{ color: "hsl(var(--muted-foreground))", fontSize: 12, fontWeight: 600 }}>
           #{ticket.number}
         </span>
         <span
@@ -91,30 +91,30 @@ export function TicketCard({ ticket, selected, onClick }: Props) {
           flexWrap: "wrap",
         }}
       >
-        <span style={{ display: "flex", alignItems: "center", gap: 4, color: "#6B7280", fontSize: 12 }}>
+        <span style={{ display: "flex", alignItems: "center", gap: 4, color: "var(--text-secondary)", fontSize: 12 }}>
           <User size={12} />
           {ticket.createdByName}
         </span>
 
         {ticket.assignedToName && (
-          <span style={{ color: "#6B7280", fontSize: 12 }}>
+          <span style={{ color: "var(--text-secondary)", fontSize: 12 }}>
             → {ticket.assignedToName}
           </span>
         )}
 
         {ticket.locationName && (
-          <span style={{ display: "flex", alignItems: "center", gap: 4, color: "#6B7280", fontSize: 12 }}>
+          <span style={{ display: "flex", alignItems: "center", gap: 4, color: "var(--text-secondary)", fontSize: 12 }}>
             <MapPin size={12} />
             {ticket.locationName}
           </span>
         )}
 
-        <span style={{ color: "#4B5563", fontSize: 12 }}>
+        <span style={{ color: "hsl(var(--muted-foreground))", fontSize: 12 }}>
           {formatDate(ticket.createdAt, intlLocale)}
         </span>
 
         {ticket.commentCount > 0 && (
-          <span style={{ display: "flex", alignItems: "center", gap: 4, color: "#6B7280", fontSize: 12 }}>
+          <span style={{ display: "flex", alignItems: "center", gap: 4, color: "var(--text-secondary)", fontSize: 12 }}>
             <MessageSquare size={12} />
             {ticket.commentCount}
           </span>

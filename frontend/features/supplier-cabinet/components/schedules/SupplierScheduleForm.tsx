@@ -130,7 +130,7 @@ export function SupplierScheduleForm(props: Props) {
                 style={{ ...inputStyle, borderColor: errors.weekStart ? "#EF4444" : "#1F2937" }}
               />
               {weekStart && (
-                <p style={{ color: "#6B7280", fontSize: 11, marginTop: 4 }}>
+                <p style={{ color: "var(--text-secondary)", fontSize: 11, marginTop: 4 }}>
                   {t("mondaySnapHint", { date: toMonday(weekStart) })}
                 </p>
               )}

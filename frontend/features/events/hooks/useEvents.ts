@@ -1,11 +1,19 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { eventsApi } from "../api/events";
 import { useStoreScopeReady } from "@/lib/useStoreContext";
-import type { CreateCoefficientPayload, UpsertEventPayload } from "../types";
+import type { EventStorePrice, UpsertEventPayload } from "../types";
 
 const EVENTS_KEY = ["demand-events"] as const;
 
-export function useEvents(from: string, to: string, storeIds?: string[], enabled = true) {
+export function useEvent(id: string, enabled: boolean) {
+  return useQuery({
+    queryKey: [...EVENTS_KEY, "detail", id],
+    queryFn: () => eventsApi.getById(id),
+    enabled,
+  });
+}
+
+export function useEvents(from: string, to?: string, storeIds?: string[], enabled = true) {
   const ready = useStoreScopeReady();
   const query = useQuery({
     queryKey: [...EVENTS_KEY, from, to, storeIds],
@@ -37,19 +45,20 @@ export function useUpdateEvent() {
   });
 }
 
+export function useSetStockEventPrice() {
+  const invalidate = useInvalidate();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ eventId, stockId, storePrices }: { eventId: string; stockId: string; storePrices: EventStorePrice[] }) =>
+      eventsApi.setStockPrice(eventId, stockId, storePrices),
+    onSuccess: () => Promise.all([invalidate(), qc.invalidateQueries({ queryKey: ["stock"] })]),
+  });
+}
+
 export function useDeleteEvent() {
   const invalidate = useInvalidate();
   return useMutation({
     mutationFn: (id: string) => eventsApi.delete(id),
-    onSuccess: invalidate,
-  });
-}
-
-export function useAddCoefficient() {
-  const invalidate = useInvalidate();
-  return useMutation({
-    mutationFn: ({ eventId, payload }: { eventId: string; payload: CreateCoefficientPayload }) =>
-      eventsApi.addCoefficient(eventId, payload),
     onSuccess: invalidate,
   });
 }

@@ -66,17 +66,7 @@ public sealed class ItemRepository : IItemRepository
             query = query.Where(p => p.PriceRetail >= minPrice);
         if (maxPrice.HasValue)
             query = query.Where(p => p.PriceRetail <= maxPrice);
-        if (!string.IsNullOrWhiteSpace(search))
-        {
-            // Also match an exact barcode, not just a name substring — the mobile receiving
-            // screen's manual "знайти вручну" fallback routes typed input through this same
-            // search endpoint (it has no separate barcode field), so a scanned/typed barcode
-            // that fails camera resolution must still be findable by pasting it here.
-            var barcodeNeedle = JsonSerializer.Serialize(new[] { search.Trim() });
-            query = query.Where(p =>
-                EF.Functions.ILike(p.Name, $"%{search}%") ||
-                EF.Functions.JsonContains(p.Barcodes, barcodeNeedle));
-        }
+        query = ApplyCatalogSearch(query, search);
         if (ids is { Count: > 0 })
             query = query.Where(p => ids.Contains(p.Id));
 
@@ -88,6 +78,39 @@ public sealed class ItemRepository : IItemRepository
             .ToListAsync(ct);
 
         return (items, total);
+    }
+
+    public async Task<(List<Item> Items, int Total)> GetCompetitorPricePageAsync(
+        Guid tenantId, string? search, IReadOnlyList<Guid>? ids, int page, int pageSize,
+        CancellationToken ct = default)
+    {
+        var query = ApplyCatalogSearch(_db.Items.AsNoTracking().Where(item => item.TenantId == tenantId), search);
+        if (ids is not null)
+            query = query.Where(item => ids.Contains(item.Id));
+
+        var total = await query.CountAsync(ct);
+        var offset = (long)(page - 1) * pageSize;
+        if (offset >= total)
+            return ([], total);
+
+        var items = await query.OrderByUk(item => item.Name, Uk)
+            .ThenBy(item => item.Id)
+            .Skip((int)offset)
+            .Take(pageSize)
+            .ToListAsync(ct);
+        return (items, total);
+    }
+
+    private static IQueryable<Item> ApplyCatalogSearch(IQueryable<Item> query, string? search)
+    {
+        if (string.IsNullOrWhiteSpace(search))
+            return query;
+
+        // Catalog search accepts an exact barcode for the receiving screen's manual lookup.
+        var barcodeNeedle = JsonSerializer.Serialize(new[] { search.Trim() });
+        return query.Where(item =>
+            EF.Functions.ILike(item.Name, $"%{search}%") ||
+            EF.Functions.JsonContains(item.Barcodes, barcodeNeedle));
     }
 
     /// <summary>

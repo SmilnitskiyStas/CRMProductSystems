@@ -87,12 +87,12 @@ export function CustomerProfileHistoryTab({ customerId, active }: Props) {
             <span style={{ color: "#93C5FD", fontSize: 12, fontWeight: 600 }}>
               {fieldLabel(change.fieldName)}
             </span>
-            <span style={{ color: "#4B5563", fontSize: 11 }}>
+            <span style={{ color: "hsl(var(--muted-foreground))", fontSize: 11 }}>
               {formatDateTime(change.changedAt, intlLocale)}
             </span>
           </div>
           <div style={{ color: "#9CA3AF", fontSize: 13 }}>
-            <span style={{ color: "#6B7280" }}>{change.oldValue ?? "—"}</span>
+            <span style={{ color: "var(--text-secondary)" }}>{change.oldValue ?? "—"}</span>
             {" → "}
             <span style={{ color: "#E8EDF5" }}>{change.newValue ?? "—"}</span>
           </div>

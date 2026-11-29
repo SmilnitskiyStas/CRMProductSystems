@@ -104,7 +104,7 @@ export function SupplierItemsTab({ supplierId, onAddToCart }: Props) {
         style={{
           textAlign: "center",
           padding: "40px 0",
-          color: "#4B5563",
+          color: "hsl(var(--muted-foreground))",
           fontSize: 14,
         }}
       >
@@ -148,7 +148,7 @@ export function SupplierItemsTab({ supplierId, onAddToCart }: Props) {
                 style={{ width: "100%", height: "100%", objectFit: "cover" }}
               />
             ) : (
-              <ImageOff size={14} color="#4B5563" />
+              <ImageOff size={14} color="hsl(var(--muted-foreground))" />
             )}
           </div>
         );
@@ -211,7 +211,7 @@ export function SupplierItemsTab({ supplierId, onAddToCart }: Props) {
             fontSize: 11,
             fontWeight: 600,
             background: item.isAvailable ? "#052e16" : "#1c1917",
-            color: item.isAvailable ? "#4ADE80" : "#6B7280",
+            color: item.isAvailable ? "#4ADE80" : "var(--text-secondary)",
           }}
         >
           {item.isAvailable ? t("available") : t("unavailable")}

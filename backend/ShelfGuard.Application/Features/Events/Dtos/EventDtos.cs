@@ -1,3 +1,5 @@
+using ShelfGuard.Domain.Entities;
+
 namespace ShelfGuard.Application.Features.Events.Dtos;
 
 public sealed record EventCoefficientDto(
@@ -5,7 +7,9 @@ public sealed record EventCoefficientDto(
     string ScopeType,
     Guid? ScopeId,
     decimal Coefficient,
-    string Source
+    string Source,
+    decimal? PromoPrice = null,
+    List<EventStorePrice>? StorePrices = null
 );
 
 public sealed record DemandEventDto(
@@ -31,8 +35,15 @@ public sealed record UpsertEventRequest(
     DateOnly StartsAt,
     DateOnly EndsAt,
     bool IsRecurring,
-    string? Notes
+    string? Notes,
+    List<EventProductChange>? ProductChanges = null
 );
+
+public sealed record EventProductChange(
+    Guid ProductId, decimal? Coefficient, decimal? PromoPrice = null, bool ClearPromoPrice = false,
+    List<EventStorePrice>? StorePrices = null);
+
+public sealed record SetStockEventPriceRequest(decimal? PromoPrice, List<EventStorePrice>? StorePrices = null);
 
 public sealed record CreateCoefficientRequest(
     string ScopeType,

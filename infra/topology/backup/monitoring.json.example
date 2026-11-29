@@ -1,0 +1,6 @@
+{
+  "data_probe": "agru-monitor@10.70.0.3",
+  "app_probe": "agru-monitor@10.70.0.2",
+  "known_hosts": "/etc/agrusystems/monitoring_known_hosts",
+  "backup_env_file": "/etc/agrusystems/shelfguard/backup.env"
+}

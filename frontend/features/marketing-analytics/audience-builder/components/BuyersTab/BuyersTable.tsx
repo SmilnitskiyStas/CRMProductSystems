@@ -71,9 +71,9 @@ export function BuyersTable({ data, isLoading, sortBy, sortDescending, onSort, p
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: 12 }}>
         <div>
           <div style={{ color: "#E8EDF5", fontSize: 15, fontWeight: 700 }}>{t("title")}</div>
-          <div style={{ color: "#6B7280", fontSize: 12, marginTop: 3, maxWidth: 420 }}>{t("subtitle")}</div>
+          <div style={{ color: "var(--text-secondary)", fontSize: 12, marginTop: 3, maxWidth: 420 }}>{t("subtitle")}</div>
           {data && (
-            <div style={{ color: "#6B7280", fontSize: 12, marginTop: 3 }}>
+            <div style={{ color: "var(--text-secondary)", fontSize: 12, marginTop: 3 }}>
               {t("totalCount", { count: data.totalCount })} · {t("withPhoneCount", { count: data.withPhoneCount })}
             </div>
           )}
@@ -82,7 +82,7 @@ export function BuyersTable({ data, isLoading, sortBy, sortDescending, onSort, p
       </div>
 
       {isLoading || !data ? (
-        <div style={{ color: "#4B5563", fontSize: 13, padding: "24px 0", textAlign: "center" }}>{t("loading")}</div>
+        <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 13, padding: "24px 0", textAlign: "center" }}>{t("loading")}</div>
       ) : data.rows.length === 0 ? (
         <div
           style={{
@@ -92,7 +92,7 @@ export function BuyersTable({ data, isLoading, sortBy, sortDescending, onSort, p
             justifyContent: "center",
             gap: 10,
             padding: "36px 20px",
-            color: "#4B5563",
+            color: "hsl(var(--muted-foreground))",
             textAlign: "center",
           }}
         >

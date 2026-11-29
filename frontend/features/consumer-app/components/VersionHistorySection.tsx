@@ -36,7 +36,7 @@ const rowStyle: React.CSSProperties = {
 const STATUS_STYLE: Record<MobileConfigVersionStatus, { color: string; background: string; border: string }> = {
   draft: { color: "#9CA3AF", background: "#1F2937", border: "#374151" },
   published: { color: "#4ADE80", background: "#0F2D1A", border: "#166534" },
-  archived: { color: "#6B7280", background: "#161B26", border: "#1F2937" },
+  archived: { color: "var(--text-secondary)", background: "#161B26", border: "#1F2937" },
 };
 
 function formatDateTime(value: string | null): string {
@@ -136,7 +136,7 @@ export function VersionHistorySection() {
           <History size={22} style={{ color: "#9CA3AF" }} />
           <div>
             <h2 style={{ color: "#E8EDF5", fontSize: 15, fontWeight: 700, margin: 0 }}>{t("listTitle")}</h2>
-            <p style={{ color: "#4B5563", fontSize: 12, margin: 0, marginTop: 3 }}>{t("listSubtitle")}</p>
+            <p style={{ color: "hsl(var(--muted-foreground))", fontSize: 12, margin: 0, marginTop: 3 }}>{t("listSubtitle")}</p>
           </div>
         </div>
         <Btn size="sm" icon={<UploadCloud size={14} />} onClick={openPublishConfirm}>
@@ -144,11 +144,11 @@ export function VersionHistorySection() {
         </Btn>
       </div>
 
-      {isLoading && <div style={{ color: "#4B5563", fontSize: 13 }}>{t("loading")}</div>}
+      {isLoading && <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 13 }}>{t("loading")}</div>}
       {isError && <div style={{ color: "#F87171", fontSize: 13 }}>{t("loadError")}</div>}
 
       {!isLoading && !isError && (versions?.length ?? 0) === 0 && (
-        <div style={{ color: "#4B5563", fontSize: 13 }}>{t("emptyHint")}</div>
+        <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 13 }}>{t("emptyHint")}</div>
       )}
 
       <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
@@ -185,7 +185,7 @@ export function VersionHistorySection() {
                   display: "flex",
                   gap: 16,
                   flexWrap: "wrap",
-                  color: "#6B7280",
+                  color: "var(--text-secondary)",
                   fontSize: 12,
                   flex: 1,
                   minWidth: 240,

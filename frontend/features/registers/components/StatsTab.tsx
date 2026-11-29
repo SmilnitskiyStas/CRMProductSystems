@@ -67,7 +67,7 @@ export function StatsTab({ storeId }: { storeId?: string }) {
         minWidth={820}
         emptyMessage={isLoading ? t("loading") : t("empty")}
       />
-      <p style={{ color: "#6B7280", fontSize: 12, marginTop: 10 }}>{t("note")}</p>
+      <p style={{ color: "var(--text-secondary)", fontSize: 12, marginTop: 10 }}>{t("note")}</p>
     </div>
   );
 }

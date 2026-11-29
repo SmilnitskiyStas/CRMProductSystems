@@ -81,7 +81,7 @@ export function SupplierItemDetailDialog({ item, onClose }: Props) {
               style={{ width: "100%", height: "100%", objectFit: "contain" }}
             />
           ) : (
-            <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 6, color: "#4B5563" }}>
+            <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 6, color: "hsl(var(--muted-foreground))" }}>
               <ImageOff size={28} />
               <span style={{ fontSize: 12 }}>{t("noImage")}</span>
             </div>
@@ -113,7 +113,7 @@ export function SupplierItemDetailDialog({ item, onClose }: Props) {
       {/* Barcodes */}
       <DrawerSection title={t("barcodesTitle")}>
         {item.barcodes.length === 0 ? (
-          <div style={{ color: "#4B5563", fontSize: 13 }}>{t("noBarcodes")}</div>
+          <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 13 }}>{t("noBarcodes")}</div>
         ) : (
           <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
             {item.barcodes.map((code, idx) => (

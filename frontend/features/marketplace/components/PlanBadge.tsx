@@ -20,7 +20,7 @@ export function PlanBadge({ plan }: Props) {
         borderRadius: 4,
         background: isPremium ? "#1c1400" : "#111827",
         border: `1px solid ${isPremium ? "#92400e" : "#374151"}`,
-        color: isPremium ? "#F59E0B" : "#6B7280",
+        color: isPremium ? "#F59E0B" : "var(--text-secondary)",
         fontSize: 11,
         fontWeight: 600,
         letterSpacing: "0.03em",

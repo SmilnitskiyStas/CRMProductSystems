@@ -1,0 +1,103 @@
+# Opt-in replacement, never layered over docker-compose.production.yml.
+# Run with --project-name shelfguard to retain legacy resource identity.
+name: ${PRODUCT_SLUG:-shelfguard}
+
+x-runtime: &runtime
+  restart: unless-stopped
+  logging:
+    driver: json-file
+    options: {max-size: '10m', max-file: '3'}
+  security_opt: [no-new-privileges:true]
+
+x-api: &api
+  <<: *runtime
+  image: ${API_IMAGE:?Use a CI-built API image digest}
+  env_file: ['${API_ENV_FILE:?Absolute path to API runtime env file}']
+  volumes:
+    - public_uploads:/app/wwwroot/uploads
+    - private_uploads:/app/private-uploads
+    - ${CA_DIRECTORY:?Absolute path to public CA directory}:/run/ca:ro
+  networks: [app, database]
+  cpus: ${API_CPUS:-1.0}
+
+services:
+  gateway:
+    <<: *runtime
+    image: ${GATEWAY_IMAGE:-nginx:1.28-alpine}
+    ports: ['${APP_BIND_IP:?Reviewed ingress bind IP}:${GATEWAY_PUBLISHED_PORT:-5100}:80']
+    volumes: ['${GATEWAY_CONFIG:?Absolute path to generated gateway config}:/etc/nginx/nginx.conf:ro']
+    networks: [app]
+    mem_limit: ${GATEWAY_MEMORY:-128m}
+    cpus: 0.25
+    healthcheck:
+      test: [CMD-SHELL, 'wget -qO- http://127.0.0.1/gateway-health | grep -q ok']
+      interval: 10s
+      timeout: 3s
+      retries: 3
+
+  api_core:
+    <<: *api
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      API_ROLE: core
+      Migrations__RunOnStartup: ${RUN_MIGRATIONS:-false}
+    mem_limit: ${CORE_MEMORY:-1536m}
+
+  api_consumer:
+    <<: *api
+    environment: {ASPNETCORE_ENVIRONMENT: Production, API_ROLE: consumer, Migrations__RunOnStartup: 'false'}
+    depends_on: {api_core: {condition: service_healthy}}
+    mem_limit: ${CONSUMER_MEMORY:-768m}
+
+  api_provider:
+    <<: *api
+    environment: {ASPNETCORE_ENVIRONMENT: Production, API_ROLE: provider, Migrations__RunOnStartup: 'false'}
+    depends_on: {api_core: {condition: service_healthy}}
+    mem_limit: ${PROVIDER_MEMORY:-768m}
+
+  web:
+    <<: *runtime
+    image: ${WEB_IMAGE:?Use a CI-built Web image digest}
+    ports: ['${APP_BIND_IP:?Reviewed ingress bind IP}:${WEB_PUBLISHED_PORT:-3100}:3100']
+    networks: [app]
+    mem_limit: ${WEB_MEMORY:-768m}
+    cpus: ${WEB_CPUS:-0.75}
+
+  worker:
+    <<: *runtime
+    image: ${WORKER_IMAGE:?Use a CI-built worker image digest}
+    env_file: ['${WORKER_ENV_FILE:?Absolute path to worker runtime env file}']
+    environment:
+      NODE_ENV: production
+      API_BASE_URL: http://gateway
+      MQTT_URL: mqtt://mosquitto:1883
+      DATABASE_POOL_MAX: ${WORKER_POOL_MAX:-5}
+    volumes: ['${CA_DIRECTORY:?Absolute path to public CA directory}:/run/ca:ro']
+    networks: [app, database]
+    depends_on: {api_core: {condition: service_healthy}}
+    mem_limit: ${WORKER_MEMORY:-768m}
+    cpus: ${WORKER_CPUS:-0.5}
+    init: true
+
+  mosquitto:
+    <<: *runtime
+    image: ${MQTT_IMAGE:-eclipse-mosquitto:2}
+    # No published port. Anonymous legacy broker is accessible only on this product network.
+    volumes:
+      - ../mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - mqtt_data:/mosquitto/data
+    networks: [app]
+    mem_limit: ${MQTT_MEMORY:-64m}
+    cpus: 0.25
+
+networks:
+  app: {}
+  # Single host: existing postgres network. Split APP: dedicated product bridge.
+  database:
+    external: true
+    name: ${DATABASE_NETWORK:?Existing product-specific Docker network}
+
+volumes:
+  public_uploads: {external: true, name: '${PUBLIC_UPLOADS_VOLUME:?Existing uploads volume}'}
+  private_uploads: {external: true, name: '${PRIVATE_UPLOADS_VOLUME:?Existing private uploads volume}'}
+  mqtt_data: {external: true, name: '${MQTT_VOLUME:?Existing MQTT volume}'}

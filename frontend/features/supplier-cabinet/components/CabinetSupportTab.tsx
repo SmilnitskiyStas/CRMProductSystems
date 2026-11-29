@@ -59,12 +59,12 @@ export function CabinetSupportTab() {
   }
 
   if (isLoading) {
-    return <div style={{ color: "#4B5563", fontSize: 13, padding: "16px 0" }}>{t("loading")}</div>;
+    return <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 13, padding: "16px 0" }}>{t("loading")}</div>;
   }
 
   if (tickets.length === 0) {
     return (
-      <div style={{ textAlign: "center", padding: "40px 0", color: "#4B5563", fontSize: 14 }}>
+      <div style={{ textAlign: "center", padding: "40px 0", color: "hsl(var(--muted-foreground))", fontSize: 14 }}>
         {t("empty")}
       </div>
     );
@@ -123,7 +123,7 @@ export function CabinetSupportTab() {
                 <TicketStatusBadge status={ticketItem.status} />
               </div>
               <div style={{ color: "#9CA3AF", fontSize: 12, marginBottom: 2 }}>{ticketItem.clientName}</div>
-              <div style={{ color: "#4B5563", fontSize: 11 }}>
+              <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 11 }}>
                 {t("updatedLabel", { date: formatDate(ticketItem.updatedAt, intlLocale) })}
               </div>
             </button>
@@ -151,7 +151,7 @@ export function CabinetSupportTab() {
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              color: "#4B5563",
+              color: "hsl(var(--muted-foreground))",
               fontSize: 13,
             }}
           >
@@ -184,7 +184,7 @@ export function CabinetSupportTab() {
                 >
                   {ticket.subject}
                 </div>
-                <div style={{ color: "#6B7280", fontSize: 12 }}>{ticket.clientName}</div>
+                <div style={{ color: "var(--text-secondary)", fontSize: 12 }}>{ticket.clientName}</div>
                 {ticket.orderNumber && (
                   <div style={{ color: "#F59E0B", fontSize: 11, marginTop: 2 }}>
                     {t("orderReference", { orderNumber: ticket.orderNumber })}
@@ -258,7 +258,7 @@ export function CabinetSupportTab() {
                       </p>
                       <p
                         style={{
-                          color: "#4B5563",
+                          color: "hsl(var(--muted-foreground))",
                           fontSize: 10,
                           margin: "4px 0 0",
                           textAlign: "right",

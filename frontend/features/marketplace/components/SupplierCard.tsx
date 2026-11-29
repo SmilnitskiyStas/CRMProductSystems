@@ -57,7 +57,7 @@ export function SupplierCard({ supplier }: Props) {
             >
               {supplier.name}
             </div>
-            <div style={{ color: "#6B7280", fontSize: 12 }}>{supplier.region}</div>
+            <div style={{ color: "var(--text-secondary)", fontSize: 12 }}>{supplier.region}</div>
           </div>
           <PlanBadge plan={supplier.plan} />
         </div>
@@ -69,7 +69,7 @@ export function SupplierCard({ supplier }: Props) {
             {supplier.rating != null ? Number(supplier.rating).toFixed(1) : "—"}
           </span>
           {reviewCount != null && (
-            <span style={{ color: "#4B5563", fontSize: 12 }}>
+            <span style={{ color: "hsl(var(--muted-foreground))", fontSize: 12 }}>
               ({tMarketplace("reviewCount", { count: reviewCount })})
             </span>
           )}
@@ -90,7 +90,7 @@ export function SupplierCard({ supplier }: Props) {
             </span>
           )}
           {supplier.avgDeliveryDays != null && (
-            <span style={{ color: "#4B5563", fontSize: 12, marginLeft: "auto" }}>
+            <span style={{ color: "hsl(var(--muted-foreground))", fontSize: 12, marginLeft: "auto" }}>
               {t("deliveryDays", { days: supplier.avgDeliveryDays })}
             </span>
           )}
@@ -119,7 +119,7 @@ export function SupplierCard({ supplier }: Props) {
                   padding: "2px 8px",
                   background: "#1F2937",
                   borderRadius: 4,
-                  color: "#4B5563",
+                  color: "hsl(var(--muted-foreground))",
                   fontSize: 11,
                 }}
               >

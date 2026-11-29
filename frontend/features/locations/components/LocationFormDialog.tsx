@@ -260,7 +260,7 @@ export function LocationFormDialog({ location, isPending, onClose, onSubmit }: P
               </Btn>
             </div>
             {geocodedLabel && (
-              <span style={{ color: "#6B7280", fontSize: 11 }}>
+              <span style={{ color: "var(--text-secondary)", fontSize: 11 }}>
                 {t("geocodeResolvedTo", { name: geocodedLabel })}
               </span>
             )}
@@ -289,7 +289,7 @@ export function LocationFormDialog({ location, isPending, onClose, onSubmit }: P
                 </option>
               ))}
             </select>
-            <span style={{ color: "#6B7280", fontSize: 11 }}>{t("timeZoneHelp")}</span>
+            <span style={{ color: "var(--text-secondary)", fontSize: 11 }}>{t("timeZoneHelp")}</span>
           </Field>
 
           {/* Legal entity */}

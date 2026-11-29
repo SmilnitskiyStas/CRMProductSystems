@@ -15,7 +15,7 @@ import { ProductPickerField } from "./ProductPickerField";
 // ── Style constants (mirrors ThemeEditorSection.tsx / AppBuilderCanvas.tsx conventions — this
 // feature area has no shadcn form primitives of its own) ───────────────────────────────────────
 
-const hintStyle: React.CSSProperties = { color: "#4B5563", fontSize: 11, marginTop: 4 };
+const hintStyle: React.CSSProperties = { color: "hsl(var(--muted-foreground))", fontSize: 11, marginTop: 4 };
 const errorStyle: React.CSSProperties = { ...hintStyle, color: "#EF4444" };
 const fieldWrapStyle: React.CSSProperties = { marginTop: 16 };
 
@@ -264,7 +264,7 @@ function BoolField({ def, label, register }: FieldProps) {
   );
 }
 
-function EnumField({ def, label, register, error }: FieldProps) {
+function EnumField({ def, label, register, error, t }: FieldProps) {
   const options = def.allowedValues ?? [];
   return (
     <div>
@@ -275,7 +275,7 @@ function EnumField({ def, label, register, error }: FieldProps) {
       >
         {options.map((opt) => (
           <option key={opt} value={opt}>
-            {capitalize(opt)}
+            {t.has("options." + opt) ? t("options." + opt) : capitalize(opt)}
           </option>
         ))}
       </select>
@@ -339,7 +339,7 @@ function StringArrayField({ def, label, setValue, value, error, t }: FieldProps)
                   opacity: disabled ? 0.5 : 1,
                 }}
               >
-                {capitalize(opt)}
+                {t.has("options." + opt) ? t("options." + opt) : capitalize(opt)}
               </button>
             );
           })}
@@ -368,7 +368,7 @@ function StringArrayField({ def, label, setValue, value, error, t }: FieldProps)
                     type="button"
                     onClick={() => removeTag(tag)}
                     aria-label={t("removeTag")}
-                    style={{ background: "none", border: "none", color: "#6B7280", cursor: "pointer", padding: 0, display: "flex" }}
+                    style={{ background: "none", border: "none", color: "var(--text-secondary)", cursor: "pointer", padding: 0, display: "flex" }}
                   >
                     <X size={12} />
                   </button>
@@ -537,13 +537,13 @@ export function BlockPropertyEditor({ block, definition, onClose, onApply, onLiv
           )}
 
           <div style={{ marginTop: 20, paddingTop: 16, borderTop: "1px solid #1F2937" }}>
-            <div style={{ color: "#E8EDF5", fontSize: 13, fontWeight: 700 }}>Візуальний ефект блока</div>
-            <p style={{ ...hintStyle, marginBottom: 10 }}>Контур застосовується лише до цього блока. Користувачі зі зменшенням руху побачать статичний варіант.</p>
-            <label style={labelStyle}>Контур</label>
-            <select value={borderEffect} onChange={(e) => setBorderEffect(e.target.value as "none" | "solid" | "gradient")} style={{ ...inputStyle, cursor: "pointer" }}><option value="none">Без ефекту</option><option value="solid">Бігаючий — один колір</option><option value="gradient">Бігаючий — переливчастий</option></select>
-            {borderEffect !== "none" && <div style={{ display: "grid", gridTemplateColumns: borderEffect === "gradient" ? "1fr 1fr" : "1fr", gap: 10, marginTop: 12 }}><div><label style={labelStyle}>Основний колір</label><input type="color" value={effectColor} onChange={(e) => setEffectColor(e.target.value)} style={{ ...inputStyle, height: 38, padding: 4 }} /></div>{borderEffect === "gradient" && <div><label style={labelStyle}>Другий колір</label><input type="color" value={effectSecondaryColor} onChange={(e) => setEffectSecondaryColor(e.target.value)} style={{ ...inputStyle, height: 38, padding: 4 }} /></div>}<div><label style={labelStyle}>Довжина смуги — {effectTrailLength}%</label><input type="range" min="8" max="70" step="1" value={effectTrailLength} onChange={(e) => setEffectTrailLength(Number(e.target.value))} style={{ width: "100%", accentColor: "#3B82F6", cursor: "pointer" }} /></div><div><label style={labelStyle}>Швидкість</label><select value={effectSpeed} onChange={(e) => setEffectSpeed(e.target.value as "slow" | "normal" | "fast")} style={{ ...inputStyle, cursor: "pointer" }}><option value="slow">Повільна</option><option value="normal">Звичайна</option><option value="fast">Швидка</option></select></div></div>}
-            <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 14 }}><input id="neon-glow" type="checkbox" checked={neonGlow} onChange={(e) => setNeonGlow(e.target.checked)} style={{ accentColor: "#3B82F6", cursor: "pointer" }} /><label htmlFor="neon-glow" style={{ color: "#E8EDF5", fontSize: 13, cursor: "pointer" }}>Неонова підсвітка</label></div>
-            {neonGlow && <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginTop: 10 }}><div><label style={labelStyle}>Колір підсвітки</label><input type="color" value={neonGlowColor} onChange={(e) => setNeonGlowColor(e.target.value)} style={{ ...inputStyle, height: 38, padding: 4 }} /></div><div><label style={labelStyle}>Режим підсвітки</label><select value={neonGlowMode} onChange={(e) => setNeonGlowMode(e.target.value as "static" | "moving")} style={{ ...inputStyle, cursor: "pointer" }}><option value="static">Статичний</option><option value="moving">Рухається по контуру</option></select></div></div>}
+            <div style={{ color: "#E8EDF5", fontSize: 13, fontWeight: 700 }}>{t("visualTitle")}</div>
+            <p style={{ ...hintStyle, marginBottom: 10 }}>{t("visualHint")}</p>
+            <label style={labelStyle}>{t("border")}</label>
+            <select value={borderEffect} onChange={(e) => setBorderEffect(e.target.value as "none" | "solid" | "gradient")} style={{ ...inputStyle, cursor: "pointer" }}><option value="none">{t("noEffect")}</option><option value="solid">{t("solidEffect")}</option><option value="gradient">{t("gradientEffect")}</option></select>
+            {borderEffect !== "none" && <div style={{ display: "grid", gridTemplateColumns: borderEffect === "gradient" ? "1fr 1fr" : "1fr", gap: 10, marginTop: 12 }}><div><label style={labelStyle}>{t("primaryColor")}</label><input type="color" value={effectColor} onChange={(e) => setEffectColor(e.target.value)} style={{ ...inputStyle, height: 38, padding: 4 }} /></div>{borderEffect === "gradient" && <div><label style={labelStyle}>{t("secondaryColor")}</label><input type="color" value={effectSecondaryColor} onChange={(e) => setEffectSecondaryColor(e.target.value)} style={{ ...inputStyle, height: 38, padding: 4 }} /></div>}<div><label style={labelStyle}>{t("trailLength", { length: effectTrailLength })}</label><input type="range" min="8" max="70" step="1" value={effectTrailLength} onChange={(e) => setEffectTrailLength(Number(e.target.value))} style={{ width: "100%", accentColor: "#3B82F6", cursor: "pointer" }} /></div><div><label style={labelStyle}>{t("speed")}</label><select value={effectSpeed} onChange={(e) => setEffectSpeed(e.target.value as "slow" | "normal" | "fast")} style={{ ...inputStyle, cursor: "pointer" }}><option value="slow">{t("slow")}</option><option value="normal">{t("normal")}</option><option value="fast">{t("fast")}</option></select></div></div>}
+            <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 14 }}><input id="neon-glow" type="checkbox" checked={neonGlow} onChange={(e) => setNeonGlow(e.target.checked)} style={{ accentColor: "#3B82F6", cursor: "pointer" }} /><label htmlFor="neon-glow" style={{ color: "#E8EDF5", fontSize: 13, cursor: "pointer" }}>{t("neonGlow")}</label></div>
+            {neonGlow && <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginTop: 10 }}><div><label style={labelStyle}>{t("glowColor")}</label><input type="color" value={neonGlowColor} onChange={(e) => setNeonGlowColor(e.target.value)} style={{ ...inputStyle, height: 38, padding: 4 }} /></div><div><label style={labelStyle}>{t("glowMode")}</label><select value={neonGlowMode} onChange={(e) => setNeonGlowMode(e.target.value as "static" | "moving")} style={{ ...inputStyle, cursor: "pointer" }}><option value="static">{t("staticGlow")}</option><option value="moving">{t("movingGlow")}</option></select></div></div>}
           </div>
 
           {schemaDefs.length === 0 ? (
@@ -553,7 +553,7 @@ export function BlockPropertyEditor({ block, definition, onClose, onApply, onLiv
               <div key={def.name} style={fieldWrapStyle}>
                 <PropField
                   def={def}
-                  label={humanizeFieldName(def.name)}
+                  label={t.has("fields." + def.name) ? t("fields." + def.name) : humanizeFieldName(def.name)}
                   register={register}
                   setValue={setValue}
                   value={values[def.name]}

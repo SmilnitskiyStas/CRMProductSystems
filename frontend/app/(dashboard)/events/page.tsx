@@ -1,16 +1,16 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { Suspense, useMemo, useState } from "react";
 import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 import { CalendarPlus, ChevronLeft, ChevronRight, MapPin, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import { useTranslations, useLocale } from "next-intl";
 import { Btn } from "@/components/ui/Btn";
 import { EventCalendar } from "@/features/events/components/EventCalendar";
 import { EventDayDetailDrawer } from "@/features/events/components/EventDayDetailDrawer";
-import { EventForm } from "@/features/events/components/EventForm";
 import {
-  useCreateEvent, useDeleteEvent, useEvents, useSeedDefaults, useUpdateEvent,
+  useEvents, useSeedDefaults,
 } from "@/features/events/hooks/useEvents";
 import { useStores } from "@/features/stores/hooks/useStores";
 import { useWeatherMonth } from "@/features/weather/hooks/useWeatherMonth";
@@ -18,9 +18,16 @@ import { useStoreContext } from "@/lib/useStoreContext";
 import { useMe } from "@/features/auth/hooks/useAuth";
 import { hasRole, AT_LEAST_STORE_MANAGER, AT_LEAST_ENTERPRISE_ADMIN } from "@/lib/roles";
 import { useRequireTab } from "@/lib/useRequireTab";
-import { EVENT_TYPES, EVENT_TYPE_STYLES, getEventTypeLabel, type DemandEvent, type UpsertEventPayload } from "@/features/events/types";
+import { EVENT_TYPES, EVENT_TYPE_STYLES, getEventTypeLabel } from "@/features/events/types";
 
 export default function EventsPage() {
+  return <Suspense><EventsCalendarPage /></Suspense>;
+}
+
+function EventsCalendarPage() {
+  const router = useRouter();
+  const dateParam = useSearchParams().get("date");
+  const initialDate = dateParam && /^\d{4}-(0[1-9]|1[0-2])-\d{2}$/.test(dateParam) ? dateParam : null;
   const t = useTranslations("Dashboard.events.page");
   const tTypes = useTranslations("Dashboard.events.types");
   const tWeather = useTranslations("Dashboard.events.weather");
@@ -35,10 +42,8 @@ export default function EventsPage() {
   useRequireTab("/events", "calendar", hasRole(me?.role, AT_LEAST_STORE_MANAGER));
 
   const now = new Date();
-  const [year, setYear] = useState(now.getFullYear());
-  const [month, setMonth] = useState(now.getMonth() + 1);
-  const [editing, setEditing] = useState<DemandEvent | null>(null);
-  const [creating, setCreating] = useState<string | null>(null); // initial date or null
+  const [year, setYear] = useState(initialDate ? Number(initialDate.slice(0, 4)) : now.getFullYear());
+  const [month, setMonth] = useState(initialDate ? Number(initialDate.slice(5, 7)) : now.getMonth() + 1);
   const [selectedDay, setSelectedDay] = useState<string | null>(null);
 
   const from = `${year}-${String(month).padStart(2, "0")}-01`;
@@ -87,31 +92,14 @@ export default function EventsPage() {
           }
         : null;
 
-  const createEvent = useCreateEvent();
-  const updateEvent = useUpdateEvent();
-  const deleteEvent = useDeleteEvent();
   const seedDefaults = useSeedDefaults();
 
   const prev = () => (month === 1 ? (setMonth(12), setYear(year - 1)) : setMonth(month - 1));
   const next = () => (month === 12 ? (setMonth(1), setYear(year + 1)) : setMonth(month + 1));
 
-  const handleCreate = (payload: UpsertEventPayload) =>
-    createEvent.mutate(payload, {
-      onSuccess: () => { toast.success(t("toastCreated")); setCreating(null); },
-      onError: (err) => toast.error(err.message),
-    });
-
-  const handleUpdate = (payload: UpsertEventPayload) =>
-    updateEvent.mutate({ id: editing!.id, payload }, {
-      onSuccess: () => { toast.success(t("toastUpdated")); setEditing(null); },
-      onError: (err) => toast.error(err.message),
-    });
-
-  const handleDelete = (id: string) =>
-    deleteEvent.mutate(id, {
-      onSuccess: () => { toast.success(t("toastDeleted")); setEditing(null); },
-      onError: (err) => toast.error(err.message),
-    });
+  function openEvent(id: string, date: string) {
+    router.push(`/events/${id}?date=${date}`);
+  }
 
   return (
     <div style={{ padding: "28px 32px" }}>
@@ -121,7 +109,7 @@ export default function EventsPage() {
           <h1 style={{ color: "#E8EDF5", fontSize: 22, fontWeight: 700, margin: 0 }}>
             {t("title")}
           </h1>
-          <p style={{ color: "#4B5563", fontSize: 13, marginTop: 6, marginBottom: 0 }}>
+          <p style={{ color: "hsl(var(--muted-foreground))", fontSize: 13, marginTop: 6, marginBottom: 0 }}>
             {t("subtitle")}
           </p>
         </div>
@@ -138,7 +126,7 @@ export default function EventsPage() {
             }>
             {t("seedButton")}
           </Btn>
-          <Btn icon={<CalendarPlus size={15} />} onClick={() => setCreating(from)}>
+          <Btn icon={<CalendarPlus size={15} />} onClick={() => openEvent("new", from)}>
             {t("addEventButton")}
           </Btn>
         </div>
@@ -160,7 +148,7 @@ export default function EventsPage() {
           {EVENT_TYPES.map((key) => {
             const style = EVENT_TYPE_STYLES[key];
             return (
-              <span key={key} style={{ display: "flex", alignItems: "center", gap: 5, color: "#6B7280", fontSize: 11 }}>
+              <span key={key} style={{ display: "flex", alignItems: "center", gap: 5, color: "var(--text-secondary)", fontSize: 11 }}>
                 <span style={{ width: 8, height: 8, borderRadius: 2, background: style.bg, border: `1px solid ${style.color}` }} />
                 {getEventTypeLabel(tTypes, key)}
               </span>
@@ -170,13 +158,13 @@ export default function EventsPage() {
       </div>
 
       {weatherHint?.kind === "pickOne" && (
-        <p style={{ color: "#4B5563", fontSize: 12, marginTop: -6, marginBottom: 16 }}>
+        <p style={{ color: "hsl(var(--muted-foreground))", fontSize: 12, marginTop: -6, marginBottom: 16 }}>
           {tWeather("hintPickOneStore")}
         </p>
       )}
 
       {weatherHint?.kind === "unavailable" && (
-        <p style={{ color: "#4B5563", fontSize: 12, marginTop: -6, marginBottom: 16 }}>
+        <p style={{ color: "hsl(var(--muted-foreground))", fontSize: 12, marginTop: -6, marginBottom: 16 }}>
           {tWeather("unavailable")}
         </p>
       )}
@@ -205,7 +193,7 @@ export default function EventsPage() {
               {tWeather("noCoordsCta")}
             </Link>
           ) : (
-            <span style={{ color: "#64748B", fontSize: 12, flexShrink: 0 }}>
+            <span style={{ color: "hsl(var(--muted-foreground))", fontSize: 12, flexShrink: 0 }}>
               {tWeather("noCoordsNoPermission")}
             </span>
           )}
@@ -213,14 +201,14 @@ export default function EventsPage() {
       )}
 
       {isLoading ? (
-        <p style={{ color: "#4B5563", fontSize: 13 }}>{t("loading")}</p>
+        <p style={{ color: "hsl(var(--muted-foreground))", fontSize: 13 }}>{t("loading")}</p>
       ) : (
         <EventCalendar
           year={year}
           month={month}
           events={events}
           weatherByDate={weatherByDate}
-          onEventClick={setEditing}
+          onEventClick={(event, date) => openEvent(event.id, date)}
           onDayClick={setSelectedDay}
         />
       )}
@@ -229,35 +217,13 @@ export default function EventsPage() {
         <EventDayDetailDrawer
           dateIso={selectedDay}
           allEvents={events}
-          stores={stores}
           weather={weatherByDate.get(selectedDay)}
-          onAddEvent={() => setCreating(selectedDay)}
-          onEditEvent={(ev) => setEditing(ev)}
+          onAddEvent={() => openEvent("new", selectedDay)}
+          onOpenEvent={(event) => openEvent(event.id, selectedDay)}
           onClose={() => setSelectedDay(null)}
         />
       )}
 
-      {creating !== null && (
-        <EventForm
-          event={null}
-          initialDate={creating}
-          stores={stores}
-          isPending={createEvent.isPending}
-          onClose={() => setCreating(null)}
-          onSubmit={handleCreate}
-        />
-      )}
-
-      {editing !== null && (
-        <EventForm
-          event={editing}
-          stores={stores}
-          isPending={updateEvent.isPending}
-          onClose={() => setEditing(null)}
-          onSubmit={handleUpdate}
-          onDelete={handleDelete}
-        />
-      )}
     </div>
   );
 }

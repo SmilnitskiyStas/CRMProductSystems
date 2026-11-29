@@ -96,7 +96,7 @@ export function SupplierReceiptsList() {
       <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
         <div>
           <h2 style={{ color: "#E8EDF5", fontSize: 17, fontWeight: 700, margin: 0 }}>{t("title")}</h2>
-          <p style={{ color: "#4B5563", fontSize: 13, marginTop: 4 }}>{t("subtitle")}</p>
+          <p style={{ color: "hsl(var(--muted-foreground))", fontSize: 13, marginTop: 4 }}>{t("subtitle")}</p>
         </div>
         <div style={{ display: "flex", gap: 10, alignItems: "flex-end", flexWrap: "wrap" }}>
           <div>
@@ -146,7 +146,7 @@ export function SupplierReceiptsList() {
       </div>
 
       {activeWarehouses.length === 0 && !warehousesLoading ? (
-        <div style={{ color: "#6B7280", fontSize: 13 }}>{t("noWarehousesHint")}</div>
+        <div style={{ color: "var(--text-secondary)", fontSize: 13 }}>{t("noWarehousesHint")}</div>
       ) : isError ? (
         <div style={{ color: "#F87171", fontSize: 13 }}>{t("errorLoad")}</div>
       ) : (

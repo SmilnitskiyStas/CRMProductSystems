@@ -34,7 +34,7 @@ export function PosPaymentPieChart({ data }: Props) {
           border: "1px solid #1F2937",
           borderRadius: 10,
           padding: "20px 16px",
-          color: "#4B5563",
+          color: "hsl(var(--muted-foreground))",
           fontSize: 13,
           textAlign: "center",
         }}
@@ -102,13 +102,13 @@ export function PosPaymentPieChart({ data }: Props) {
           <div style={{ color: COLORS.cash, fontSize: 18, fontWeight: 700, fontFamily: "monospace" }}>
             {cashPct}%
           </div>
-          <div style={{ color: "#4B5563", fontSize: 11 }}>{t("cash")}</div>
+          <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 11 }}>{t("cash")}</div>
         </div>
         <div style={{ textAlign: "center" }}>
           <div style={{ color: COLORS.card, fontSize: 18, fontWeight: 700, fontFamily: "monospace" }}>
             {cardPct}%
           </div>
-          <div style={{ color: "#4B5563", fontSize: 11 }}>{t("card")}</div>
+          <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 11 }}>{t("card")}</div>
         </div>
       </div>
     </div>

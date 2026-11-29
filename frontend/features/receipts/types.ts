@@ -93,7 +93,7 @@ export interface UpdateItemPayload {
 // itself. Colors stay here since they're not language-dependent.
 
 export const RECEIPT_STATUS_COLOR: Record<ReceiptStatus, { bg: string; text: string }> = {
-  draft: { bg: "#111827", text: "#6B7280" },
+  draft: { bg: "#111827", text: "var(--text-secondary)" },
   ordered: { bg: "#1E1B2E", text: "#A78BFA" },
   in_transit: { bg: "#1C2A3A", text: "#60A5FA" },
   received: { bg: "#052E16", text: "#4ADE80" },

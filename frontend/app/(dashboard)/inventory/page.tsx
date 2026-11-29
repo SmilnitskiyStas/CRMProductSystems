@@ -23,6 +23,7 @@ export default function InventoryPage() {
   const t = useTranslations("Dashboard.inventory.page");
   const tCommon = useTranslations("Common");
   const router = useRouter();
+  const pageHeaderRef = useRef<HTMLDivElement>(null);
 
   const [search, setSearch] = useState("");
   const [categoryId, setCategoryId] = useState("");
@@ -49,6 +50,13 @@ export default function InventoryPage() {
   useEffect(() => {
     setPage(1);
   }, [debouncedSearch, categoryId, minPrice, maxPrice, sortBy, sortDescending]);
+
+  function handlePageChange(nextPage: number) {
+    setPage(nextPage);
+    pageHeaderRef.current?.focus({ preventScroll: true });
+    pageHeaderRef.current?.closest("main")?.scrollTo({ top: 0, behavior: "instant" });
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }
 
   function handleSort(key: ProductSortBy) {
     if (key === sortBy) setSortDescending((d) => !d);
@@ -98,15 +106,17 @@ export default function InventoryPage() {
 
   return (
     <PageContainer>
-      <PageHeader
-        title={t("title")}
-        subtitle={isLoading ? tCommon("loading") : t("count", { count: totalCount })}
-        actions={
-          <Btn icon={<Plus size={15} />} onClick={() => router.push("/inventory/new")}>
-            {t("addButton")}
-          </Btn>
-        }
-      />
+      <div ref={pageHeaderRef} tabIndex={-1} aria-label={t("title")}>
+        <PageHeader
+          title={t("title")}
+          subtitle={isLoading ? tCommon("loading") : t("count", { count: totalCount })}
+          actions={
+            <Btn icon={<Plus size={15} />} onClick={() => router.push("/inventory/new")}>
+              {t("addButton")}
+            </Btn>
+          }
+        />
+      </div>
 
       {/* Filters */}
       <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
@@ -144,7 +154,7 @@ export default function InventoryPage() {
       </div>
 
       {isLoading ? (
-        <p style={{ color: "#4B5563", fontSize: 13 }}>{tCommon("loading")}</p>
+        <p style={{ color: "hsl(var(--muted-foreground))", fontSize: 13 }}>{tCommon("loading")}</p>
       ) : (
         <>
           <ProductsTable
@@ -156,7 +166,7 @@ export default function InventoryPage() {
             sortDescending={sortDescending}
             onSort={handleSort}
           />
-          <Pagination page={page} totalPages={totalPages} totalCount={totalCount} onPageChange={setPage} />
+          <Pagination page={page} totalPages={totalPages} totalCount={totalCount} onPageChange={handlePageChange} />
         </>
       )}
     </PageContainer>

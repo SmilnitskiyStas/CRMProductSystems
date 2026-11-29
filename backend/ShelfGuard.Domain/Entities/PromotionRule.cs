@@ -18,6 +18,8 @@ public sealed class PromotionRule
 
     public Guid Id { get; init; } = Guid.NewGuid();
     public Guid TenantId { get; init; }
+    /// <summary>Origin of calendar-managed rules, retained for sale history after the event is deleted.</summary>
+    public Guid? DemandEventId { get; init; }
     public string Name { get; set; } = string.Empty;
     public string? Description { get; set; }
     public string Status { get; set; } = StatusDraft;

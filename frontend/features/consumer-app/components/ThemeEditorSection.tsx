@@ -38,7 +38,7 @@ const cardStyle: React.CSSProperties = {
   padding: 24,
 };
 
-const hintStyle: React.CSSProperties = { color: "#4B5563", fontSize: 11, marginTop: 4 };
+const hintStyle: React.CSSProperties = { color: "hsl(var(--muted-foreground))", fontSize: 11, marginTop: 4 };
 
 const fieldWrapStyle: React.CSSProperties = { marginTop: 16 };
 
@@ -247,7 +247,7 @@ export function ThemeEditorSection() {
   }
 
   if (isLoading) {
-    return <div style={{ ...cardStyle, color: "#4B5563", fontSize: 13 }}>{t("loading")}</div>;
+    return <div style={{ ...cardStyle, color: "hsl(var(--muted-foreground))", fontSize: 13 }}>{t("loading")}</div>;
   }
   if (isError) {
     return <div style={{ ...cardStyle, color: "#F87171", fontSize: 13 }}>{t("loadError")}</div>;
@@ -271,7 +271,7 @@ export function ThemeEditorSection() {
             </article>;
           })}
         </div>
-        <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 16, paddingTop: 16, borderTop: "1px solid #1F2937" }}><Btn type="button" onClick={() => setDesignTab("custom")}>{t("customizePresetButton")}</Btn><span style={{ color: "#4B5563", fontSize: 11 }}>{t("presetDraftNotice")}</span></div>
+        <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 16, paddingTop: 16, borderTop: "1px solid #1F2937" }}><Btn type="button" onClick={() => setDesignTab("custom")}>{t("customizePresetButton")}</Btn><span style={{ color: "hsl(var(--muted-foreground))", fontSize: 11 }}>{t("presetDraftNotice")}</span></div>
       </div> : <div style={{ ...cardStyle, flex: "1 1 680px" }}>
         <form onSubmit={handleSubmit(onValid)}>
           {/* Logo */}
@@ -431,7 +431,7 @@ export function ThemeEditorSection() {
               {update.isPending ? t("savingButton") : t("saveButton")}
             </Btn>
             {theme?.updatedAt && (
-              <span style={{ color: "#4B5563", fontSize: 12 }}>
+              <span style={{ color: "hsl(var(--muted-foreground))", fontSize: 12 }}>
                 {t("lastUpdatedPrefix")} {new Date(theme.updatedAt).toLocaleString()}
               </span>
             )}

@@ -140,13 +140,13 @@ export default function SalesPage() {
           <h1 style={{ color: "#E8EDF5", fontSize: 22, fontWeight: 700, margin: 0 }}>
             {t("title")}
           </h1>
-          <p style={{ color: "#4B5563", fontSize: 13, marginTop: 6, marginBottom: 0 }}>
+          <p style={{ color: "hsl(var(--muted-foreground))", fontSize: 13, marginTop: 6, marginBottom: 0 }}>
             {t("subtitle")}
           </p>
         </div>
         <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
           {!primaryStoreId && (
-            <span style={{ color: "#6B7280", fontSize: 12 }}>{t("selectStoreHint")}</span>
+            <span style={{ color: "var(--text-secondary)", fontSize: 12 }}>{t("selectStoreHint")}</span>
           )}
           <Btn
             variant="ghost"
@@ -165,9 +165,9 @@ export default function SalesPage() {
       {/* Filters */}
       <div style={{ display: "flex", gap: 10, marginBottom: 18, alignItems: "center" }}>
         <input type="date" value={from} max={to} onChange={(e) => changeFrom(e.target.value)} style={selectStyle} />
-        <span style={{ color: "#4B5563" }}>—</span>
+        <span style={{ color: "hsl(var(--muted-foreground))" }}>—</span>
         <input type="date" value={to} min={from} max={daysAgo(0)} onChange={(e) => changeTo(e.target.value)} style={selectStyle} />
-        <span style={{ color: "#4B5563", fontSize: 12, marginLeft: "auto" }}>
+        <span style={{ color: "hsl(var(--muted-foreground))", fontSize: 12, marginLeft: "auto" }}>
           {isFetching && (
             <Loader2 size={14} style={{ animation: "spin 1s linear infinite", marginRight: 6, verticalAlign: "-2px" }} />
           )}

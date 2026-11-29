@@ -26,8 +26,8 @@ export const STATUS_CONFIG: Record<ZoneStatus | "empty", { color: string; bg: st
   safe:     { color: "#22c55e", bg: "#0d2818", border: "#166534" },
   warning:  { color: "#f59e0b", bg: "#261c05", border: "#854d0e" },
   critical: { color: "#ef4444", bg: "#2a0a0a", border: "#991b1b" },
-  expired:  { color: "#6b7280", bg: "#141414", border: "#374151" },
-  empty:    { color: "#4B5563", bg: "#10141d", border: "#1F2937" },
+  expired:  { color: "var(--text-secondary)", bg: "#141414", border: "#374151" },
+  empty:    { color: "hsl(var(--muted-foreground))", bg: "#10141d", border: "#1F2937" },
 };
 
 export const ZONE_TYPE_ICONS: Record<string, string> = {
@@ -126,7 +126,7 @@ export function FloorPlanCanvas({
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              color: "#4B5563",
+              color: "hsl(var(--muted-foreground))",
               fontSize: 13,
             }}
           >
@@ -254,7 +254,7 @@ function ZoneBox({ zone, placement, counts, grid, selected, onSelect, onResize }
           <TooltipRow label={t("warning")} value={counts?.warning ?? 0} color="#f59e0b" />
           <TooltipRow label={t("critical")} value={counts?.critical ?? 0} color="#ef4444" />
           {(counts?.expired ?? 0) > 0 && (
-            <TooltipRow label={t("expired")} value={counts!.expired} color="#6b7280" />
+            <TooltipRow label={t("expired")} value={counts!.expired} color="var(--text-secondary)" />
           )}
         </div>
       )}

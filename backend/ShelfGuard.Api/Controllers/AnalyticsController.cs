@@ -8,19 +8,11 @@ using System.Security.Claims;
 
 namespace ShelfGuard.Api.Controllers;
 
-// ADR-020 (TASK-346): every action in this controller is a GET behind the same gate, so the
-// capability OR is applied once at the class level rather than duplicated onto ~9 identical
-// per-action attributes — functionally identical to decorating every method individually.
-//
-// TASK-674: [RequireModule("analytics")] is applied PER-ACTION, not at the class level, because
-// this controller is shared with two other features that must keep working for tenants without
-// the "analytics" module:
-//   • expiry-summary/compare + dashboard/weekly-kpi — the main dashboard home (features/dashboard)
-//   • pos/products/{productId}/trend — the Events calendar's linked-product-sales card (module "pos")
-// Every OTHER action is the dedicated "Аналітика" section and carries the module gate.
+// The dashboard KPI and expiry comparison keep their original policy. Report actions use
+// the current role template and each report's own module and direction.
 [ApiController]
 [Route("api/analytics")]
-[Authorize(Policy = AppPolicies.AnalyticsViewOrCapability)]
+[Authorize]
 public sealed class AnalyticsController : ControllerBase
 {
     private readonly IAnalyticsService _analytics;
@@ -36,6 +28,7 @@ public sealed class AnalyticsController : ControllerBase
     // or empty means "all stores" (same convention as TASK-608's other multi-store endpoints).
     [HttpGet("expiry-summary")]
     [RequireModule("analytics")]
+    [RequireAnalyticsReport(AnalyticsReport.Inventory)]
     [ProducesResponseType(typeof(ExpirySummaryDto), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetExpirySummary(
         [FromQuery] Guid[]? storeIds,
@@ -54,6 +47,7 @@ public sealed class AnalyticsController : ControllerBase
     // TASK-608: storeIds is a repeated query param (`?storeIds=guid1&storeIds=guid2`) —
     // omitted or empty means "all stores" (same convention as MarketingAnalyticsController).
     [HttpGet("expiry-summary/compare")]
+    [Authorize(Policy = AppPolicies.AnalyticsViewOrCapability)]
     [ProducesResponseType(typeof(ExpirySummaryComparisonDto), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetExpirySummaryComparison(
         [FromQuery] Guid[]? storeIds,
@@ -72,6 +66,7 @@ public sealed class AnalyticsController : ControllerBase
     // TASK-336: dashboard week-over-week KPI (sales count / revenue / write-off loss).
     // TASK-608: storeIds is a repeated query param — omitted or empty means "all stores".
     [HttpGet("dashboard/weekly-kpi")]
+    [Authorize(Policy = AppPolicies.AnalyticsViewOrCapability)]
     [ProducesResponseType(typeof(WeeklyKpiDto), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetWeeklyKpi(
         [FromQuery] Guid[]? storeIds,
@@ -87,6 +82,7 @@ public sealed class AnalyticsController : ControllerBase
     // TASK-610: storeIds is a repeated query param — omitted or empty means "all stores".
     [HttpGet("write-offs")]
     [RequireModule("analytics")]
+    [RequireAnalyticsReport(AnalyticsReport.Inventory)]
     [ProducesResponseType(typeof(WriteOffAnalyticsDto), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(WriteOffsComparisonDto), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetWriteOffAnalytics(
@@ -116,6 +112,7 @@ public sealed class AnalyticsController : ControllerBase
 
     [HttpGet("movements")]
     [RequireModule("analytics")]
+    [RequireAnalyticsReport(AnalyticsReport.Inventory)]
     [ProducesResponseType(typeof(MovementAnalyticsDto), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetMovementAnalytics(
         [FromQuery] string? type,
@@ -134,6 +131,7 @@ public sealed class AnalyticsController : ControllerBase
     // TASK-610: storeIds is a repeated query param — omitted or empty means "all stores".
     [HttpGet("by-zone")]
     [RequireModule("analytics")]
+    [RequireAnalyticsReport(AnalyticsReport.Inventory)]
     [ProducesResponseType(typeof(IReadOnlyList<ZoneAnalyticsDto>), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetByZone(
         [FromQuery] Guid[]? storeIds,
@@ -149,6 +147,7 @@ public sealed class AnalyticsController : ControllerBase
     // TASK-610: storeIds is a repeated query param — omitted or empty means "all stores".
     [HttpGet("by-category")]
     [RequireModule("analytics")]
+    [RequireAnalyticsReport(AnalyticsReport.Inventory)]
     [ProducesResponseType(typeof(IReadOnlyList<CategoryAnalyticsDto>), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetByCategory(
         [FromQuery] Guid[]? storeIds,
@@ -169,6 +168,7 @@ public sealed class AnalyticsController : ControllerBase
     // has no single meaningful ADU to divide by.
     [HttpGet("by-category/products")]
     [RequireModule("analytics")]
+    [RequireAnalyticsReport(AnalyticsReport.Inventory)]
     [ProducesResponseType(typeof(CategoryProductBreakdownDto), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetByCategoryProducts(
         [FromQuery] Guid? category_id,
@@ -191,6 +191,7 @@ public sealed class AnalyticsController : ControllerBase
     // TASK-610: storeIds is a repeated query param — omitted or empty means "all stores".
     [HttpGet("losses")]
     [RequireModule("analytics")]
+    [RequireAnalyticsReport(AnalyticsReport.Inventory)]
     [ProducesResponseType(typeof(LossesDto), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(LossesComparisonDto), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetLosses(
@@ -223,6 +224,7 @@ public sealed class AnalyticsController : ControllerBase
     // TASK-610: storeIds is a repeated query param — omitted or empty means "all stores".
     [HttpGet("losses/by-product")]
     [RequireModule("analytics")]
+    [RequireAnalyticsReport(AnalyticsReport.Inventory)]
     [ProducesResponseType(typeof(LossesByProductDto), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetLossesByProduct(
         [FromQuery] Guid[]? storeIds,
@@ -247,6 +249,7 @@ public sealed class AnalyticsController : ControllerBase
     // TASK-610: storeIds is a repeated query param — omitted or empty means "all stores".
     [HttpGet("losses/trend")]
     [RequireModule("analytics")]
+    [RequireAnalyticsReport(AnalyticsReport.Inventory)]
     [ProducesResponseType(typeof(LossesTrendDto), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetLossesTrend(
         [FromQuery] Guid[]? storeIds,
@@ -266,8 +269,51 @@ public sealed class AnalyticsController : ControllerBase
 
     // ── POS analytics ─────────────────────────────────────────────────────
 
+    [HttpGet("pos/customer-coverage")]
+    [RequireModule("analytics")]
+    [RequireAnalyticsReport(AnalyticsReport.Pos)]
+    [ProducesResponseType(typeof(IReadOnlyList<PosCustomerCoverageRowDto>), StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetPosCustomerCoverage(
+        [FromServices] TenantAnalyticsAccess access, [FromQuery] Guid? store_id,
+        [FromQuery] DateOnly from, [FromQuery] DateOnly to, CancellationToken ct)
+    {
+        var tenantId = ResolveTenantId();
+        if (tenantId is null && !IsProvider()) return Forbid();
+        if (from == default || to == DateOnly.MaxValue || to < from)
+            return BadRequest(new { error = "Select a valid date range." });
+
+        var stores = await GetPosReportStoresAsync(access, store_id, ct);
+        return Ok(await _analytics.GetPosCustomerCoverageAsync(tenantId, stores, from, to, ct));
+    }
+
+    [HttpGet("pos/loyalty-sales")]
+    [RequireModule("analytics")]
+    [RequireAnalyticsReport(AnalyticsReport.Pos)]
+    [ProducesResponseType(typeof(IReadOnlyList<PosLoyaltySalesRowDto>), StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetPosLoyaltySales(
+        [FromServices] TenantAnalyticsAccess access, [FromQuery] Guid? store_id,
+        [FromQuery] DateOnly from, [FromQuery] DateOnly to, CancellationToken ct)
+    {
+        var tenantId = ResolveTenantId();
+        if (tenantId is null && !IsProvider()) return Forbid();
+        if (from == default || to == DateOnly.MaxValue || to < from)
+            return BadRequest(new { error = "Select a valid date range." });
+
+        var stores = await GetPosReportStoresAsync(access, store_id, ct);
+        return Ok(await _analytics.GetPosLoyaltySalesAsync(tenantId, stores, from, to, ct));
+    }
+
+    private static async Task<Guid[]?> GetPosReportStoresAsync(TenantAnalyticsAccess access, Guid? storeId, CancellationToken ct)
+    {
+        var scope = await access.GetScopeAsync(ct);
+        return storeId.HasValue
+            ? scope is null || scope.CanLocation(storeId.Value) ? [storeId.Value] : []
+            : scope is { TenantWide: false } ? scope.LocationIds : null;
+    }
+
     [HttpGet("pos/summary")]
     [RequireModule("analytics")]
+    [RequireAnalyticsReport(AnalyticsReport.Pos)]
     [ProducesResponseType(typeof(PosAnalyticsSummaryDto), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(PosSummaryComparisonDto), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetPosSummary(
@@ -297,6 +343,7 @@ public sealed class AnalyticsController : ControllerBase
 
     [HttpGet("pos/revenue-trend")]
     [RequireModule("analytics")]
+    [RequireAnalyticsReport(AnalyticsReport.Pos)]
     [ProducesResponseType(typeof(PosRevenueTrendDto), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(PosRevenueTrendComparisonDto), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetPosRevenueTrend(
@@ -327,6 +374,7 @@ public sealed class AnalyticsController : ControllerBase
 
     [HttpGet("pos/top-products")]
     [RequireModule("analytics")]
+    [RequireAnalyticsReport(AnalyticsReport.Pos)]
     [ProducesResponseType(typeof(PosTopProductsDto), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetPosTopProducts(
         [FromQuery] Guid? store_id,
@@ -354,6 +402,7 @@ public sealed class AnalyticsController : ControllerBase
     // ungated for store_manager+).
     [HttpGet("pos/worst-products")]
     [RequireModule("analytics")]
+    [RequireAnalyticsReport(AnalyticsReport.Pos)]
     [ProducesResponseType(typeof(WorstProductsDto), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetWorstProducts(
         [FromQuery] Guid? store_id,
@@ -376,6 +425,7 @@ public sealed class AnalyticsController : ControllerBase
     // shelf / misplaced and needs a revision. Tenant-scoped (RLS + store-scope apply to every read).
     [HttpGet("pos/promo-no-sales")]
     [RequireModule("analytics")]
+    [RequireAnalyticsReport(AnalyticsReport.Pos)]
     [ProducesResponseType(typeof(PromoNoSalesDto), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetPromoNoSales(
         [FromQuery] Guid? store_id,
@@ -389,6 +439,7 @@ public sealed class AnalyticsController : ControllerBase
 
     [HttpGet("pos/cashiers")]
     [RequireModule("analytics")]
+    [RequireAnalyticsReport(AnalyticsReport.Pos)]
     [ProducesResponseType(typeof(PosCashierStatsDto), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetPosCashierStats(
         [FromQuery] Guid? store_id,
@@ -408,6 +459,7 @@ public sealed class AnalyticsController : ControllerBase
     // cost/profit only for callers who pass AnalyticsAuthorization.CanViewMargin (ADR-027).
     [HttpGet("pos/store-detail")]
     [RequireModule("analytics")]
+    [RequireAnalyticsReport(AnalyticsReport.Pos)]
     [ProducesResponseType(typeof(PosStoreDetailDto), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetPosStoreDetail(
         [FromQuery] Guid? store_id,
@@ -433,6 +485,7 @@ public sealed class AnalyticsController : ControllerBase
     // length period immediately preceding `from`) as pos/revenue-trend above. compare=false
     // (the default) is unchanged from TASK-482's original single-window behavior.
     [HttpGet("pos/products/{productId:guid}/trend")]
+    [RequireAnalyticsReport(AnalyticsReport.ProductTrend)]
     [ProducesResponseType(typeof(ProductSalesTrendDto), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ProductSalesTrendComparisonDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]

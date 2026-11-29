@@ -1,5 +1,4 @@
 import { api } from "@/lib/api";
-import type { PagedResult } from "@/lib/api-types";
 import type {
   RecipeListItemDto,
   RecipeDetailDto,
@@ -164,11 +163,13 @@ export const productionApi = {
 
   // ── Selectors ─────────────────────────────────────────────────────────────
 
-  /** GET /api/items — for item selector dropdowns */
-  getItems: () =>
-    api
-      .get<PagedResult<ItemSlimDto>>("/api/items")
-      .then((r) => r.items),
+  /** Eligible active items only; search runs on the server across the whole catalog. */
+  getItems: (purpose: "output" | "ingredient" = "output", search = "", selectedId?: string) => {
+    const qs = new URLSearchParams({ purpose });
+    if (search.trim()) qs.set("q", search.trim());
+    if (selectedId) qs.set("selectedId", selectedId);
+    return api.get<ItemSlimDto[]>(`/api/production/items?${qs}`);
+  },
 
   /** GET /api/locations — for location selector dropdown */
   getLocations: () => api.get<LocationDto[]>("/api/locations"),

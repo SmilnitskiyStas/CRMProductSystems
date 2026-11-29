@@ -56,7 +56,7 @@ export function BuildResetBar({ onAfterReset }: { onAfterReset: () => void }) {
         )}
       </div>
 
-      {statusParts.length > 0 && <div style={{ color: "#6B7280", fontSize: 12 }}>{statusParts.join(" · ")}</div>}
+      {statusParts.length > 0 && <div style={{ color: "var(--text-secondary)", fontSize: 12 }}>{statusParts.join(" · ")}</div>}
     </div>
   );
 }

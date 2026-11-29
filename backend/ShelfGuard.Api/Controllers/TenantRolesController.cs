@@ -58,7 +58,7 @@ public sealed class TenantRolesController : ControllerBase
     }
 
     [HttpPost]
-    [RequireRecentMfa]
+    [RequireRecentMfaIfEnrolled]
     [ProducesResponseType(typeof(TenantRoleDto), StatusCodes.Status201Created)]
     [ProducesResponseType(typeof(object), StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> Create([FromBody] CreateTenantRoleRequest request, CancellationToken ct)

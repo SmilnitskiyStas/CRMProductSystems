@@ -23,7 +23,7 @@ function modeBtnStyle(active: boolean): React.CSSProperties {
     border: `1px solid ${active ? "#3B82F6" : "#1F2937"}`,
     cursor: "pointer",
     background: active ? "#1D3461" : "#0D1117",
-    color: active ? "#93C5FD" : "#6B7280",
+    color: active ? "#93C5FD" : "var(--text-secondary)",
   };
 }
 
@@ -149,7 +149,7 @@ export function ImportPanel() {
             placeholder={t("listPlaceholder")}
             style={{ ...textareaStyle, minHeight: 120, fontFamily: "monospace" }}
           />
-          <p style={{ color: "#4B5563", fontSize: 11.5, margin: "6px 0 0", lineHeight: 1.5 }}>{t("listHint")}</p>
+          <p style={{ color: "hsl(var(--muted-foreground))", fontSize: 11.5, margin: "6px 0 0", lineHeight: 1.5 }}>{t("listHint")}</p>
         </div>
       ) : (
         <div>
@@ -197,24 +197,24 @@ export function ImportPanel() {
                     e.stopPropagation();
                     setFile(null);
                   }}
-                  style={{ display: "flex", background: "transparent", border: "none", color: "#6B7280", cursor: "pointer", padding: 2 }}
+                  style={{ display: "flex", background: "transparent", border: "none", color: "var(--text-secondary)", cursor: "pointer", padding: 2 }}
                 >
                   <X size={14} />
                 </button>
               </div>
             ) : (
               <>
-                <UploadCloud size={24} color="#4B5563" strokeWidth={1.5} />
+                <UploadCloud size={24} color="hsl(var(--muted-foreground))" strokeWidth={1.5} />
                 <span style={{ color: "#9CA3AF", fontSize: 13 }}>{t("dropHint")}</span>
               </>
             )}
           </div>
-          <p style={{ color: "#4B5563", fontSize: 11.5, margin: "6px 0 0", lineHeight: 1.5 }}>{t("fileHint")}</p>
+          <p style={{ color: "hsl(var(--muted-foreground))", fontSize: 11.5, margin: "6px 0 0", lineHeight: 1.5 }}>{t("fileHint")}</p>
         </div>
       )}
 
       <div>
-        <label style={{ display: "block", color: "#4B5563", fontSize: 12, marginBottom: 4 }}>{t("nameLabel")}</label>
+        <label style={{ display: "block", color: "hsl(var(--muted-foreground))", fontSize: 12, marginBottom: 4 }}>{t("nameLabel")}</label>
         <input value={name} onChange={(e) => setName(e.target.value)} placeholder={t("namePlaceholder")} style={{ ...filterInputStyle, width: "100%", maxWidth: 320 }} />
       </div>
 

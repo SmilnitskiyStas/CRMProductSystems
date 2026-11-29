@@ -50,7 +50,7 @@ export function PinsTab({ storeId: globalStoreId }: { storeId?: string }) {
         ) : e.hasPin ? (
           <span style={{ color: "#4ADE80" }}>{t("set")}</span>
         ) : (
-          <span style={{ color: "#6B7280" }}>{t("notSet")}</span>
+          <span style={{ color: "var(--text-secondary)" }}>{t("notSet")}</span>
         ),
     },
     { key: "pinSetAt", header: t("columns.pinSetAt"), render: (e) => formatDateTime(e.pinSetAt, locale) },
@@ -103,7 +103,7 @@ export function PinsTab({ storeId: globalStoreId }: { storeId?: string }) {
           {t("store")}: <strong style={{ color: "#E8EDF5" }}>{storeName}</strong> · {t("storeFromHeader")}
         </p>
       )}
-      <p style={{ color: "#6B7280", fontSize: 12, margin: "0 0 14px" }}>{t("hint")}</p>
+      <p style={{ color: "var(--text-secondary)", fontSize: 12, margin: "0 0 14px" }}>{t("hint")}</p>
 
       <Table
         columns={columns}

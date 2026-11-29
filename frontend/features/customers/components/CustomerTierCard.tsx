@@ -29,7 +29,7 @@ export function CustomerTierCard({ detail }: Props) {
   if (notEnrolled) {
     return (
       <div style={cardStyle}>
-        <div style={{ color: "#4B5563", fontSize: 13, textAlign: "center", padding: "20px 0" }}>
+        <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 13, textAlign: "center", padding: "20px 0" }}>
           {t("notEnrolled")}
         </div>
       </div>
@@ -71,7 +71,7 @@ export function CustomerTierCard({ detail }: Props) {
       {/* State-specific note / progress bar */}
       <div style={{ marginTop: 14 }}>
         {noTierYet && (
-          <div style={{ color: "#6B7280", fontSize: 12 }}>{t("noTierYetNote")}</div>
+          <div style={{ color: "var(--text-secondary)", fontSize: 12 }}>{t("noTierYetNote")}</div>
         )}
         {atTopTier && (
           <div style={{ color: "#FCD34D", fontSize: 12, fontWeight: 500 }}>{t("topTierNote")}</div>
@@ -83,7 +83,7 @@ export function CustomerTierCard({ detail }: Props) {
                 display: "flex",
                 justifyContent: "space-between",
                 marginBottom: 6,
-                color: "#6B7280",
+                color: "var(--text-secondary)",
                 fontSize: 11,
                 fontWeight: 500,
                 textTransform: "uppercase",
@@ -129,7 +129,7 @@ function InfoField({ label, value }: { label: string; value: string }) {
     <div>
       <div
         style={{
-          color: "#6B7280",
+          color: "var(--text-secondary)",
           fontSize: 11,
           fontWeight: 500,
           textTransform: "uppercase",

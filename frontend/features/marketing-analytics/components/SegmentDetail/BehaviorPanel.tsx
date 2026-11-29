@@ -16,7 +16,7 @@ const DAY_KEYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
 function StatRow({ label, value }: { label: string; value: string }) {
   return (
     <div style={{ display: "flex", justifyContent: "space-between", padding: "6px 0", borderBottom: "1px solid #161B26" }}>
-      <span style={{ color: "#6B7280", fontSize: 12 }}>{label}</span>
+      <span style={{ color: "var(--text-secondary)", fontSize: 12 }}>{label}</span>
       <span style={{ color: "#E8EDF5", fontSize: 12, fontWeight: 600, fontFamily: "monospace" }}>{value}</span>
     </div>
   );
@@ -32,7 +32,7 @@ export function BehaviorPanel({ behavior, isLoading }: Props) {
     return (
       <div style={{ background: "#0D1117", border: "1px solid #1F2937", borderRadius: 10, padding: "20px 16px" }}>
         <div style={{ color: "#E8EDF5", fontSize: 14, fontWeight: 600, marginBottom: 12 }}>{t("title")}</div>
-        <div style={{ color: "#4B5563", fontSize: 13 }}>{t("loading")}</div>
+        <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 13 }}>{t("loading")}</div>
       </div>
     );
   }
@@ -55,7 +55,7 @@ export function BehaviorPanel({ behavior, isLoading }: Props) {
         <div style={{ flex: 1, background: "#111827", borderRadius: 8, padding: "10px 12px", display: "flex", alignItems: "center", gap: 8 }}>
           <CalendarDays size={15} color="#60A5FA" />
           <div>
-            <div style={{ color: "#4B5563", fontSize: 10, textTransform: "uppercase" }}>{t("peakDay")}</div>
+            <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 10, textTransform: "uppercase" }}>{t("peakDay")}</div>
             <div style={{ color: "#E8EDF5", fontSize: 13, fontWeight: 600 }}>
               {behavior.peakDayOfWeekIso ? tDay(DAY_KEYS[behavior.peakDayOfWeekIso - 1] ?? "mon") : "—"}
             </div>
@@ -64,7 +64,7 @@ export function BehaviorPanel({ behavior, isLoading }: Props) {
         <div style={{ flex: 1, background: "#111827", borderRadius: 8, padding: "10px 12px", display: "flex", alignItems: "center", gap: 8 }}>
           <Clock size={15} color="#60A5FA" />
           <div>
-            <div style={{ color: "#4B5563", fontSize: 10, textTransform: "uppercase" }}>{t("peakHour")}</div>
+            <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 10, textTransform: "uppercase" }}>{t("peakHour")}</div>
             <div style={{ color: "#E8EDF5", fontSize: 13, fontWeight: 600 }}>
               {behavior.peakHour !== null ? `${String(behavior.peakHour).padStart(2, "0")}:00` : "—"}
             </div>
@@ -75,12 +75,12 @@ export function BehaviorPanel({ behavior, isLoading }: Props) {
       {/* Day-of-week distribution */}
       {dayChartData.length > 0 && (
         <div>
-          <div style={{ color: "#6B7280", fontSize: 11, marginBottom: 6, textTransform: "uppercase", letterSpacing: "0.04em" }}>
+          <div style={{ color: "var(--text-secondary)", fontSize: 11, marginBottom: 6, textTransform: "uppercase", letterSpacing: "0.04em" }}>
             {t("byDayOfWeek")}
           </div>
           <ResponsiveContainer width="100%" height={120}>
             <BarChart data={dayChartData} margin={{ left: 0, right: 8, top: 4, bottom: 0 }}>
-              <XAxis dataKey="name" tick={{ fill: "#6B7280", fontSize: 11 }} axisLine={false} tickLine={false} />
+              <XAxis dataKey="name" tick={{ fill: "var(--text-secondary)", fontSize: 11 }} axisLine={false} tickLine={false} />
               <YAxis hide />
               <Tooltip
                 contentStyle={{ background: "#111827", border: "1px solid #1F2937", borderRadius: 8, color: "#E8EDF5", fontSize: 12 }}
@@ -96,12 +96,12 @@ export function BehaviorPanel({ behavior, isLoading }: Props) {
       {/* Hourly distribution */}
       {hourChartData.length > 0 && (
         <div>
-          <div style={{ color: "#6B7280", fontSize: 11, marginBottom: 6, textTransform: "uppercase", letterSpacing: "0.04em" }}>
+          <div style={{ color: "var(--text-secondary)", fontSize: 11, marginBottom: 6, textTransform: "uppercase", letterSpacing: "0.04em" }}>
             {t("byHour")}
           </div>
           <ResponsiveContainer width="100%" height={110}>
             <BarChart data={hourChartData} margin={{ left: 0, right: 8, top: 4, bottom: 0 }}>
-              <XAxis dataKey="name" tick={{ fill: "#4B5563", fontSize: 9 }} axisLine={false} tickLine={false} interval={1} />
+              <XAxis dataKey="name" tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 9 }} axisLine={false} tickLine={false} interval={1} />
               <YAxis hide />
               <Tooltip
                 contentStyle={{ background: "#111827", border: "1px solid #1F2937", borderRadius: 8, color: "#E8EDF5", fontSize: 12 }}

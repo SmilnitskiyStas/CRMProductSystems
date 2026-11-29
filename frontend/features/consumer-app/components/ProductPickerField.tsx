@@ -12,7 +12,7 @@ import type { FieldProps } from "./BlockPropertyEditor";
 
 const inputStyle: React.CSSProperties = { ...baseInputStyle, padding: "9px 12px 9px 30px" };
 
-const hintStyle: React.CSSProperties = { color: "#4B5563", fontSize: 11, marginTop: 4 };
+const hintStyle: React.CSSProperties = { color: "hsl(var(--muted-foreground))", fontSize: 11, marginTop: 4 };
 const errorStyle: React.CSSProperties = { ...hintStyle, color: "#EF4444" };
 
 const rowStyle: React.CSSProperties = {
@@ -130,14 +130,14 @@ export function ProductPickerField({ def, label, setValue, value, error, t }: Fi
                     {product?.name ?? id}
                   </div>
                   {product?.priceRetail != null && (
-                    <div style={{ color: "#6B7280", fontSize: 11, marginTop: 1 }}>{money(product.priceRetail)} ₴</div>
+                    <div style={{ color: "var(--text-secondary)", fontSize: 11, marginTop: 1 }}>{money(product.priceRetail)} ₴</div>
                   )}
                 </div>
                 <button
                   type="button"
                   onClick={() => remove(id)}
                   aria-label={t("removeTag")}
-                  style={{ background: "none", border: "none", color: "#6B7280", cursor: "pointer", padding: 0, display: "flex", flexShrink: 0 }}
+                  style={{ background: "none", border: "none", color: "var(--text-secondary)", cursor: "pointer", padding: 0, display: "flex", flexShrink: 0 }}
                 >
                   <X size={13} />
                 </button>
@@ -150,7 +150,7 @@ export function ProductPickerField({ def, label, setValue, value, error, t }: Fi
       {!atMax && (
         <>
           <div style={{ position: "relative" }}>
-            <Search size={13} style={{ position: "absolute", left: 10, top: "50%", transform: "translateY(-50%)", color: "#6B7280" }} />
+            <Search size={13} style={{ position: "absolute", left: 10, top: "50%", transform: "translateY(-50%)", color: "var(--text-secondary)" }} />
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
@@ -192,7 +192,7 @@ export function ProductPickerField({ def, label, setValue, value, error, t }: Fi
                     {product.name}
                   </div>
                   {product.priceRetail != null && (
-                    <div style={{ color: "#6B7280", fontSize: 11, marginTop: 1 }}>{money(product.priceRetail)} ₴</div>
+                    <div style={{ color: "var(--text-secondary)", fontSize: 11, marginTop: 1 }}>{money(product.priceRetail)} ₴</div>
                   )}
                 </div>
               </button>

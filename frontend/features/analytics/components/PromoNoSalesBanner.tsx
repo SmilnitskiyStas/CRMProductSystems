@@ -61,7 +61,7 @@ export function PromoNoSalesBanner({ data }: Props) {
         <span>
           <span style={{ color: item.unitsSold === 0 ? "#F87171" : "#FBBF24" }}>{num(item.unitsSold)}</span>
           {item.expectedUnits != null ? ` / ${num(item.expectedUnits)}` : ""}{" "}
-          <span style={{ color: "#4B5563" }}>{t("days", { days: item.periodDays })}</span>
+          <span style={{ color: "hsl(var(--muted-foreground))" }}>{t("days", { days: item.periodDays })}</span>
         </span>
       ),
     },
@@ -93,7 +93,7 @@ export function PromoNoSalesBanner({ data }: Props) {
         <div style={{ color: "#FBBF24", fontSize: 14, fontWeight: 600 }}>
           ⚠ {t("title")} ({data.items.length})
         </div>
-        <div style={{ color: "#6B7280", fontSize: 12, marginTop: 4 }}>{t("subtitle")}</div>
+        <div style={{ color: "var(--text-secondary)", fontSize: 12, marginTop: 4 }}>{t("subtitle")}</div>
       </div>
       <Table
         columns={columns}

@@ -81,7 +81,7 @@ export function PriceAudienceTable({
       render: (r) => (
         <span style={{ display: "inline-flex", alignItems: "center", gap: 4, whiteSpace: "nowrap" }}>
           <span>{r.previousSegmentLabelUa}</span>
-          <span style={{ color: "#4B5563" }}>→</span>
+          <span style={{ color: "hsl(var(--muted-foreground))" }}>→</span>
           <span style={{ color: "#E8EDF5", fontWeight: 600 }}>{r.currentSegmentLabelUa}</span>
         </span>
       ),
@@ -116,7 +116,7 @@ export function PriceAudienceTable({
         <div>
           <div style={{ color: "#E8EDF5", fontSize: 15, fontWeight: 700 }}>{data?.labelUa ?? "…"}</div>
           {data && (
-            <div style={{ color: "#6B7280", fontSize: 12, marginTop: 3 }}>
+            <div style={{ color: "var(--text-secondary)", fontSize: 12, marginTop: 3 }}>
               {t("totalCount", { count: data.totalCount })} · {t("withPhoneCount", { count: data.withPhoneCount })}
             </div>
           )}
@@ -130,7 +130,7 @@ export function PriceAudienceTable({
       </div>
 
       {isLoading || !data ? (
-        <div style={{ color: "#4B5563", fontSize: 13, padding: "24px 0", textAlign: "center" }}>{t("loading")}</div>
+        <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 13, padding: "24px 0", textAlign: "center" }}>{t("loading")}</div>
       ) : data.rows.length === 0 ? (
         <div
           style={{
@@ -140,7 +140,7 @@ export function PriceAudienceTable({
             justifyContent: "center",
             gap: 10,
             padding: "36px 20px",
-            color: "#4B5563",
+            color: "hsl(var(--muted-foreground))",
             textAlign: "center",
           }}
         >

@@ -25,7 +25,7 @@ const hintStyle: React.CSSProperties = {
   background: "#0F1623",
   border: "1px solid #1F2937",
   borderRadius: 8,
-  color: "#6B7280",
+  color: "var(--text-secondary)",
   fontSize: 12,
 };
 
@@ -53,7 +53,7 @@ export function RegionMultiSelect({ value, onChange, disabledCodes = [] }: Props
   return (
     <div>
       {value.length === 0 && (
-        <div style={{ color: "#6B7280", fontSize: 12, marginBottom: 6 }}>
+        <div style={{ color: "var(--text-secondary)", fontSize: 12, marginBottom: 6 }}>
           {t("emptyHint")}
         </div>
       )}
@@ -74,7 +74,7 @@ export function RegionMultiSelect({ value, onChange, disabledCodes = [] }: Props
                     paddingLeft: isOblast ? 0 : 18,
                     fontSize: 13,
                     fontWeight: isOblast ? 600 : 400,
-                    color: isDisabled ? "#4B5563" : "#E8EDF5",
+                    color: isDisabled ? "hsl(var(--muted-foreground))" : "#E8EDF5",
                     cursor: isDisabled ? "not-allowed" : "pointer",
                   }}
                 >

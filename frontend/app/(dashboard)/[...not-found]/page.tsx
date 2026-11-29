@@ -6,7 +6,7 @@ export default function ComingSoonPage() {
         <div style={{ color: "#E8EDF5", fontSize: 18, fontWeight: 600, marginBottom: 8 }}>
           Сторінка в розробці
         </div>
-        <div style={{ color: "#4B5563", fontSize: 14 }}>
+        <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 14 }}>
           Цей розділ буде реалізований у наступному спринті.
         </div>
       </div>

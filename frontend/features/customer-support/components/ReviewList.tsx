@@ -30,7 +30,7 @@ function ReviewReplyBlock({ review }: { review: PurchaseReviewDto }) {
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 4 }}>
           <span style={{ color: "#60A5FA", fontSize: 12, fontWeight: 600 }}>{t("replyFromStaff")}</span>
           {review.repliedAt && (
-            <span style={{ color: "#4B5563", fontSize: 11 }}>
+            <span style={{ color: "hsl(var(--muted-foreground))", fontSize: 11 }}>
               {new Date(review.repliedAt).toLocaleDateString(intlLocale)}
             </span>
           )}
@@ -115,13 +115,13 @@ export function ReviewList() {
       </div>
 
       {!isLoading && (
-        <div style={{ color: "#4B5563", fontSize: 12 }}>{t("countLabel", { count: totalCount })}</div>
+        <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 12 }}>{t("countLabel", { count: totalCount })}</div>
       )}
 
       {isLoading ? (
-        <div style={{ color: "#4B5563", fontSize: 13, padding: "20px 0" }}>{t("loading")}</div>
+        <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 13, padding: "20px 0" }}>{t("loading")}</div>
       ) : reviews.length === 0 ? (
-        <div style={{ color: "#4B5563", fontSize: 13, padding: "40px 0", textAlign: "center" }}>
+        <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 13, padding: "40px 0", textAlign: "center" }}>
           {t("empty")}
         </div>
       ) : (
@@ -143,7 +143,7 @@ export function ReviewList() {
                 <StarRating value={review.rating} size={14} />
                 <span style={{ color: "#E8EDF5", fontSize: 13, fontWeight: 600 }}>{review.rating}/5</span>
                 <span style={{ color: "#9CA3AF", fontSize: 12 }}>{review.consumerName}</span>
-                <span style={{ color: "#4B5563", fontSize: 12, marginLeft: "auto" }}>
+                <span style={{ color: "hsl(var(--muted-foreground))", fontSize: 12, marginLeft: "auto" }}>
                   {new Date(review.createdAt).toLocaleDateString(intlLocale)}
                 </span>
               </div>

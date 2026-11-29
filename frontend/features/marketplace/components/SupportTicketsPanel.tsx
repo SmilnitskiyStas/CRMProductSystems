@@ -112,7 +112,7 @@ export function SupportTicketsPanel({ supplierId, supplierName, onClose }: Props
                 setView("list");
                 setSelectedTicketId(null);
               }}
-              style={{ background: "none", border: "none", cursor: "pointer", color: "#6B7280", padding: 2, display: "flex" }}
+              style={{ background: "none", border: "none", cursor: "pointer", color: "var(--text-secondary)", padding: 2, display: "flex" }}
             >
               <ChevronLeft size={18} />
             </button>
@@ -127,7 +127,7 @@ export function SupportTicketsPanel({ supplierId, supplierName, onClose }: Props
         </div>
         <button
           onClick={onClose}
-          style={{ background: "none", border: "none", cursor: "pointer", color: "#4B5563", padding: 4 }}
+          style={{ background: "none", border: "none", cursor: "pointer", color: "hsl(var(--muted-foreground))", padding: 4 }}
         >
           <X size={18} />
         </button>
@@ -138,10 +138,10 @@ export function SupportTicketsPanel({ supplierId, supplierName, onClose }: Props
         <>
           <div style={{ flex: 1, overflowY: "auto", padding: 16 }}>
             {isLoading && (
-              <div style={{ color: "#4B5563", fontSize: 13 }}>{t("loading")}</div>
+              <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 13 }}>{t("loading")}</div>
             )}
             {!isLoading && supplierTickets.length === 0 && (
-              <div style={{ textAlign: "center", padding: "40px 0", color: "#4B5563", fontSize: 13 }}>
+              <div style={{ textAlign: "center", padding: "40px 0", color: "hsl(var(--muted-foreground))", fontSize: 13 }}>
                 {t("emptyList")}
               </div>
             )}
@@ -170,7 +170,7 @@ export function SupportTicketsPanel({ supplierId, supplierName, onClose }: Props
                     <div style={{ color: "#E8EDF5", fontSize: 13, fontWeight: 600, marginBottom: 4, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                       {ticketItem.subject}
                     </div>
-                    <div style={{ color: "#4B5563", fontSize: 11 }}>
+                    <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 11 }}>
                       {t("updatedLabel", {
                         date: new Date(ticketItem.updatedAt).toLocaleString(intlLocale, { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }),
                       })}
@@ -247,7 +247,7 @@ export function SupportTicketsPanel({ supplierId, supplierName, onClose }: Props
                     <p style={{ color: "#E8EDF5", fontSize: 13, margin: 0, whiteSpace: "pre-wrap", wordBreak: "break-word" }}>
                       {m.body}
                     </p>
-                    <p style={{ color: "#4B5563", fontSize: 10, margin: "4px 0 0", textAlign: "right" }}>
+                    <p style={{ color: "hsl(var(--muted-foreground))", fontSize: 10, margin: "4px 0 0", textAlign: "right" }}>
                       {new Date(m.createdAt).toLocaleString(intlLocale, { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}
                     </p>
                   </div>

@@ -97,7 +97,7 @@ export function WorkOrderLineForm({ workOrderId, onClose }: Props) {
                     borderRadius: 8,
                     border: `1px solid ${type === opt ? "#3B82F6" : "#1F2937"}`,
                     background: type === opt ? "#1D3461" : "transparent",
-                    color: type === opt ? "#93C5FD" : "#6B7280",
+                    color: type === opt ? "#93C5FD" : "var(--text-secondary)",
                     fontSize: 13,
                     cursor: "pointer",
                   }}

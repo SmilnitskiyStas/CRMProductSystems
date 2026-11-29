@@ -5,7 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { Plus, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useStock, useVerifyStock } from "@/features/shelf/hooks/useStock";
-import { usePrimaryStoreId } from "@/lib/useStoreContext";
+import { useStoreContext } from "@/lib/useStoreContext";
 import { useStores } from "@/features/stores/hooks/useStores";
 import { useCatalogProducts } from "@/features/catalog/hooks/useCatalog";
 import { StockTable } from "@/features/shelf/components/StockTable";
@@ -18,6 +18,9 @@ import { useMe } from "@/features/auth/hooks/useAuth";
 import { CAN_RECEIVE_STOCK, AT_LEAST_STORE_MANAGER, hasRole } from "@/lib/roles";
 import { canWriteOffBatch, getWriteOffBatches, shareWriteOffStore } from "@/features/shelf/lib/stockWriteOff";
 import { StockWriteOffDialog } from "@/features/shelf/components/StockWriteOffDialog";
+import { StockEventPriceDialog } from "@/features/shelf/components/StockEventPriceDialog";
+import { useModules } from "@/features/modules/hooks/useModules";
+import { InventoryAdjustmentWorkspace } from "@/features/inventory/components/InventoryAdjustmentWorkspace";
 import type { ProductStockDto } from "@/features/shelf/types";
 import type { StockSortBy } from "@/features/shelf/types";
 
@@ -34,10 +37,12 @@ interface Filters {
 function StockPageContent() {
   const t = useTranslations("Dashboard.stock");
   const searchParams = useSearchParams();
-  const primaryStoreId = usePrimaryStoreId();
+  const selectedStoreIds = useStoreContext((state) => state.selectedStoreIds);
   const { data: me } = useMe();
   const canCreateWriteOff = hasRole(me?.role, CAN_RECEIVE_STOCK);
   const canApproveWriteOff = hasRole(me?.role, AT_LEAST_STORE_MANAGER);
+  const { data: modules } = useModules(canApproveWriteOff && !!me?.tenantId);
+  const canSetEventPrice = canApproveWriteOff && !!modules?.modules.includes("pos");
   const [filters, setFilters] = useState<Filters>({
     status: searchParams.get("status") ?? "",
     search: "",
@@ -51,10 +56,14 @@ function StockPageContent() {
   const [showAddModal, setShowAddModal] = useState(false);
   const [writeOffBatches, setWriteOffBatches] = useState<ProductStockDto[] | null>(null);
   const [writeOffCompleted, setWriteOffCompleted] = useState(false);
+  const [eventPriceBatch, setEventPriceBatch] = useState<ProductStockDto | null>(null);
+  const [adjustmentSelection, setAdjustmentSelection] = useState<{ tenantId: string; actorId: string; batch: ProductStockDto } | null>(null);
+  const canAdjust = !!me?.tenantId && ["enterprise_admin", "network_manager", "store_manager"].includes(me.role);
 
-  // If the user hasn't explicitly picked a store filter, fall back to the store
-  // selected in the header StoreSelector so stock changes when the user switches stores.
-  const effectiveStoreId = filters.store_id || primaryStoreId || undefined;
+  const effectiveStoreIds = useMemo(
+    () => filters.store_id ? [filters.store_id] : selectedStoreIds,
+    [filters.store_id, selectedStoreIds],
+  );
 
   // Debounced search (300ms) — `filters.search` stays the immediately-typed value bound to
   // StockFilters' input for instant UI feedback; `debouncedSearch` is what actually reaches the
@@ -88,7 +97,7 @@ function StockPageContent() {
   const PAGE_SIZE = 50;
   const { data, isLoading, isPlaceholderData } = useStock({
     status: filters.status || undefined,
-    store_id: effectiveStoreId,
+    store_ids: effectiveStoreIds,
     zone_id: filters.zone_id || undefined,
     category_id: filters.category_id || undefined,
     min_quantity: filters.min_quantity,
@@ -109,7 +118,7 @@ function StockPageContent() {
     setSelectedIds(new Set());
   }, [
     filters.status,
-    effectiveStoreId,
+    effectiveStoreIds,
     filters.zone_id,
     filters.category_id,
     filters.min_quantity,
@@ -191,7 +200,7 @@ function StockPageContent() {
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
         <div>
           <h1 style={{ color: "#E8EDF5", fontSize: 22, fontWeight: 700, margin: 0 }}>{t("title")}</h1>
-          <p style={{ color: "#4B5563", fontSize: 13, marginTop: 6, marginBottom: 0 }}>
+          <p style={{ color: "hsl(var(--muted-foreground))", fontSize: 13, marginTop: 6, marginBottom: 0 }}>
             {t("subtitle")}
           </p>
         </div>
@@ -263,7 +272,7 @@ function StockPageContent() {
             style={{
               background: "transparent",
               border: "none",
-              color: "#6B7280",
+              color: "var(--text-secondary)",
               fontSize: 12,
               cursor: "pointer",
               marginLeft: "auto",
@@ -277,7 +286,7 @@ function StockPageContent() {
       {/* Batches count label — StockTable now renders its own card shell (shared Table
           component), so this no longer wraps it in a second bordered box like it used to. */}
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-        <span style={{ color: "#4B5563", fontSize: 12 }}>
+        <span style={{ color: "hsl(var(--muted-foreground))", fontSize: 12 }}>
           {t("batchesLabel")} <span style={{ color: "#9CA3AF", fontWeight: 600 }}>{countLabel}</span>
         </span>
       </div>
@@ -286,6 +295,10 @@ function StockPageContent() {
         {t("batchExplanation", { products: new Set(batches.map(batch => batch.productId)).size })}
       </p>
       {writeOffCompleted && <p role="status" style={{ color: "#4ADE80", margin: 0 }}>{t("writeOff.completed")}</p>}
+      {canAdjust && me?.tenantId && <InventoryAdjustmentWorkspace key={`${me.tenantId}:${me.id}`}
+        tenantId={me.tenantId} actorId={me.id}
+        selected={adjustmentSelection?.tenantId === me.tenantId && adjustmentSelection.actorId === me.id ? adjustmentSelection.batch : null}
+        onClose={() => setAdjustmentSelection(null)} />}
 
       <StockTable
         items={batches}
@@ -295,6 +308,8 @@ function StockPageContent() {
         onSelectAll={handleSelectAll}
         onVerify={(id) => verify.mutate(id)}
         onWriteOff={canCreateWriteOff ? batch => openWriteOff([batch]) : undefined}
+        onAdjust={canAdjust && me?.tenantId ? batch => setAdjustmentSelection({ tenantId: me.tenantId!, actorId: me.id, batch }) : undefined}
+        onSetEventPrice={canSetEventPrice ? setEventPriceBatch : undefined}
         sortBy={sortBy}
         sortDescending={sortDescending}
         onSort={handleSort}
@@ -311,6 +326,10 @@ function StockPageContent() {
           onClose={() => setWriteOffBatches(null)}
           onCompleted={() => { setWriteOffBatches(null); setSelectedIds(new Set()); setWriteOffCompleted(true); }}
         />
+      )}
+
+      {canSetEventPrice && eventPriceBatch && (
+        <StockEventPriceDialog batch={eventPriceBatch} onClose={() => setEventPriceBatch(null)} />
       )}
 
       {/* Add batch modal */}

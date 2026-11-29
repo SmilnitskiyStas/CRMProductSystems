@@ -71,7 +71,7 @@ export function OrderLinesTable({
         <div style={{ minWidth: 0 }}>
           <div>{l.productName}</div>
           {l.barcode && (
-            <div style={{ color: "#4B5563", fontSize: 11, fontFamily: "monospace" }}>{l.barcode}</div>
+            <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 11, fontFamily: "monospace" }}>{l.barcode}</div>
           )}
         </div>
       ),

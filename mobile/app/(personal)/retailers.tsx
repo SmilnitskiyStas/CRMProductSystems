@@ -47,7 +47,7 @@ export default function RetailersScreen() {
       const membership = await joinProgram.mutateAsync(network.tenantId);
       await switchTenant(membership.tenantId);
     } catch {
-      Alert.alert('Не вдалося підключити магазин', 'Перевірте з’єднання та спробуйте ще раз.');
+      Alert.alert('Не вдалося підключити мережу', 'Перевірте з’єднання та спробуйте ще раз.');
     }
   }
 
@@ -63,8 +63,8 @@ export default function RetailersScreen() {
           <Ionicons name="arrow-back" size={22} color="#374151" />
         </Pressable>
         <View className="ml-3 flex-1">
-          <Text className="text-xl font-bold text-gray-900">Мої магазини</Text>
-          <Text className="text-xs text-gray-500">Перемикайте середовище ритейлера</Text>
+          <Text className="text-xl font-bold text-gray-900">Мої мережі</Text>
+          <Text className="text-xs text-gray-500">Виберіть мережу або приєднайтеся до нової</Text>
         </View>
       </View>
 
@@ -83,7 +83,7 @@ export default function RetailersScreen() {
             ) : memberships.isError ? (
               <View className="rounded-2xl bg-white p-5">
                 <Text className="text-center text-sm text-gray-500">
-                  Не вдалося завантажити підключені магазини
+                  Не вдалося завантажити підключені мережі
                 </Text>
                 <Pressable
                   onPress={() => void memberships.refetch()}
@@ -96,7 +96,7 @@ export default function RetailersScreen() {
               <View className="items-center rounded-2xl bg-white p-7">
                 <Ionicons name="storefront-outline" size={36} color="#d1d5db" />
                 <Text className="mt-3 text-center text-sm text-gray-500">
-                  Ви ще не підключили жодного магазину
+                  Ви ще не приєдналися до жодної мережі
                 </Text>
               </View>
             ) : (
@@ -137,7 +137,7 @@ export default function RetailersScreen() {
 
             <View className="mb-3 mt-8">
               <Text className="text-sm font-bold uppercase tracking-wide text-gray-500">
-                Додати магазин
+                Додати мережу
               </Text>
               <View className="mt-3 flex-row items-center rounded-2xl border border-gray-200 bg-white px-4">
                 <Ionicons name="search" size={20} color="#9ca3af" />
@@ -192,7 +192,7 @@ export default function RetailersScreen() {
         ListEmptyComponent={
           !networks.isLoading && !networks.isError ? (
             <Text className="py-8 text-center text-sm text-gray-400">
-              {search.trim() ? 'Нічого не знайдено' : 'Усі доступні магазини вже підключено'}
+              {search.trim() ? 'Нічого не знайдено' : 'Усі доступні мережі вже підключено'}
             </Text>
           ) : null
         }

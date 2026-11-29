@@ -45,11 +45,11 @@ export function TenantTable({ tenants, isLoading, onRowClick }: Props) {
   const deactivate = useDeactivateTenant();
 
   if (isLoading) {
-    return <div style={{ color: "#4B5563", fontSize: 14, padding: "24px 0" }}>{t("loading")}</div>;
+    return <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 14, padding: "24px 0" }}>{t("loading")}</div>;
   }
 
   if (tenants.length === 0) {
-    return <div style={{ color: "#4B5563", fontSize: 14, padding: "24px 0" }}>{t("empty")}</div>;
+    return <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 14, padding: "24px 0" }}>{t("empty")}</div>;
   }
 
   function handleToggle(e: React.MouseEvent, tenant: TenantDto) {
@@ -68,7 +68,7 @@ export function TenantTable({ tenants, isLoading, onRowClick }: Props) {
       render: (tenant) => (
         <>
           <div style={{ fontWeight: 600, color: "#E8EDF5" }}>{tenant.name}</div>
-          <div style={{ color: "#4B5563", fontSize: 11 }}>{tenant.slug}</div>
+          <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 11 }}>{tenant.slug}</div>
         </>
       ),
     },

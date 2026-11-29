@@ -60,7 +60,7 @@ function Delta({ cur, prev, inverse }: { cur: number; prev?: number; inverse?: b
 function Kpi({ label, value, sub, color = "#E8EDF5" }: { label: string; value: ReactNode; sub?: ReactNode; color?: string }) {
   return (
     <div style={{ ...cardStyle, padding: 14 }}>
-      <div style={{ color: "#6B7280", fontSize: 11, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.05em" }}>{label}</div>
+      <div style={{ color: "var(--text-secondary)", fontSize: 11, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.05em" }}>{label}</div>
       <div style={{ color, fontSize: 24, fontWeight: 700, marginTop: 4 }}>{value}</div>
       {sub && <div style={{ marginTop: 2, minHeight: 16 }}>{sub}</div>}
     </div>
@@ -305,8 +305,8 @@ export function ProductionAnalytics() {
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={chartData} margin={{ top: 4, right: 8, left: -12, bottom: 0 }}>
                     <CartesianGrid stroke="#1F2937" vertical={false} />
-                    <XAxis dataKey="date" tick={{ fill: "#6B7280", fontSize: 11 }} stroke="#1F2937" />
-                    <YAxis tick={{ fill: "#6B7280", fontSize: 11 }} stroke="#1F2937" allowDecimals={mode === "volumes"} />
+                    <XAxis dataKey="date" tick={{ fill: "var(--text-secondary)", fontSize: 11 }} stroke="#1F2937" />
+                    <YAxis tick={{ fill: "var(--text-secondary)", fontSize: 11 }} stroke="#1F2937" allowDecimals={mode === "volumes"} />
                     <Tooltip
                       contentStyle={{ background: "#111827", border: "1px solid #1F2937", borderRadius: 8, fontSize: 12 }}
                       labelStyle={{ color: "#E8EDF5" }}

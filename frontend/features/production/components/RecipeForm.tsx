@@ -10,8 +10,8 @@ import {
   useRecipe,
   useCreateRecipe,
   useUpdateRecipe,
-  useProductionItems,
 } from "../hooks/useProduction";
+import { ProductionItemPicker } from "./ProductionItemPicker";
 import type { RecipeIngredientCreateDto } from "../types";
 
 interface Props {
@@ -33,7 +33,6 @@ export function RecipeForm({ recipeId, onClose }: Props) {
 
   // Load existing recipe when editing
   const { data: existing } = useRecipe(recipeId ?? "");
-  const { data: items = [] } = useProductionItems();
 
   const createRecipe = useCreateRecipe();
   const updateRecipe = useUpdateRecipe(recipeId ?? "");
@@ -166,19 +165,9 @@ export function RecipeForm({ recipeId, onClose }: Props) {
       >
         <div>
           <label style={labelStyle}>{t("outputItemLabel")}</label>
-          <select
-            value={outputItemId}
-            onChange={(e) => setOutputItemId(e.target.value)}
-            style={inputStyle}
-            disabled={isEdit}
-          >
-            <option value="">{t("selectItemPlaceholder")}</option>
-            {items.map((item) => (
-              <option key={item.id} value={item.id}>
-                {item.name}
-              </option>
-            ))}
-          </select>
+          <ProductionItemPicker value={outputItemId} purpose="output" label={t("outputItemLabel")}
+            placeholder={t("searchOutput")} disabled={isEdit} selectedName={existing?.outputItemName}
+            onChange={item => { setOutputItemId(item?.id ?? ""); if (item) setUnit(item.unit); }} />
         </div>
         <div>
           <label style={labelStyle}>{t("outputQtyLabel")}</label>
@@ -248,20 +237,11 @@ export function RecipeForm({ recipeId, onClose }: Props) {
                   alignItems: "center",
                 }}
               >
-                <select
-                  value={ing.itemId}
-                  onChange={(e) =>
-                    updateIngredient(idx, "itemId", e.target.value)
-                  }
-                  style={inputStyle}
-                >
-                  <option value="">{t("ingredientItemPlaceholder")}</option>
-                  {items.map((item) => (
-                    <option key={item.id} value={item.id}>
-                      {item.name}
-                    </option>
-                  ))}
-                </select>
+                <ProductionItemPicker value={ing.itemId} purpose="ingredient" label={`${t("ingredientItemPlaceholder")} ${idx + 1}`}
+                  placeholder={t("searchIngredient")} onChange={item => {
+                    setIngredients(rows => rows.map((row, index) => index === idx
+                      ? { ...row, itemId: item?.id ?? "", unit: item?.unit ?? row.unit } : row));
+                  }} />
                 <input
                   type="number"
                   value={ing.qty}

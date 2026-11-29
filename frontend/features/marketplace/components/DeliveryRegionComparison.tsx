@@ -38,7 +38,7 @@ export function DeliveryRegionComparison({ stats, served }: Props) {
 
   if (measured.length === 0) {
     return (
-      <div style={{ color: "#4B5563", fontSize: 12, padding: "10px 2px" }}>
+      <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 12, padding: "10px 2px" }}>
         {tRegion("empty")}
       </div>
     );
@@ -73,16 +73,16 @@ export function DeliveryRegionComparison({ stats, served }: Props) {
             </span>
             <div style={{ display: "flex", gap: 20, flexWrap: "wrap" }}>
               <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
-                <span style={{ color: "#4B5563", fontSize: 11 }}>{t("declared")}</span>
+                <span style={{ color: "hsl(var(--muted-foreground))", fontSize: 11 }}>{t("declared")}</span>
                 <span style={{ color: "#9CA3AF", fontSize: 13 }}>
                   {declared || "—"}
                 </span>
               </div>
               <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
-                <span style={{ color: "#4B5563", fontSize: 11 }}>{t("actual")}</span>
+                <span style={{ color: "hsl(var(--muted-foreground))", fontSize: 11 }}>{t("actual")}</span>
                 <span style={{ color: "#E8EDF5", fontSize: 13, fontWeight: 600 }}>
                   {tRegion("days", { days: fmtDays(s.avgDeliveryDays) })}{" "}
-                  <span style={{ color: "#4B5563", fontSize: 11, fontWeight: 400 }}>
+                  <span style={{ color: "hsl(var(--muted-foreground))", fontSize: 11, fontWeight: 400 }}>
                     {tRegion("sample", { n: s.sampleSize })}
                   </span>
                 </span>

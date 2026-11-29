@@ -42,12 +42,12 @@ export function ColumnPreviewPicker({ preview, selectedColumnIndex, onSelectColu
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
         <div>
           <div style={{ color: "#E8EDF5", fontSize: 13, fontWeight: 700 }}>{t("title")}</div>
-          <p style={{ color: "#6B7280", fontSize: 12, margin: "2px 0 0" }}>
+          <p style={{ color: "var(--text-secondary)", fontSize: 12, margin: "2px 0 0" }}>
             {t("detected", { column: preview.detectedColumnHeader || t("unnamedColumn", { index: preview.detectedColumnIndex + 1 }) })}
           </p>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-          <label style={{ color: "#4B5563", fontSize: 12 }}>{t("columnLabel")}</label>
+          <label style={{ color: "hsl(var(--muted-foreground))", fontSize: 12 }}>{t("columnLabel")}</label>
           <select value={selectedColumnIndex} onChange={(e) => onSelectColumn(Number(e.target.value))} style={selectStyle}>
             {preview.headers.map((h, i) => (
               <option key={i} value={i}>
@@ -80,7 +80,7 @@ export function ColumnPreviewPicker({ preview, selectedColumnIndex, onSelectColu
                     style={{
                       padding: "6px 10px",
                       textAlign: "left",
-                      color: i === selectedColumnIndex ? "#93C5FD" : "#6B7280",
+                      color: i === selectedColumnIndex ? "#93C5FD" : "var(--text-secondary)",
                       fontWeight: 600,
                       whiteSpace: "nowrap",
                       borderBottom: "1px solid #1F2937",
@@ -100,7 +100,7 @@ export function ColumnPreviewPicker({ preview, selectedColumnIndex, onSelectColu
                       key={ci}
                       style={{
                         padding: "5px 10px",
-                        color: ci === selectedColumnIndex ? "#E8EDF5" : "#6B7280",
+                        color: ci === selectedColumnIndex ? "#E8EDF5" : "var(--text-secondary)",
                         whiteSpace: "nowrap",
                         borderBottom: "1px solid #0F1924",
                         background: ci === selectedColumnIndex ? "rgba(59,130,246,0.06)" : undefined,

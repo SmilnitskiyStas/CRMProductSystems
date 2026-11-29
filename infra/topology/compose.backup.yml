@@ -1,0 +1,35 @@
+name: ${PRODUCT_SLUG:-shelfguard}-backup
+services:
+  repository:
+    image: ${DATA_IMAGE:?Exactly the DATA pgBackRest image digest}
+    restart: unless-stopped
+    user: postgres
+    entrypoint: [pgbackrest]
+    command: [server]
+    ports: ['${BACKUP_BIND_IP:?WireGuard BACKUP address}:8432:8432']
+    extra_hosts: ['data.internal:${DATA_IP:?WireGuard DATA address}']
+    volumes:
+      - ${BACKUP_REPOSITORY:?Prepared repository directory}:/var/lib/pgbackrest
+      - ${BACKUP_CONFIG_DIR:?Absolute config directory}/pgbackrest.conf:/etc/pgbackrest/pgbackrest.conf:ro
+      - ${TLS_DIRECTORY:?Absolute BACKUP TLS directory}:/etc/postgresql/tls:ro
+    security_opt: [no-new-privileges:true]
+    mem_limit: ${BACKUP_MEMORY:-768m}
+    cpus: ${BACKUP_CPUS:-0.75}
+    logging: {driver: json-file, options: {max-size: '10m', max-file: '3'}}
+  files_repository:
+    image: ${REST_SERVER_IMAGE:-restic/rest-server:0.14.0}
+    restart: unless-stopped
+    user: '1000:1000'
+    environment:
+      OPTIONS: --append-only --private-repos --htpasswd-file /run/secrets/restic_htpasswd --tls --tls-cert /tls/server.crt --tls-key /tls/server.key
+    ports: ['${BACKUP_BIND_IP:?WireGuard BACKUP address}:8000:8000']
+    secrets: [restic_htpasswd]
+    volumes:
+      - ${FILES_REPOSITORY:?Prepared restic repository directory}:/data
+      - ${REST_TLS_DIRECTORY:?TLS directory readable by UID 1000}:/tls:ro
+    security_opt: [no-new-privileges:true]
+    mem_limit: 256m
+    cpus: 0.5
+    logging: {driver: json-file, options: {max-size: '10m', max-file: '3'}}
+secrets:
+  restic_htpasswd: {file: '${RESTIC_HTPASSWD_FILE:?Absolute bcrypt htpasswd file}'}

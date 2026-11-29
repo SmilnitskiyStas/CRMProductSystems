@@ -111,7 +111,7 @@ export function ClientChatPanel() {
 
         <div style={{ flex: 1, overflowY: "auto" }}>
           {sessions.length === 0 && (
-            <div style={{ padding: 20, textAlign: "center", color: "#4B5563", fontSize: 13 }}>
+            <div style={{ padding: 20, textAlign: "center", color: "hsl(var(--muted-foreground))", fontSize: 13 }}>
               {t("noChats")}
             </div>
           )}
@@ -147,7 +147,7 @@ export function ClientChatPanel() {
                   padding: "2px 7px",
                   borderRadius: 10,
                   background: s.status === "open" ? "#14532D" : "#1F2937",
-                  color: s.status === "open" ? "#4ADE80" : "#6B7280",
+                  color: s.status === "open" ? "#4ADE80" : "var(--text-secondary)",
                   flexShrink: 0,
                   marginLeft: 6,
                 }}>
@@ -156,7 +156,7 @@ export function ClientChatPanel() {
               </div>
               {s.lastMessage && (
                 <p style={{
-                  color: "#6B7280",
+                  color: "var(--text-secondary)",
                   fontSize: 12,
                   margin: "4px 0 0",
                   overflow: "hidden",
@@ -179,7 +179,7 @@ export function ClientChatPanel() {
       {/* ── Message area ─────────────────────────────────────────────── */}
       <div style={{ ...col, flex: 1 }}>
         {!selectedSession ? (
-          <div style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", flexDirection: "column", gap: 12, color: "#4B5563" }}>
+          <div style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", flexDirection: "column", gap: 12, color: "hsl(var(--muted-foreground))" }}>
             <MessageCircle size={40} />
             <p style={{ margin: 0, fontSize: 14 }}>{t("selectOrCreatePrompt")}</p>
           </div>
@@ -204,12 +204,12 @@ export function ClientChatPanel() {
                       {t("supportAgentSuffix", { name: selectedSession.assignedAgentName })}
                     </span>
                   ) : (
-                    <span style={{ color: "#6B7280", fontSize: 12 }}>
+                    <span style={{ color: "var(--text-secondary)", fontSize: 12 }}>
                       {t("waitingForOperator")}
                     </span>
                   )}
                   {selectedSession.status === "closed" && (
-                    <span style={{ color: "#6B7280", fontSize: 12 }}>
+                    <span style={{ color: "var(--text-secondary)", fontSize: 12 }}>
                       {t("closedSuffix")}
                       {selectedSession.rating !== null && ` ${t("ratingSuffix", { rating: selectedSession.rating })}`}
                     </span>
@@ -218,7 +218,7 @@ export function ClientChatPanel() {
               </div>
               <button
                 onClick={() => setSelectedId(null)}
-                style={{ background: "none", border: "none", cursor: "pointer", color: "#4B5563", padding: 4 }}
+                style={{ background: "none", border: "none", cursor: "pointer", color: "hsl(var(--muted-foreground))", padding: 4 }}
               >
                 <X size={16} />
               </button>
@@ -259,7 +259,7 @@ export function ClientChatPanel() {
                         </p>
                       )}
                       <p style={{ color: "#E8EDF5", fontSize: 13, margin: 0 }}>{m.body}</p>
-                      <p style={{ color: "#4B5563", fontSize: 10, margin: "4px 0 0", textAlign: "right" }}>
+                      <p style={{ color: "hsl(var(--muted-foreground))", fontSize: 10, margin: "4px 0 0", textAlign: "right" }}>
                         {new Date(m.createdAt).toLocaleTimeString(intlLocale, { hour: "2-digit", minute: "2-digit" })}
                       </p>
                     </div>
@@ -307,7 +307,7 @@ export function ClientChatPanel() {
                 padding: "12px 16px",
                 borderTop: "1px solid #1F2937",
                 textAlign: "center",
-                color: "#6B7280",
+                color: "var(--text-secondary)",
                 fontSize: 13,
               }}>
                 {t("closedFooter")}

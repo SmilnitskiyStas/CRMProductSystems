@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using ShelfGuard.Application.Common;
 using ShelfGuard.Application.Features.ConsumerProfile.Dtos;
 using ShelfGuard.Application.Features.Customers;
+using ShelfGuard.Application.Features.Loyalty;
 using ShelfGuard.Infrastructure.Authorization;
 
 namespace ShelfGuard.Api.Controllers;
@@ -42,6 +43,31 @@ public sealed class CustomersController : ControllerBase
 
         var customer = await _customers.GetByIdAsync(id, tenantId.Value, ct);
         return customer is null ? NotFound() : Ok(customer);
+    }
+
+    [HttpGet("{id:guid}/physical-card")]
+    [RequireModule("loyalty")]
+    public async Task<IActionResult> GetPhysicalCard(Guid id, [FromServices] IPhysicalLoyaltyCards cards, CancellationToken ct)
+    {
+        if (GetTenantId() is not Guid tenant) return Forbid();
+        var settings = await cards.GetAsync(tenant, id, ct);
+        return settings is null ? NotFound() : Ok(settings);
+    }
+
+    [HttpPut("{id:guid}/physical-card")]
+    [RequireModule("loyalty")]
+    public async Task<IActionResult> SetPhysicalCard(Guid id, [FromBody] PhysicalCardSettings settings,
+        [FromServices] IPhysicalLoyaltyCards cards, CancellationToken ct)
+    {
+        if (GetTenantId() is not Guid tenant) return Forbid();
+        var result = await cards.SetAsync(tenant, id, settings.Code, ct);
+        return result.ErrorStatus switch
+        {
+            400 => BadRequest(new { error = "Use 4–64 letters, digits, hyphens or underscores." }),
+            404 => NotFound(),
+            409 => Conflict(new { error = "This card is already assigned to a customer in this organization." }),
+            _ => Ok(result.Settings),
+        };
     }
 
     /// <summary>

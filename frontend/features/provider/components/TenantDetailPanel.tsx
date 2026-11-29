@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslations, useLocale } from "next-intl";
-import { X, LogIn, Save, ScrollText, PlugZap } from "lucide-react";
+import { LogIn, Save, ScrollText, PlugZap } from "lucide-react";
 import {
   PLAN_COLORS,
   ALL_MODULES, ALL_PLANS, ALL_BUSINESS_TYPES, AI_SLOTS,
@@ -16,6 +16,7 @@ import { BeautySection } from "./BeautySection";
 import { setToken, getToken } from "@/lib/api";
 import { ME_KEY } from "@/features/auth/hooks/useAuth";
 import { Btn } from "@/components/ui/Btn";
+import { DetailDrawer } from "@/components/ui/DetailDrawer";
 import { StatusPill } from "@/components/ui/StatusPill";
 import { inputStyle, textareaStyle } from "@/components/ui/fieldStyles";
 import {
@@ -197,49 +198,19 @@ export function TenantDetailPanel({ tenantId, onClose, onImpersonated, onViewLog
   }
 
   return (
-    <div
-      style={{
-        width: 440,
-        minWidth: 440,
-        flexShrink: 0,
-        height: "100vh",
-        position: "sticky",
-        top: 0,
-        background: "#080D14",
-        borderLeft: "1px solid #1F2937",
-        display: "flex",
-        flexDirection: "column",
-        overflowY: "auto",
-      }}
+    <DetailDrawer
+      isOpen
+      onClose={() => { if (!showAddUser) onClose(); }}
+      title={t("title")}
+      closeLabel={t("closeButton")}
+      width={480}
     >
-      {/* Header */}
-      <div
-        style={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          padding: "20px 24px",
-          borderBottom: "1px solid #1F2937",
-          flexShrink: 0,
-        }}
-      >
-        <div style={{ color: "#E8EDF5", fontSize: 15, fontWeight: 600 }}>
-          {t("title")}
-        </div>
-        <button
-          onClick={onClose}
-          style={{ background: "none", border: "none", color: "#6B7280", cursor: "pointer", padding: 4 }}
-        >
-          <X size={18} />
-        </button>
-      </div>
-
       {isLoading && (
-        <div style={{ color: "#4B5563", fontSize: 13, padding: 24 }}>{t("loading")}</div>
+        <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 13, padding: 24 }}>{t("loading")}</div>
       )}
 
       {!isLoading && !tenant && (
-        <div style={{ color: "#4B5563", fontSize: 13, padding: 24 }}>{t("notFound")}</div>
+        <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 13, padding: 24 }}>{t("notFound")}</div>
       )}
 
       {showAddUser && (
@@ -252,7 +223,7 @@ export function TenantDetailPanel({ tenantId, onClose, onImpersonated, onViewLog
       )}
 
       {tenant && (
-        <div style={{ padding: "20px 24px", display: "flex", flexDirection: "column", gap: 20 }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
           {/* Name + status */}
           <div>
             <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 4 }}>
@@ -261,7 +232,7 @@ export function TenantDetailPanel({ tenantId, onClose, onImpersonated, onViewLog
                 {tenant.isActive ? t("statusActive") : t("statusDeactivated")}
               </StatusPill>
             </div>
-            <div style={{ color: "#4B5563", fontSize: 12 }}>{tenant.slug}</div>
+            <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 12 }}>{tenant.slug}</div>
           </div>
 
           {/* Info grid */}
@@ -283,7 +254,7 @@ export function TenantDetailPanel({ tenantId, onClose, onImpersonated, onViewLog
                   padding: "10px 14px",
                 }}
               >
-                <div style={{ color: "#4B5563", fontSize: 11, marginBottom: 4 }}>{row.label}</div>
+                <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 11, marginBottom: 4 }}>{row.label}</div>
                 <div style={{ color: (row as { warn?: boolean }).warn ? "#F87171" : "#E8EDF5", fontSize: 14, fontWeight: 600 }}>
                   {row.value}
                 </div>
@@ -320,7 +291,7 @@ export function TenantDetailPanel({ tenantId, onClose, onImpersonated, onViewLog
                           cursor: "pointer",
                           background: active ? c.bg : "#111827",
                           border: `1px solid ${active ? c.border : "#374151"}`,
-                          color: active ? c.text : "#6B7280",
+                          color: active ? c.text : "var(--text-secondary)",
                         }}
                       >
                         {tPlans(p)}
@@ -384,7 +355,7 @@ export function TenantDetailPanel({ tenantId, onClose, onImpersonated, onViewLog
                           onChange={() => toggleMod(m)}
                           style={{ accentColor: "#3B82F6", width: 14, height: 14, cursor: "pointer" }}
                         />
-                        <span style={{ color: active ? "#93C5FD" : "#6B7280", fontSize: 13 }}>
+                        <span style={{ color: active ? "#93C5FD" : "var(--text-secondary)", fontSize: 13 }}>
                           {tModules(m)}
                         </span>
                       </label>
@@ -403,7 +374,7 @@ export function TenantDetailPanel({ tenantId, onClose, onImpersonated, onViewLog
             ) : (
               <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
                 {tenant.modules.length === 0 ? (
-                  <span style={{ color: "#4B5563", fontSize: 13 }}>{t("noModulesConnected")}</span>
+                  <span style={{ color: "hsl(var(--muted-foreground))", fontSize: 13 }}>{t("noModulesConnected")}</span>
                 ) : tenant.modules.map((m) => (
                   <StatusPill key={m} bg="#0F1F3D" text="#93C5FD" style={{ fontWeight: 400, fontSize: 12, padding: "4px 10px" }}>
                     {tModules.has(m) ? tModules(m) : m}
@@ -448,7 +419,7 @@ export function TenantDetailPanel({ tenantId, onClose, onImpersonated, onViewLog
                       cursor: "pointer",
                       background: active ? "#0F1F3D" : "#111827",
                       border: `1px solid ${active ? "#3B82F6" : "#1F2937"}`,
-                      color: active ? "#93C5FD" : "#6B7280",
+                      color: active ? "#93C5FD" : "var(--text-secondary)",
                     }}
                   >
                     {t(`aiSlot.${s}`)}
@@ -457,7 +428,7 @@ export function TenantDetailPanel({ tenantId, onClose, onImpersonated, onViewLog
                 );
               })}
             </div>
-            <div style={{ color: "#4B5563", fontSize: 11, marginBottom: 10 }}>{t(`aiSlotHint.${aiSlot}`)}</div>
+            <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 11, marginBottom: 10 }}>{t(`aiSlotHint.${aiSlot}`)}</div>
 
             {editingAi ? (
               <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
@@ -472,7 +443,7 @@ export function TenantDetailPanel({ tenantId, onClose, onImpersonated, onViewLog
                 </label>
 
                 <div>
-                  <div style={{ color: "#6B7280", fontSize: 11, marginBottom: 4 }}>{t("aiProviderLabel")}</div>
+                  <div style={{ color: "var(--text-secondary)", fontSize: 11, marginBottom: 4 }}>{t("aiProviderLabel")}</div>
                   <div style={{ display: "flex", gap: 6 }}>
                     {AI_PROVIDERS.map((p) => {
                       const active = aiProvider === p;
@@ -489,7 +460,7 @@ export function TenantDetailPanel({ tenantId, onClose, onImpersonated, onViewLog
                             cursor: "pointer",
                             background: active ? "#0F1F3D" : "#111827",
                             border: `1px solid ${active ? "#3B82F6" : "#374151"}`,
-                            color: active ? "#93C5FD" : "#6B7280",
+                            color: active ? "#93C5FD" : "var(--text-secondary)",
                           }}
                         >
                           {p === "openai" ? t("aiProviderOpenai") : t("aiProviderClaude")}
@@ -500,7 +471,7 @@ export function TenantDetailPanel({ tenantId, onClose, onImpersonated, onViewLog
                 </div>
 
                 <div>
-                  <div style={{ color: "#6B7280", fontSize: 11, marginBottom: 4 }}>{t("aiModelLabel")}</div>
+                  <div style={{ color: "var(--text-secondary)", fontSize: 11, marginBottom: 4 }}>{t("aiModelLabel")}</div>
                   <input
                     value={aiModel}
                     onChange={(e) => setAiModel(e.target.value)}
@@ -530,7 +501,7 @@ export function TenantDetailPanel({ tenantId, onClose, onImpersonated, onViewLog
                             color: active ? "#93C5FD" : "#9CA3AF",
                           }}
                         >
-                          {m.id} <span style={{ color: active ? "#60A5FA" : "#6B7280" }}>· {t(`aiModelTier.${m.tier}`)}</span>
+                          {m.id} <span style={{ color: active ? "#60A5FA" : "var(--text-secondary)" }}>· {t(`aiModelTier.${m.tier}`)}</span>
                         </button>
                       );
                     })}
@@ -538,7 +509,7 @@ export function TenantDetailPanel({ tenantId, onClose, onImpersonated, onViewLog
                 </div>
 
                 <div>
-                  <div style={{ color: "#6B7280", fontSize: 11, marginBottom: 4 }}>{t("aiKeyLabel")}</div>
+                  <div style={{ color: "var(--text-secondary)", fontSize: 11, marginBottom: 4 }}>{t("aiKeyLabel")}</div>
                   <input
                     type="password"
                     autoComplete="new-password"
@@ -551,19 +522,19 @@ export function TenantDetailPanel({ tenantId, onClose, onImpersonated, onViewLog
 
                 {aiProvider === "openai" && (
                   <div>
-                    <div style={{ color: "#6B7280", fontSize: 11, marginBottom: 4 }}>{t("aiBaseUrlLabel")}</div>
+                    <div style={{ color: "var(--text-secondary)", fontSize: 11, marginBottom: 4 }}>{t("aiBaseUrlLabel")}</div>
                     <input
                       value={aiBaseUrl}
                       onChange={(e) => setAiBaseUrl(e.target.value)}
                       placeholder={t("aiBaseUrlPlaceholder")}
                       style={inputStyle}
                     />
-                    <div style={{ color: "#4B5563", fontSize: 11, marginTop: 3 }}>{t("aiBaseUrlHint")}</div>
+                    <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 11, marginTop: 3 }}>{t("aiBaseUrlHint")}</div>
                   </div>
                 )}
 
                 <div>
-                  <div style={{ color: "#6B7280", fontSize: 11, marginBottom: 4 }}>{t("aiPresetLabel")}</div>
+                  <div style={{ color: "var(--text-secondary)", fontSize: 11, marginBottom: 4 }}>{t("aiPresetLabel")}</div>
                   <select
                     value=""
                     onChange={(e) => {
@@ -579,11 +550,11 @@ export function TenantDetailPanel({ tenantId, onClose, onImpersonated, onViewLog
                       </option>
                     ))}
                   </select>
-                  <div style={{ color: "#4B5563", fontSize: 11, marginTop: 3 }}>{t("aiPresetHint")}</div>
+                  <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 11, marginTop: 3 }}>{t("aiPresetHint")}</div>
                 </div>
 
                 <div>
-                  <div style={{ color: "#6B7280", fontSize: 11, marginBottom: 4 }}>{t("aiExtraLabel")}</div>
+                  <div style={{ color: "var(--text-secondary)", fontSize: 11, marginBottom: 4 }}>{t("aiExtraLabel")}</div>
                   <textarea
                     value={aiExtra}
                     onChange={(e) => setAiExtra(e.target.value)}
@@ -623,7 +594,7 @@ export function TenantDetailPanel({ tenantId, onClose, onImpersonated, onViewLog
                     : `${aiAgent.provider === "openai" ? "OpenAI" : "Claude"} · ${aiAgent.model || DEFAULT_AI_MODELS[aiAgent.provider === "openai" ? "openai" : "claude"]}`}
                 </StatusPill>
                 {aiAgent?.isConfigured && !aiAgent.isEnabled && (
-                  <span style={{ color: "#6B7280", fontSize: 12 }}>{t("aiStatusDisabled")}</span>
+                  <span style={{ color: "var(--text-secondary)", fontSize: 12 }}>{t("aiStatusDisabled")}</span>
                 )}
                 {aiAgent?.isConfigured && !aiAgent.apiKeyLast4 && (
                   <span style={{ color: "#FCD34D", fontSize: 12, width: "100%" }}>{t("aiStatusNoKey")}</span>
@@ -644,9 +615,9 @@ export function TenantDetailPanel({ tenantId, onClose, onImpersonated, onViewLog
             </div>
 
             {usersLoading ? (
-              <div style={{ color: "#4B5563", fontSize: 13 }}>{t("loading")}</div>
+              <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 13 }}>{t("loading")}</div>
             ) : tenantUsers.length === 0 ? (
-              <div style={{ color: "#4B5563", fontSize: 13 }}>{t("noAdminsAdded")}</div>
+              <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 13 }}>{t("noAdminsAdded")}</div>
             ) : (
               <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                 {tenantUsers.map((user) => (
@@ -667,7 +638,7 @@ export function TenantDetailPanel({ tenantId, onClose, onImpersonated, onViewLog
                       <div style={{ color: "#E8EDF5", fontSize: 13, fontWeight: 600, marginBottom: 2 }}>
                         {user.fullName}
                       </div>
-                      <div style={{ color: "#6B7280", fontSize: 12 }}>{user.email}</div>
+                      <div style={{ color: "var(--text-secondary)", fontSize: 12 }}>{user.email}</div>
                     </div>
                     <StatusPill bg="#1D3461" text="#93C5FD" style={{ flexShrink: 0 }}>
                       Admin
@@ -683,7 +654,7 @@ export function TenantDetailPanel({ tenantId, onClose, onImpersonated, onViewLog
             <div style={{ color: "#9CA3AF", fontSize: 12, fontWeight: 600, marginBottom: 8 }}>
               {t("actionsSectionTitle")}
             </div>
-            <div style={{ color: "#4B5563", fontSize: 12, marginBottom: 12 }}>
+            <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 12, marginBottom: 12 }}>
               {tenant.businessType === "beauty" ? t("impersonateBeautyBlocked") : t("impersonateHint")}
             </div>
             {impersonateErr && (
@@ -701,7 +672,7 @@ export function TenantDetailPanel({ tenantId, onClose, onImpersonated, onViewLog
               </Btn>
             </div>
             {!tenant.isActive && (
-              <div style={{ color: "#4B5563", fontSize: 11, marginTop: 6 }}>
+              <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 11, marginTop: 6 }}>
                 {t("deactivatedHint")}
               </div>
             )}
@@ -721,6 +692,6 @@ export function TenantDetailPanel({ tenantId, onClose, onImpersonated, onViewLog
           </div>
         </div>
       )}
-    </div>
+    </DetailDrawer>
   );
 }

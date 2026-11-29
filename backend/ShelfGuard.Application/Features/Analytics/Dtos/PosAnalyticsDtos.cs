@@ -251,3 +251,21 @@ public sealed record WorstProductRowDto(
     decimal UnitsSold,
     int TransactionCount,
     decimal CurrentStock);
+
+public sealed record PosCustomerCoverageRowDto(
+    DateOnly Month,
+    Guid StoreId,
+    string? StoreName,
+    int ReceiptCount,
+    int CustomerReceiptCount,
+    int MembershipOnlyReceiptCount);
+
+public sealed record PosLoyaltySalesRowDto(
+    int? Identification,
+    bool HasCustomerLink,
+    int ReceiptCount,
+    decimal Sales,
+    decimal ItemDiscounts,
+    decimal PromotionRuleDiscounts,
+    decimal PointsAccrued,
+    decimal PointsRedeemed);

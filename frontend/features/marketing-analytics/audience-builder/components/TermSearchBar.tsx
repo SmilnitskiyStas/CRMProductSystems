@@ -19,7 +19,7 @@ function modeBtnStyle(active: boolean): React.CSSProperties {
     border: `1px solid ${active ? "#3B82F6" : "#1F2937"}`,
     cursor: "pointer",
     background: active ? "#1D3461" : "#0D1117",
-    color: active ? "#93C5FD" : "#6B7280",
+    color: active ? "#93C5FD" : "var(--text-secondary)",
   };
 }
 
@@ -98,7 +98,7 @@ export function TermSearchBar() {
 
       <div ref={wrapRef} style={{ position: "relative", maxWidth: 420 }}>
         <div style={{ position: "relative" }}>
-          <Search size={14} color="#4B5563" style={{ position: "absolute", left: 10, top: "50%", transform: "translateY(-50%)" }} />
+          <Search size={14} color="hsl(var(--muted-foreground))" style={{ position: "absolute", left: 10, top: "50%", transform: "translateY(-50%)" }} />
           <input
             value={value}
             onChange={(e) => handleInputChange(e.target.value)}
@@ -131,9 +131,9 @@ export function TermSearchBar() {
             }}
           >
             {isFetching ? (
-              <div style={{ padding: "10px 12px", color: "#4B5563", fontSize: 12 }}>{t("searching")}</div>
+              <div style={{ padding: "10px 12px", color: "hsl(var(--muted-foreground))", fontSize: 12 }}>{t("searching")}</div>
             ) : suggestions.length === 0 ? (
-              <div style={{ padding: "10px 12px", color: "#4B5563", fontSize: 12 }}>{t("noCategoryResults")}</div>
+              <div style={{ padding: "10px 12px", color: "hsl(var(--muted-foreground))", fontSize: 12 }}>{t("noCategoryResults")}</div>
             ) : (
               suggestions.map((c) => (
                 <button
@@ -154,10 +154,10 @@ export function TermSearchBar() {
                   }}
                 >
                   <span style={{ display: "flex", alignItems: "center", gap: 8, color: "#E8EDF5", fontSize: 13 }}>
-                    <TagIcon size={12} color="#6B7280" />
+                    <TagIcon size={12} color="var(--text-secondary)" />
                     {c.name}
                   </span>
-                  <span style={{ color: "#4B5563", fontSize: 11.5, flexShrink: 0, marginLeft: 8 }}>
+                  <span style={{ color: "hsl(var(--muted-foreground))", fontSize: 11.5, flexShrink: 0, marginLeft: 8 }}>
                     {t("categoryItemCount", { count: c.itemCount })}
                   </span>
                 </button>

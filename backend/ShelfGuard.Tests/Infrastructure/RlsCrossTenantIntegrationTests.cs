@@ -216,7 +216,7 @@ public sealed class RlsCrossTenantIntegrationTests : IAsyncLifetime
     /// skipped them. Asserts, against whatever is actually applied to the DB right now, that
     /// every table with FORCE ROW LEVEL SECURITY has a policy literally named 'tenant_isolation'
     /// with a NULLIF guard and its approved bypass profile. ERP history, IoT inbox,
-    /// machine authorizations and planned pricing history have no provider bypass; label history has only tenant isolation and no bypass; requiring one there would weaken the tenant boundary.
+    /// machine authorizations and planned pricing history have no provider bypass; label history, physical loyalty cards and POS benefit codes have only tenant isolation.
     /// </summary>
     [Fact]
     public async Task AllForceRlsTables_HaveTenantIsolationNullifGuard_AndApprovedBypassProfile()
@@ -244,7 +244,8 @@ public sealed class RlsCrossTenantIntegrationTests : IAsyncLifetime
                 bool_or(p.policyname = 'tenant_isolation' AND p.qual ILIKE '%NULLIF%')
                 AND CASE WHEN t.tablename IN (
                     'label_template_revisions','label_store_assignments','label_test_jobs','label_test_job_events',
-                    'label_test_job_receipts','label_test_job_uploads','label_printer_profile_revisions')
+                    'label_test_job_receipts','label_test_job_uploads','label_printer_profile_revisions',
+                    'physical_loyalty_cards','pos_benefit_codes')
                   THEN count(p.policyname)=1 AND NOT bool_or(p.policyname IN ('provider_bypass','worker_bypass'))
                   ELSE (CASE WHEN t.tablename IN (
                     'business_documents','document_lines','document_postings','document_links','document_approvals',

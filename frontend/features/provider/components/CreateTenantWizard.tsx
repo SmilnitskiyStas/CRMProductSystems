@@ -275,8 +275,8 @@ export function CreateTenantWizard({ onClose, onCreated }: Props) {
               </Field>
 
               {slug && (
-                <div style={{ fontSize: 11, color: "#4B5563", marginTop: -10 }}>
-                  {t("slugPrefix")} <span style={{ color: "#6B7280" }}>{slug}</span>
+                <div style={{ fontSize: 11, color: "hsl(var(--muted-foreground))", marginTop: -10 }}>
+                  {t("slugPrefix")} <span style={{ color: "var(--text-secondary)" }}>{slug}</span>
                 </div>
               )}
 
@@ -293,7 +293,7 @@ export function CreateTenantWizard({ onClose, onCreated }: Props) {
                           padding: "6px 14px", borderRadius: 8, cursor: "pointer",
                           background: active ? c.bg : "transparent",
                           border: `1px solid ${active ? c.border : "#1F2937"}`,
-                          color: active ? c.text : "#6B7280",
+                          color: active ? c.text : "var(--text-secondary)",
                           fontSize: 13, fontWeight: active ? 600 : 400,
                         }}
                       >
@@ -309,7 +309,7 @@ export function CreateTenantWizard({ onClose, onCreated }: Props) {
           {/* ── Step 2: Business type ── */}
           {step === 2 && (
             <div>
-              <p style={{ color: "#6B7280", fontSize: 13, marginBottom: 16 }}>
+              <p style={{ color: "var(--text-secondary)", fontSize: 13, marginBottom: 16 }}>
                 {t("businessTypeHint")}
               </p>
               <div style={{
@@ -434,7 +434,7 @@ export function CreateTenantWizard({ onClose, onCreated }: Props) {
           {step === 3 && businessType && !isBeauty && (
             <div>
 
-              <p style={{ color: "#6B7280", fontSize: 13, marginBottom: 16 }}>
+              <p style={{ color: "var(--text-secondary)", fontSize: 13, marginBottom: 16 }}>
                 {t("preselectedHintPrefix")}{" "}
                 <span style={{ color: "#93C5FD" }}>{tBusinessTypes(businessType)}</span>
                 {t("preselectedHintSuffix")}
@@ -467,7 +467,7 @@ export function CreateTenantWizard({ onClose, onCreated }: Props) {
                         <div style={{ color: checked ? "#93C5FD" : "#D1D5DB", fontSize: 13, fontWeight: 600 }}>
                           {tModules(m)}
                         </div>
-                        <div style={{ color: "#4B5563", fontSize: 11, marginTop: 2 }}>
+                        <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 11, marginTop: 2 }}>
                           {tModuleDescriptions(m)}
                         </div>
                       </div>

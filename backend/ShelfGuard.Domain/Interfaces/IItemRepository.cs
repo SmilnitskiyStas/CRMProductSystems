@@ -82,6 +82,11 @@ public interface IItemRepository
     Task<List<Item>> SearchByBarcodeFragmentAsync(Guid tenantId, string digits, int take, CancellationToken ct = default);
 
     Task<Item?> GetByIdAsync(Guid id, CancellationToken ct = default);
+
+    Task<(List<Item> Items, int Total)> GetCompetitorPricePageAsync(
+        Guid tenantId, string? search, IReadOnlyList<Guid>? ids, int page, int pageSize,
+        CancellationToken ct = default);
+
     Task<Item?> GetByBarcodeAsync(string barcode, CancellationToken ct = default);
     Task<IReadOnlyList<Item>> GetByAnyBarcodeAsync(IReadOnlyList<string> barcodes, CancellationToken ct = default);
 

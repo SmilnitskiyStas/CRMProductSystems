@@ -153,7 +153,7 @@ export function WarehousesTab() {
       key: "status",
       header: t("headerStatus"),
       render: (w) => (
-        <span style={{ color: w.isActive ? "#4ADE80" : "#6B7280", fontSize: 12 }}>
+        <span style={{ color: w.isActive ? "#4ADE80" : "var(--text-secondary)", fontSize: 12 }}>
           {w.isActive ? t("statusActive") : t("statusInactive")}
         </span>
       ),
@@ -199,7 +199,7 @@ export function WarehousesTab() {
           <h2 style={{ color: "#E8EDF5", fontSize: 17, fontWeight: 700, margin: 0 }}>
             {t("title")}
           </h2>
-          <p style={{ color: "#4B5563", fontSize: 13, marginTop: 4 }}>{t("subtitle")}</p>
+          <p style={{ color: "hsl(var(--muted-foreground))", fontSize: 13, marginTop: 4 }}>{t("subtitle")}</p>
         </div>
         <Btn onClick={() => setModalTarget("new")} icon={<Plus size={14} />}>
           {t("addButton")}

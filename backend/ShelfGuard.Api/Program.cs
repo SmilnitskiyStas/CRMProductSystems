@@ -4,9 +4,13 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Infrastructure;
 using ShelfGuard.Api.Infrastructure;
 using ShelfGuard.Application;
+using ShelfGuard.Application.Features.CompetitorPrices;
+using ShelfGuard.Domain.Interfaces;
 using ShelfGuard.Infrastructure;
 using ShelfGuard.Infrastructure.Authorization;
 using ShelfGuard.Infrastructure.Data;
+using ShelfGuard.Infrastructure.Data.Repositories;
+using ShelfGuard.Infrastructure.Integrations.CompetitorPrices;
 using ShelfGuard.Infrastructure.Realtime;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -85,6 +89,10 @@ builder.Services.AddSwaggerGen(c =>
 
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
+builder.Services.AddScoped<CompetitorPriceService>();
+builder.Services.AddScoped<CompetitorPreferenceService>();
+builder.Services.AddScoped<ICompetitorPreferenceRepository, CompetitorPreferenceRepository>();
+builder.Services.AddCompetitorPriceSources(builder.Configuration);
 
 // TASK-329: the API sits behind nginx — take the client IP from X-Forwarded-For
 // so rate limiting and login auditing see the real caller, not the proxy.

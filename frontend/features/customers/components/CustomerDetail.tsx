@@ -7,6 +7,7 @@ import type { Customer, CustomerTransaction } from "../types";
 import { Btn } from "@/components/ui/Btn";
 import { Table, type TableColumn } from "@/components/ui/Table";
 import { CustomerTierCard } from "./CustomerTierCard";
+import { CustomerPhysicalCard } from "./CustomerPhysicalCard";
 import { CustomerTicketsTab } from "./CustomerTicketsTab";
 import { CustomerReviewsTab } from "./CustomerReviewsTab";
 import { CustomerProfileHistoryTab } from "./CustomerProfileHistoryTab";
@@ -49,7 +50,7 @@ function StatusBadge({ status }: { status: string }) {
     cancelled: { bg: "#2d0a0a", color: "#F87171", border: "#7F1D1D" },
     refunded:  { bg: "#0a1628", color: "#60A5FA", border: "#1D4ED8" },
   };
-  const cfg = configs[status] ?? { bg: "#111827", color: "#6B7280", border: "#374151" };
+  const cfg = configs[status] ?? { bg: "#111827", color: "var(--text-secondary)", border: "#374151" };
   const label = t.has(status) ? t(status) : status;
   return (
     <StatusPill bg={cfg.bg} text={cfg.color} style={{ border: `1px solid ${cfg.border}` }}>
@@ -83,7 +84,7 @@ export function CustomerDetail({ customer, onClose, onEdit }: Props) {
       key: "date",
       header: t("txHeaderDate"),
       render: (tx) => (
-        <span style={{ color: "#6B7280", fontSize: 12 }}>{formatDateTime(tx.createdAt, intlLocale)}</span>
+        <span style={{ color: "var(--text-secondary)", fontSize: 12 }}>{formatDateTime(tx.createdAt, intlLocale)}</span>
       ),
     },
     {
@@ -167,7 +168,7 @@ export function CustomerDetail({ customer, onClose, onEdit }: Props) {
                   {/* Tags */}
                   {customer.tags.length > 0 && (
                     <div style={{ marginTop: 12 }}>
-                      <div style={{ color: "#6B7280", fontSize: 11, fontWeight: 500, textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 6 }}>
+                      <div style={{ color: "var(--text-secondary)", fontSize: 11, fontWeight: 500, textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 6 }}>
                         {t("tagsLabel")}
                       </div>
                       <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
@@ -209,6 +210,7 @@ export function CustomerDetail({ customer, onClose, onEdit }: Props) {
 
             {tab === "loyalty" && (
               <div style={{ margin: "18px 0 0" }}>
+                <CustomerPhysicalCard customerId={customer.id} />
                 <CustomerTierCard detail={detail} />
               </div>
             )}
@@ -249,7 +251,7 @@ function InfoField({
 }) {
   return (
     <div>
-      <div style={{ color: "#6B7280", fontSize: 11, fontWeight: 500, textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 3 }}>
+      <div style={{ color: "var(--text-secondary)", fontSize: 11, fontWeight: 500, textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 3 }}>
         {label}
       </div>
       <div style={{ color: valueColor ?? "#E8EDF5", fontSize: 13 }}>

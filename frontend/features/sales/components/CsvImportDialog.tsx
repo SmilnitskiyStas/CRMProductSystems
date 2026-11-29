@@ -29,7 +29,7 @@ export function CsvImportDialog({
   return (
     <Modal title={t("title")} onClose={onClose}>
       <div style={{ display: "grid", gap: 14 }}>
-        <div style={{ color: "#6B7280", fontSize: 12, lineHeight: 1.6 }}>
+        <div style={{ color: "var(--text-secondary)", fontSize: 12, lineHeight: 1.6 }}>
           {t("formatLabel")} <code style={{ color: "#9CA3AF" }}>barcode,date,quantity_sold[,quantity_end_of_day][,is_promo_day]</code>
           <br />{t("dateFormatLabel")} <code style={{ color: "#9CA3AF" }}>yyyy-MM-dd</code>{t("formatDescription")}
         </div>

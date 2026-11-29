@@ -83,7 +83,7 @@ export function CabinetItemsTable() {
                 style={{ width: "100%", height: "100%", objectFit: "cover" }}
               />
             ) : (
-              <ImageOff size={14} color="#4B5563" />
+              <ImageOff size={14} color="hsl(var(--muted-foreground))" />
             )}
           </div>
         );
@@ -160,7 +160,7 @@ export function CabinetItemsTable() {
             style={{
               background: "transparent",
               border: "none",
-              color: "#6B7280",
+              color: "var(--text-secondary)",
               cursor: "pointer",
               padding: 4,
               marginRight: 6,
@@ -184,7 +184,7 @@ export function CabinetItemsTable() {
               style={{
                 background: "transparent",
                 border: "none",
-                color: "#6B7280",
+                color: "var(--text-secondary)",
                 cursor: "pointer",
                 padding: 4,
               }}

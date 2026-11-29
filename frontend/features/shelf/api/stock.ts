@@ -11,6 +11,7 @@ import type {
 export const stockApi = {
   getAll: (params?: {
     store_id?: string;
+    store_ids?: string[];
     status?: string;
     zone_id?: string;
     product_id?: string;
@@ -24,9 +25,8 @@ export const stockApi = {
     sortDescending?: boolean;
   }) => {
     const qs = new URLSearchParams();
-    // Wire param renamed store_id -> storeIds (backend now takes Guid[]? storeIds on GET
-    // /api/stock); this call site still only ever sends zero-or-one id, unchanged behavior.
-    if (params?.store_id) qs.set("storeIds", params.store_id);
+    const storeIds = params?.store_ids ?? (params?.store_id ? [params.store_id] : []);
+    for (const id of storeIds) qs.append("storeIds", id);
     if (params?.status) qs.set("status", params.status);
     if (params?.zone_id) qs.set("zone_id", params.zone_id);
     if (params?.product_id) qs.set("product_id", params.product_id);

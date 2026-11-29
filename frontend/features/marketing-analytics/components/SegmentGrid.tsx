@@ -75,7 +75,7 @@ export function SegmentGrid({
                 <span style={{ color: "#E8EDF5", fontSize: 13, fontWeight: 700, lineHeight: 1.3 }}>{seg.labelUa}</span>
                 <span style={{ width: 8, height: 8, borderRadius: "50%", background: c.accent, flexShrink: 0, marginTop: 4 }} />
               </div>
-              <span style={{ color: "#6B7280", fontSize: 11, lineHeight: 1.4, minHeight: 30 }}>{seg.shortDescriptionUa}</span>
+              <span style={{ color: "var(--text-secondary)", fontSize: 11, lineHeight: 1.4, minHeight: 30 }}>{seg.shortDescriptionUa}</span>
 
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginTop: 2 }}>
                 <span style={{ color: "#E8EDF5", fontSize: 19, fontWeight: 700, fontFamily: "monospace" }}>
@@ -97,10 +97,10 @@ export function SegmentGrid({
               </div>
 
               <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11, marginTop: 2 }}>
-                <span style={{ color: "#4B5563" }}>{t("revenueLabel")}</span>
+                <span style={{ color: "hsl(var(--muted-foreground))" }}>{t("revenueLabel")}</span>
                 <span style={{ color: "#9CA3AF", fontFamily: "monospace" }}>
                   {seg.revenue.toLocaleString(intlLocale, { maximumFractionDigits: 0 })} ₴{" "}
-                  <span style={{ color: "#4B5563" }}>
+                  <span style={{ color: "hsl(var(--muted-foreground))" }}>
                     ({seg.sharePercentOfPeriodRevenue.toLocaleString(intlLocale, { maximumFractionDigits: 1 })}%)
                   </span>
                 </span>
@@ -136,16 +136,16 @@ export function SegmentGrid({
           }}
         >
           <span style={{ color: "#9CA3AF", fontSize: 13, fontWeight: 700 }}>{t("noPurchaseTitle")}</span>
-          <span style={{ color: "#4B5563", fontSize: 11, lineHeight: 1.4, minHeight: 30 }}>{t("noPurchaseDescription")}</span>
+          <span style={{ color: "hsl(var(--muted-foreground))", fontSize: 11, lineHeight: 1.4, minHeight: 30 }}>{t("noPurchaseDescription")}</span>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginTop: 2 }}>
             <span style={{ color: "#9CA3AF", fontSize: 19, fontWeight: 700, fontFamily: "monospace" }}>
               {overview.noPurchase.customerCount.toLocaleString(intlLocale)}
             </span>
-            <span style={{ color: "#6B7280", fontSize: 12, fontWeight: 600 }}>
+            <span style={{ color: "var(--text-secondary)", fontSize: 12, fontWeight: 600 }}>
               {overview.noPurchase.sharePercentOfRegisteredBase.toLocaleString(intlLocale, { maximumFractionDigits: 1 })}%
             </span>
           </div>
-          <span style={{ color: "#4B5563", fontSize: 10 }}>{t("noPurchaseHint")}</span>
+          <span style={{ color: "hsl(var(--muted-foreground))", fontSize: 10 }}>{t("noPurchaseHint")}</span>
         </div>
 
         {/* "Міграція" — only when customers actually moved between stores; click toggles the section below. */}
@@ -172,7 +172,7 @@ export function SegmentGrid({
               <span style={{ color: "#E8EDF5", fontSize: 13, fontWeight: 700, lineHeight: 1.3 }}>{t("migrationTitle")}</span>
               <span style={{ width: 8, height: 8, borderRadius: "50%", background: "#2DD4BF", flexShrink: 0, marginTop: 4 }} />
             </div>
-            <span style={{ color: "#6B7280", fontSize: 11, lineHeight: 1.4, minHeight: 30 }}>{t("migrationDescription")}</span>
+            <span style={{ color: "var(--text-secondary)", fontSize: 11, lineHeight: 1.4, minHeight: 30 }}>{t("migrationDescription")}</span>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginTop: 2 }}>
               <span style={{ color: "#E8EDF5", fontSize: 19, fontWeight: 700, fontFamily: "monospace" }}>
                 {migration.migratedCount.toLocaleString(intlLocale)}
@@ -186,10 +186,10 @@ export function SegmentGrid({
             </div>
             {/* Same "Оборот" row as the segment cards so all cards share one structure and height. */}
             <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11, marginTop: 2 }}>
-              <span style={{ color: "#4B5563" }}>{t("revenueLabel")}</span>
+              <span style={{ color: "hsl(var(--muted-foreground))" }}>{t("revenueLabel")}</span>
               <span style={{ color: "#9CA3AF", fontFamily: "monospace" }}>
                 {migration.revenue.toLocaleString(intlLocale, { maximumFractionDigits: 0 })} ₴{" "}
-                <span style={{ color: "#4B5563" }}>
+                <span style={{ color: "hsl(var(--muted-foreground))" }}>
                   ({migration.revenueSharePercent.toLocaleString(intlLocale, { maximumFractionDigits: 1 })}%)
                 </span>
               </span>
@@ -198,7 +198,7 @@ export function SegmentGrid({
         )}
       </div>
 
-      {!selectedKey && <p style={{ color: "#4B5563", fontSize: 12, marginTop: 14, marginBottom: 0 }}>{t("hint")}</p>}
+      {!selectedKey && <p style={{ color: "hsl(var(--muted-foreground))", fontSize: 12, marginTop: 14, marginBottom: 0 }}>{t("hint")}</p>}
     </div>
   );
 }

@@ -19,7 +19,7 @@ const cardStyle: React.CSSProperties = {
   gap: 6,
 };
 const labelStyle: React.CSSProperties = {
-  color: "#4B5563",
+  color: "hsl(var(--muted-foreground))",
   fontSize: 11.5,
   fontWeight: 500,
   textTransform: "uppercase",
@@ -43,7 +43,7 @@ function DeltaBadge({ value }: { value: number | null }) {
   const t = useTranslations("Dashboard.postCampaign.topKpi");
 
   if (value === null) {
-    return <span style={{ color: "#4B5563", fontSize: 12.5, fontWeight: 600 }}>{t("notAvailable")}</span>;
+    return <span style={{ color: "hsl(var(--muted-foreground))", fontSize: 12.5, fontWeight: 600 }}>{t("notAvailable")}</span>;
   }
   const color = value > 0 ? "#4ADE80" : value < 0 ? "#F87171" : "#9CA3AF";
   const Icon = value > 0 ? TrendingUp : value < 0 ? TrendingDown : Minus;
@@ -71,7 +71,7 @@ export function TopKpiCards({ summary, isLoading }: Props) {
   const fmtPct = (v: number | null) => (v === null ? notAvailable : `${v.toLocaleString(intlLocale, { maximumFractionDigits: 1 })}%`);
 
   if (isLoading || !summary) {
-    return <div style={{ color: "#4B5563", fontSize: 13 }}>{tCommon("loading")}</div>;
+    return <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 13 }}>{tCommon("loading")}</div>;
   }
 
   return (
@@ -82,7 +82,7 @@ export function TopKpiCards({ summary, isLoading }: Props) {
           {summary.moneyAfter.toLocaleString(intlLocale, { maximumFractionDigits: 0 })} ₴
         </div>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-          <span style={{ color: "#6B7280", fontSize: 11.5 }}>{t("buyersAfter", { count: summary.buyersAfter })}</span>
+          <span style={{ color: "var(--text-secondary)", fontSize: 11.5 }}>{t("buyersAfter", { count: summary.buyersAfter })}</span>
           <DeltaBadge value={summary.moneyDeltaPercent} />
         </div>
       </div>
@@ -90,7 +90,7 @@ export function TopKpiCards({ summary, isLoading }: Props) {
       <div style={cardStyle}>
         <div style={labelStyle}>{t("reactivated")}</div>
         <div style={valueStyle("#2DD4BF")}>{summary.reactivated.toLocaleString(intlLocale)}</div>
-        <div style={{ color: "#6B7280", fontSize: 11.5 }}>
+        <div style={{ color: "var(--text-secondary)", fontSize: 11.5 }}>
           {summary.inactiveBefore === 0 ? t("allActiveBefore") : t("reactivationRate", { rate: fmtPct(summary.reactivationRatePercent) })}
         </div>
       </div>
@@ -98,19 +98,19 @@ export function TopKpiCards({ summary, isLoading }: Props) {
       <div style={cardStyle}>
         <div style={labelStyle}>{t("retained")}</div>
         <div style={valueStyle("#4ADE80")}>{summary.retained.toLocaleString(intlLocale)}</div>
-        <div style={{ color: "#6B7280", fontSize: 11.5 }}>{t("retentionRate", { rate: fmtPct(summary.retentionRatePercent) })}</div>
+        <div style={{ color: "var(--text-secondary)", fontSize: 11.5 }}>{t("retentionRate", { rate: fmtPct(summary.retentionRatePercent) })}</div>
       </div>
 
       <div style={cardStyle}>
         <div style={labelStyle}>{t("dropped")}</div>
         <div style={valueStyle("#F87171")}>{summary.dropped.toLocaleString(intlLocale)}</div>
-        <div style={{ color: "#6B7280", fontSize: 11.5 }}>{t("churnRate", { rate: fmtPct(summary.churnRatePercent) })}</div>
+        <div style={{ color: "var(--text-secondary)", fontSize: 11.5 }}>{t("churnRate", { rate: fmtPct(summary.churnRatePercent) })}</div>
       </div>
 
       <div style={cardStyle}>
         <div style={labelStyle}>{t("notReturned")}</div>
         <div style={valueStyle("#6B7280")}>{summary.notReturned.toLocaleString(intlLocale)}</div>
-        <div style={{ color: "#4B5563", fontSize: 11.5 }}>{t("notReturnedHint")}</div>
+        <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 11.5 }}>{t("notReturnedHint")}</div>
       </div>
     </div>
   );

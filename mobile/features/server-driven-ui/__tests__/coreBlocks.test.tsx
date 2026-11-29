@@ -17,6 +17,11 @@ import {
   isStoreListProps,
 } from '../blocks/validators';
 
+jest.mock('react-native-safe-area-context', () => ({
+  ...jest.requireActual('react-native-safe-area-context'),
+  useSafeAreaInsets: () => ({ top: 24, bottom: 16, left: 0, right: 0 }),
+}));
+
 const coreTypes = [
   'heroBanner',
   'bannerCarousel',
@@ -112,7 +117,7 @@ describe('Core Blocks V1', () => {
     client.clear();
   });
 
-  test('renders heightPx/cardWidthPx overrides when authored, and today\'s defaults when absent', async () => {
+  test('keeps banners compact despite legacy height overrides and preserves authored widths', async () => {
     const page: MobilePageConfig = {
       blocks: [
         { id: 'hero-custom', type: 'heroBanner', props: { title: 'Hero custom', heightPx: 240 } },
@@ -133,8 +138,8 @@ describe('Core Blocks V1', () => {
         </RetailShellProviders>
       </QueryClientProvider>
     );
-    expect(screen.getByTestId('block-hero-custom').props.style.minHeight).toBe(240);
-    expect(screen.getByTestId('block-hero-default').props.style.minHeight).toBe(190);
+    expect(screen.getByTestId('block-hero-custom').props.style.minHeight).toBeUndefined();
+    expect(screen.getByTestId('block-hero-default').props.style.minHeight).toBeUndefined();
     expect(screen.getByTestId('banner-card-b-custom').props.style.width).toBe(320);
     expect(screen.getByTestId('promotion-card-pc').props.style.width).toBe(240);
     expect(screen.getByTestId('product-card-xc').props.style.width).toBe(190);
@@ -159,7 +164,7 @@ describe('Core Blocks V1', () => {
         </RetailShellProviders>
       </QueryClientProvider>
     );
-    expect(screen.getByTestId('block-hero').props.style.minHeight).toBe(190);
+    expect(screen.getByTestId('block-hero').props.style.minHeight).toBeUndefined();
     expect(screen.getByTestId('banner-card-b').props.style.width).toBe(280);
     expect(screen.getByTestId('promotion-card-pc').props.style.width).toBe(210);
     expect(screen.getByTestId('product-card-xc').props.style.width).toBe(170);

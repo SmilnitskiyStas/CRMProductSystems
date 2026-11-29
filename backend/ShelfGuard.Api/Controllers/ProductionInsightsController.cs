@@ -61,6 +61,7 @@ public sealed class ProductionInsightsController : ControllerBase
 
     /// <summary>Period analytics (TASK-767). from/to inclusive local dates, default last 30 days.</summary>
     [HttpGet("analytics")]
+    [RequireAnalyticsReport(AnalyticsReport.Production)]
     [ProducesResponseType(typeof(ProductionAnalyticsDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> Analytics(

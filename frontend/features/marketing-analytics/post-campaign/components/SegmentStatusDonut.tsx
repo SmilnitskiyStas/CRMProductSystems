@@ -35,7 +35,7 @@ export function SegmentStatusDonut({ summary, isLoading }: Props) {
     return (
       <div style={{ background: "#0D1117", border: "1px solid #1F2937", borderRadius: 10, padding: "16px 16px" }}>
         <div style={{ color: "#E8EDF5", fontSize: 14, fontWeight: 600, marginBottom: 12 }}>{t("title")}</div>
-        <div style={{ color: "#4B5563", fontSize: 13 }}>{tCommon("loading")}</div>
+        <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 13 }}>{tCommon("loading")}</div>
       </div>
     );
   }
@@ -51,10 +51,10 @@ export function SegmentStatusDonut({ summary, isLoading }: Props) {
   return (
     <div style={{ background: "#0D1117", border: "1px solid #1F2937", borderRadius: 10, padding: "16px 16px" }}>
       <div style={{ color: "#E8EDF5", fontSize: 14, fontWeight: 600, marginBottom: 4 }}>{t("title")}</div>
-      <div style={{ color: "#6B7280", fontSize: 11.5, marginBottom: 8 }}>{t("subtitle")}</div>
+      <div style={{ color: "var(--text-secondary)", fontSize: 11.5, marginBottom: 8 }}>{t("subtitle")}</div>
 
       {total === 0 ? (
-        <div style={{ color: "#4B5563", fontSize: 13, padding: "24px 0", textAlign: "center" }}>{t("empty")}</div>
+        <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 13, padding: "24px 0", textAlign: "center" }}>{t("empty")}</div>
       ) : (
         <div style={{ display: "flex", alignItems: "center", gap: 20, flexWrap: "wrap" }}>
           <div style={{ position: "relative", width: 160, height: 160, flexShrink: 0 }}>
@@ -73,7 +73,7 @@ export function SegmentStatusDonut({ summary, isLoading }: Props) {
             </ResponsiveContainer>
             <div style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", pointerEvents: "none" }}>
               <span style={{ color: "#E8EDF5", fontSize: 22, fontWeight: 700, fontFamily: "monospace" }}>{total.toLocaleString(intlLocale)}</span>
-              <span style={{ color: "#4B5563", fontSize: 10, textTransform: "uppercase" }}>{t("centerLabel")}</span>
+              <span style={{ color: "hsl(var(--muted-foreground))", fontSize: 10, textTransform: "uppercase" }}>{t("centerLabel")}</span>
             </div>
           </div>
 
@@ -86,7 +86,7 @@ export function SegmentStatusDonut({ summary, isLoading }: Props) {
                 </span>
                 <span style={{ color: "#E8EDF5", fontSize: 12.5, fontFamily: "monospace" }}>
                   {i.value.toLocaleString(intlLocale)}{" "}
-                  <span style={{ color: "#4B5563" }}>({((i.value / total) * 100).toLocaleString(intlLocale, { maximumFractionDigits: 1 })}%)</span>
+                  <span style={{ color: "hsl(var(--muted-foreground))" }}>({((i.value / total) * 100).toLocaleString(intlLocale, { maximumFractionDigits: 1 })}%)</span>
                 </span>
               </div>
             ))}

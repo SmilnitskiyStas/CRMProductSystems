@@ -46,7 +46,7 @@ export function InviteStaffModal({ onClose }: Props) {
 
   return (
     <Modal title={t("title")} onClose={onClose} width={480}>
-      <p style={{ color: "#4B5563", fontSize: 12, margin: "-12px 0 16px" }}>{t("subtitle")}</p>
+      <p style={{ color: "hsl(var(--muted-foreground))", fontSize: 12, margin: "-12px 0 16px" }}>{t("subtitle")}</p>
         <form onSubmit={handleSubmit}>
           <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
             {/* Full name */}

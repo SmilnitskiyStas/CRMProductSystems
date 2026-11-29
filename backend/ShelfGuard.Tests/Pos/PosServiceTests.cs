@@ -1,4 +1,5 @@
 using NSubstitute;
+using ShelfGuard.Application.Features.Loyalty;
 using ShelfGuard.Application.Features.Pricing;
 using ShelfGuard.Domain.Constants;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -193,6 +194,8 @@ file sealed class FakeCatalogRepo : IItemRepository
         Task.FromResult((Products, Products.Count));
 
     public Task<List<Item>> SearchByBarcodeFragmentAsync(Guid tenantId, string digits, int take, CancellationToken ct = default) => Task.FromResult(new List<Item>());
+    public Task<(List<Item> Items, int Total)> GetCompetitorPricePageAsync(Guid tenantId, string? search, IReadOnlyList<Guid>? ids, int page, int pageSize, CancellationToken ct = default) =>
+        throw new NotSupportedException();
     public Task<Item?> GetByIdAsync(Guid id, CancellationToken ct = default) =>
         Task.FromResult(Products.FirstOrDefault(p => p.Id == id));
 
@@ -2268,6 +2271,8 @@ file sealed class FakePromotionRepo : IPromotionRuleRepository
         Task.FromResult<IReadOnlyList<PromotionRuleVersion>>([]);
     public Task<IReadOnlyList<PromotionRule>> ListAsync(string? status, CancellationToken ct = default) =>
         Task.FromResult<IReadOnlyList<PromotionRule>>([]);
+    public Task<IReadOnlyList<PromotionRule>> GetEventRulesAsync(Guid tenantId, Guid eventId, CancellationToken ct = default) =>
+        Task.FromResult<IReadOnlyList<PromotionRule>>([]);
     public Task<IReadOnlyList<PromotionRuleVersion>> GetVersionsByIdsAsync(IEnumerable<Guid> ids, CancellationToken ct = default) =>
         Task.FromResult<IReadOnlyList<PromotionRuleVersion>>([]);
     public Task RemoveVersionAsync(Guid versionId, CancellationToken ct = default) => Task.CompletedTask;
@@ -2293,9 +2298,9 @@ file sealed class PromoCtx
     public FakePromotionRepo Promotions { get; } = new();
     public PosShift Shift { get; }
 
-    public PromoCtx()
+    public PromoCtx(Guid? register = null)
     {
-        Shift = new PosShift { TenantId = PosServiceTestsIds.TenantId, StoreId = PosServiceTestsIds.StoreId };
+        Shift = new PosShift { TenantId = PosServiceTestsIds.TenantId, StoreId = PosServiceTestsIds.StoreId, RegisterId = register };
         Pos.Shifts.Add(Shift);
     }
 
@@ -2319,17 +2324,19 @@ file sealed class PromoCtx
     }
 
     public CheckedPricingShadow Shadow { get; } = new();
-    public PosService Service(bool withPromotions = true, ILocationRepository? locations = null, IPricingShadow? observer = null)
+    public PosService Service(bool withPromotions = true, ILocationRepository? locations = null, IPricingShadow? observer = null,
+        IPosBenefitProofs? benefits = null, IFiscalService? fiscal = null)
     {
         Pos.ValidateShadow = observer == null ? Shadow.AssertMatched : null;
-        return new(Pos, Stock, Catalog, new FakeDiscountRepo(), new FakeFiscalFactory(new NoopFiscalService()),
+        return new(Pos, Stock, Catalog, new FakeDiscountRepo(), new FakeFiscalFactory(fiscal ?? new NoopFiscalService()),
             Loyalty, new FakeCustomerRepo(), NullLogger<PosService>.Instance,
-            promotions: withPromotions ? Promotions : null, locations: locations, pricingShadow: observer ?? Shadow);
+            promotions: withPromotions ? Promotions : null, locations: locations, pricingShadow: observer ?? Shadow,
+            benefitProofs: benefits);
     }
 
-    public static (LoyaltyMembership Membership, PromoCtx T, Item Product) WithTier(decimal tierPercent)
+    public static (LoyaltyMembership Membership, PromoCtx T, Item Product) WithTier(decimal tierPercent, Guid? register = null)
     {
-        var t = new PromoCtx();
+        var t = new PromoCtx(register);
         var product = t.AddProduct("TIERPROMO", 100m);
         t.AddBatch(product.Id, 10m, days: 10);
         var tier = new LoyaltyTierDefinition
@@ -2355,6 +2362,78 @@ public sealed class PosServicePromotionTests
     private static readonly Guid TenantId = PosServiceTestsIds.TenantId;
     private static readonly Guid StoreId = PosServiceTestsIds.StoreId;
     private static readonly Guid CashierId = Guid.NewGuid();
+
+    [Theory]
+    [InlineData(false, 0, 70, 37.5, 87.5)]
+    [InlineData(true, 0, 56, 30, 70)]
+    [InlineData(false, 35, 65, 0, 81.25)]
+    [InlineData(false, 30, 70, 0, 87.5)]
+    [InlineData(true, 35, 56, 30, 70)]
+    public async Task Better_price_wins_with_exact_weighted_amounts_promotion_attribution_and_fiscal_price(
+        bool stack, int promoPercent, decimal finalPrice, decimal benefitAmount, decimal gross)
+    {
+        var register = Guid.NewGuid();
+        var (member, t, product) = PromoCtx.WithTier(20, register);
+        product.VatRate = 20;
+        member.CurrentTier!.AccrualMultiplier = 10;
+        var rule = promoPercent > 0 ? t.Promotions.Add("Promo", PercentOff(product.Id, promoPercent)) : null;
+        var identity = new PosBenefitIdentity(Guid.NewGuid(), "0001", "Benefit")
+            { DiscountPercent = 30, StackWithLoyaltyDiscount = stack };
+        var proofs = Substitute.For<IPosBenefitProofs>();
+        proofs.Read("proof", TenantId, StoreId, register, Arg.Any<DateTime>()).Returns(identity);
+        var fiscal = Substitute.For<IFiscalService>();
+        fiscal.CreateReceiptAsync(Arg.Any<FiscalReceiptRequest>(), Arg.Any<CancellationToken>())
+            .Returns(new FiscalReceiptResult(null, FiscalReceiptStatus.Done, "FN", null, gross, null));
+        var request = new CreateSaleRequest(t.Shift.Id, [new("TIERPROMO", 1.25m)], "Card", gross,
+            ClientTransactionId: Guid.NewGuid(), LoyaltyMembershipId: member.Id, BenefitProof: "proof");
+        var service = t.Service(benefits: proofs, fiscal: fiscal);
+
+        var (dto, error, _) = await service.CreateSaleAsync(TenantId, CashierId, request, registerId: register);
+        Assert.Null(error);
+        Assert.Equal(gross, dto!.Subtotal);
+        Assert.Equal(benefitAmount, dto.BenefitDiscountAmount);
+        Assert.Equal(CompatibilityBasket.Money(gross * 0.1m * t.Loyalty.Settings.Single().BonusUnitsPerCurrencyUnit), dto.LoyaltyAccrued);
+        var item = Assert.Single(t.SingleTx.Items);
+        Assert.Equal(finalPrice, item.PriceFinal);
+        Assert.Equal(100 - finalPrice, item.DiscountAmount);
+        Assert.Equal(gross, item.LineTotal);
+        Assert.Equal(CompatibilityBasket.Money(gross / 6), item.VatAmount);
+        Assert.Equal(benefitAmount == 0 ? rule!.RuleId : null, item.PromotionRuleId);
+        Assert.Equal(benefitAmount == 0 ? 1 : 0, t.Promotions.Applications.Count);
+        await fiscal.Received(1).CreateReceiptAsync(Arg.Is<FiscalReceiptRequest>(r =>
+            r.Items.Single().UnitPrice == finalPrice && r.Payments.Single().Amount == gross), Arg.Any<CancellationToken>());
+        Assert.Equal("matched", Assert.Single(t.Shadow.Reports).Outcome);
+        var replay = await service.CreateSaleAsync(TenantId, CashierId, request, registerId: register);
+        Assert.Equal(dto.BenefitDiscountAmount, replay.Sale!.BenefitDiscountAmount);
+    }
+
+    [Fact]
+    public async Task Anonymous_benefit_prices_the_paid_bundle_units_and_preserves_the_cheaper_gift()
+    {
+        var register = Guid.NewGuid();
+        var t = new PromoCtx(register);
+        var product = t.AddProduct("BUNDLE", 100);
+        t.AddBatch(product.Id, 20, 5);
+        var gift = t.Promotions.Add("2+1", TwoPlusOne(product.Id));
+        var proofs = Substitute.For<IPosBenefitProofs>();
+        proofs.Read("proof", TenantId, StoreId, register, Arg.Any<DateTime>()).Returns(
+            new PosBenefitIdentity(Guid.NewGuid(), "0001", "Benefit") { DiscountPercent = 30 });
+        var service = t.Service(benefits: proofs);
+        var request = new CreateSaleRequest(t.Shift.Id, [new("BUNDLE", 3)], "Card", 140.01m,
+            ClientTransactionId: Guid.NewGuid(), BenefitProof: "proof");
+        var (sale, error, _) = await service.CreateSaleAsync(TenantId, CashierId, request, registerId: register);
+        Assert.Null(error);
+        Assert.Equal(60m, sale!.BenefitDiscountAmount);
+        Assert.Equal(140.01m, sale.Subtotal);
+        Assert.Equal(2, sale.Items.Count);
+        Assert.Null(sale.Items[0].PromotionRuleId);
+        Assert.Equal(gift.RuleId, sale.Items[1].PromotionRuleId);
+        var application = Assert.Single(t.Promotions.Applications);
+        Assert.Equal(99.99m, application.DiscountAmount);
+        Assert.Equal(1, application.Units);
+        Assert.Equal("matched", Assert.Single(t.Shadow.Reports).Outcome);
+        Assert.Equal(60m, (await service.CreateSaleAsync(TenantId, CashierId, request, registerId: register)).Sale!.BenefitDiscountAmount);
+    }
 
     private static string TwoPlusOne(Guid itemId) =>
         $$$"""{"type":"buy_n_get_m","targets":{"itemIds":["{{{itemId}}}"]},"params":{"buyQty":2,"getQty":1,"getPrice":0.01}}""";
@@ -2746,6 +2825,8 @@ file sealed class CertifiedLoyaltyContext
     public readonly Guid Register = Guid.NewGuid(), Cashier = Guid.NewGuid();
     public readonly Seeded Seed;
     public readonly FakeLoyaltyRepo Loyalty = new();
+    public readonly FakeCustomerRepo Customers = new();
+    public readonly IPhysicalLoyaltyCards PhysicalCards = Substitute.For<IPhysicalLoyaltyCards>();
     public readonly ShelfGuard.Infrastructure.Services.PosLoyaltySnapshots Proofs = PosLoyaltySnapshotTests.Service();
     public readonly LoyaltyMembership Member;
     public readonly LoyaltyProgramSettings Settings;
@@ -2762,7 +2843,7 @@ file sealed class CertifiedLoyaltyContext
         Loyalty.Memberships.Add(Member); Loyalty.Settings.Add(Settings);
         var at = DateTime.UtcNow.AddMinutes(-1);
         var quote = Proofs.Issue(product.TenantId, Seed.Shift.StoreId, Register, Member.Id, null,
-            PosLoyaltyTerms.From(Member, Settings, false), at)!;
+            PosLoyaltyTerms.From(Member, Settings, false), at, PosLoyaltyIdentification.MobileQr)!;
         var config = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?> {
             ["Jwt:Secret"] = "synthetic-certified-loyalty-base-0123456789" }).Build();
         var prices = new ShelfGuard.Infrastructure.Services.PosPriceSnapshots(config);
@@ -2773,8 +2854,9 @@ file sealed class CertifiedLoyaltyContext
         var registers = Substitute.For<ICashRegisterRepository>();
         registers.HadSessionAtAsync(default, default, default, default, default).ReturnsForAnyArgs(true);
         Service = new(Seed.Pos, Seed.Stock, Seed.Catalog, new FakeDiscountRepo(), new FakeFiscalFactory(new NoopFiscalService()),
-            Loyalty, new FakeCustomerRepo(), NullLogger<PosService>.Instance, registers: registers, promotions: new FakePromotionRepo(),
-            priceSnapshots: prices, promotionSnapshots: promos, loyaltySnapshots: Proofs);
+            Loyalty, Customers, NullLogger<PosService>.Instance, registers: registers, promotions: new FakePromotionRepo(),
+            priceSnapshots: prices, promotionSnapshots: promos, loyaltySnapshots: Proofs, physicalCards: PhysicalCards,
+            benefitProofs: Proofs);
         Request = new(Seed.Shift.Id, [new("CERTIFIED-LOYALTY", 1, "lc1." + price.Token)], "Cash", 100,
             LoyaltyMembershipId: Member.Id, RedeemAmount: firstReward ? 0 : 100,
             ClientTransactionId: Guid.NewGuid(), OccurredAt: at, ExpectedTotal: firstReward ? 75 : 74,
@@ -2789,6 +2871,191 @@ file sealed class CertifiedLoyaltyContext
 
 public sealed class CertifiedLoyaltySaleTests
 {
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Discount_and_customer_share_the_certified_receipt_without_cashback_or_first_purchase_reward(bool redeem)
+    {
+        var c = new CertifiedLoyaltyContext();
+        var at = c.Request.OccurredAt!.Value;
+        var tenant = c.Seed.Shift.TenantId;
+        var customer = new Customer { TenantId = tenant, Name = "Марія" };
+        c.Customers.Customers.Add(customer);
+        c.Member.CustomerId = customer.Id;
+        c.Settings.FirstPurchaseRewardEnabled = true;
+        var loyalty = c.Proofs.Issue(tenant, c.Seed.Shift.StoreId, c.Register, c.Member.Id, customer.Id,
+            PosLoyaltyTerms.From(c.Member, c.Settings, false), at, PosLoyaltyIdentification.MobileQr)!;
+        var benefit = new PosBenefitIdentity(Guid.NewGuid(), "054455", "Пенсійна знижка")
+            { DiscountPercent = 40, AllowBonusAccrual = false };
+        var proof = ((IPosBenefitProofs)c.Proofs).Issue(new(tenant, c.Seed.Shift.StoreId, c.Register, benefit, at, null, at.AddSeconds(1)));
+        var redeemAmount = redeem ? 100m : 0m;
+        var total = redeem ? 59m : 60m;
+        var sale = c.Request with { CustomerId = customer.Id, LoyaltySnapshot = loyalty.Token, BenefitProof = proof,
+            ExpectedPriceSegments = [new(0, 1, 60)], RedeemAmount = redeemAmount, ExpectedTotal = total };
+
+        var wrongPrice = await c.Flush(sale with { ExpectedPriceSegments = [new(0, 1, 75)] });
+        Assert.Equal(409, wrongPrice.ErrorStatusCode);
+        Assert.Equal(50, c.Seed.Batch.Quantity);
+        var created = await c.Flush(sale);
+        Assert.Equal("created", created.Status);
+        Assert.Equal(40m, created.Sale!.BenefitDiscountAmount);
+        Assert.Equal(60m, Assert.Single(created.Sale.Items).Total);
+        Assert.Equal(total, created.Sale.Subtotal);
+        Assert.Null(created.Sale.LoyaltyAccrued);
+        Assert.Equal(redeem ? redeemAmount : null, created.Sale.LoyaltyRedeemed);
+        if (redeem)
+            Assert.Equal(LoyaltyEntryType.Redemption, Assert.Single(c.Loyalty.LedgerEntries).EntryType);
+        else
+            Assert.Empty(c.Loyalty.LedgerEntries);
+        var tx = Assert.Single(c.Seed.Pos.Transactions);
+        Assert.Equal((customer.Id, c.Member.Id, benefit.Id), (tx.CustomerId, tx.LoyaltyMembershipId, tx.BenefitCodeId));
+        Assert.Equal(total, customer.TotalSpent);
+        Assert.Equal(40m, tx.BenefitDiscountAmount);
+        var decision = System.Text.Json.JsonSerializer.Deserialize<PricingArchivedDecision>(tx.PricingSnapshot!.Payload,
+            new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web))!;
+        Assert.False(decision.FirstPurchaseEligible);
+        Assert.False(decision.Benefit!.AllowBonusAccrual);
+        Assert.Equal(40m, decision.Result.BenefitDiscountAmount);
+        var replay = await c.Flush(sale);
+        Assert.Equal("duplicate", replay.Status);
+        Assert.Equal(created.Sale.Benefit, replay.Sale!.Benefit);
+        Assert.Equal(created.Sale.BenefitDiscountAmount, replay.Sale.BenefitDiscountAmount);
+        Assert.Equal(409, (await c.Flush(sale with { RedeemAmount = redeem ? 0 : 100 })).ErrorStatusCode);
+        tx.CustomerId = null;
+        tx.LoyaltyMembershipId = null;
+        Assert.Equal("duplicate", (await c.Flush(sale)).Status);
+        Assert.Equal(200m - redeemAmount, c.Member.Balance);
+        Assert.Equal(redeem ? 1 : 0, c.Loyalty.LedgerEntries.Count);
+    }
+
+    [Fact]
+    public async Task Benefit_can_disallow_redemption_even_when_its_price_loses_to_the_tier()
+    {
+        var c = new CertifiedLoyaltyContext();
+        var at = c.Request.OccurredAt!.Value;
+        var terms = new PosBenefitIdentity(Guid.NewGuid(), "0001", "Знижка") { DiscountPercent = 5, AllowBonusRedemption = false };
+        var proof = ((IPosBenefitProofs)c.Proofs).Issue(new(c.Seed.Shift.TenantId, c.Seed.Shift.StoreId,
+            c.Register, terms, at, null, at.AddMinutes(1)));
+
+        var rejected = await c.Flush(c.Request with { BenefitProof = proof });
+        Assert.Equal(400, rejected.ErrorStatusCode);
+        Assert.Empty(c.Seed.Pos.Transactions);
+        Assert.Empty(c.Loyalty.LedgerEntries);
+        Assert.Equal(50, c.Seed.Batch.Quantity);
+        Assert.Equal(200, c.Member.Balance);
+
+        var accepted = await c.Flush(c.Request with { BenefitProof = proof, RedeemAmount = 0, ExpectedTotal = 75 });
+        Assert.Equal("created", accepted.Status);
+        Assert.Equal(0, accepted.Sale!.BenefitDiscountAmount);
+        Assert.Equal(750, accepted.Sale.LoyaltyAccrued);
+    }
+
+    [Fact]
+    public async Task Receipt_records_benefit_and_loyalty_together_and_replay_keeps_the_original_benefit()
+    {
+        var c = new CertifiedLoyaltyContext();
+        var at = c.Request.OccurredAt!.Value;
+        var tenant = c.Seed.Shift.TenantId;
+        var customer = new Customer { TenantId = tenant, Name = "Benefit card holder" };
+        c.Customers.Customers.Add(customer);
+        c.Member.CustomerId = customer.Id;
+        var loyalty = c.Proofs.Issue(tenant, c.Seed.Shift.StoreId, c.Register, c.Member.Id, customer.Id,
+            PosLoyaltyTerms.From(c.Member, c.Settings, false), at, PosLoyaltyIdentification.MobileQr)!;
+        var benefit = new PosBenefitIdentity(Guid.NewGuid(), "054455", "Пенсійна знижка");
+        var proof = ((IPosBenefitProofs)c.Proofs).Issue(new(tenant, c.Seed.Shift.StoreId,
+            c.Register, benefit, at, null, at.AddSeconds(1)));
+        // The token has already expired in wall-clock time when the register flushes the original sale.
+        var sale = c.Request with { BenefitProof = proof, CustomerId = customer.Id, LoyaltySnapshot = loyalty.Token };
+        var result = await c.Flush(sale);
+        Assert.Equal("created", result.Status);
+        var receiptBenefit = new PosReceiptBenefit(benefit.Id, benefit.Code, benefit.Name);
+        Assert.Equal(receiptBenefit, result.Sale!.Benefit);
+        Assert.Equal(74m, result.Sale.Subtotal);
+        Assert.Equal(740m, result.Sale.LoyaltyAccrued);
+        var transaction = Assert.Single(c.Seed.Pos.Transactions);
+        Assert.Equal(customer.Id, transaction.CustomerId);
+        Assert.Equal(c.Member.Id, transaction.LoyaltyMembershipId);
+        Assert.Equal(PosLoyaltyIdentification.MobileQr, transaction.LoyaltyIdentification);
+        Assert.Equal(benefit.Id, transaction.BenefitCodeId);
+        Assert.Equal(receiptBenefit, (await c.Flush(sale)).Sale!.Benefit);
+        Assert.Equal(409, (await c.Flush(sale with { BenefitProof = null })).ErrorStatusCode);
+        Assert.Single(c.Seed.Pos.Transactions);
+    }
+
+    [Theory]
+    [InlineData("register")]
+    [InlineData("store")]
+    [InlineData("tenant")]
+    [InlineData("expired")]
+    public async Task Benefit_proof_must_be_valid_for_the_sale_scope_and_time(string invalid)
+    {
+        var c = new CertifiedLoyaltyContext();
+        var at = c.Request.OccurredAt!.Value;
+        var proof = ((IPosBenefitProofs)c.Proofs).Issue(new(
+            invalid == "tenant" ? Guid.NewGuid() : c.Seed.Shift.TenantId,
+            invalid == "store" ? Guid.NewGuid() : c.Seed.Shift.StoreId,
+            invalid == "register" ? Guid.NewGuid() : c.Register,
+            new(Guid.NewGuid(), "54455", "Пенсійна знижка"),
+            at.AddMinutes(-1), null, invalid == "expired" ? at : at.AddMinutes(1)));
+
+        var result = await c.Flush(c.Request with { BenefitProof = proof });
+        Assert.Equal(409, result.ErrorStatusCode);
+        Assert.Empty(c.Seed.Pos.Transactions);
+        Assert.Equal(50, c.Seed.Batch.Quantity);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Physical_card_attaches_crm_customer_and_respects_revocation(bool linkIsCurrent)
+    {
+        var c = new CertifiedLoyaltyContext();
+        var tenant = c.Seed.Shift.TenantId;
+        var customer = new Customer { TenantId = tenant, Name = "Physical card holder" };
+        c.Customers.Customers.Add(customer);
+        c.PhysicalCards.VerifyAsync("pc1.synthetic", tenant, c.Seed.Shift.StoreId, c.Register, customer.Id,
+            Arg.Any<DateTime>(), Arg.Any<CancellationToken>()).Returns(linkIsCurrent);
+        var request = new CreateSaleRequest(c.Seed.Shift.Id, [new("CERTIFIED-LOYALTY", 1)], "Cash", 100,
+            CustomerId: customer.Id, LoyaltyIdentificationProof: "pc1.synthetic");
+
+        var (sale, error, status) = await c.Service.CreateSaleAsync(tenant, c.Cashier, request, registerId: c.Register);
+
+        Assert.Empty(c.Loyalty.LedgerEntries);
+        if (!linkIsCurrent)
+        {
+            Assert.Equal(409, status);
+            Assert.NotNull(error);
+            Assert.Empty(c.Seed.Pos.Transactions);
+            return;
+        }
+
+        Assert.Null(error);
+        Assert.Equal(100, sale!.Subtotal);
+        var transaction = Assert.Single(c.Seed.Pos.Transactions);
+        Assert.Equal(customer.Id, transaction.CustomerId);
+        Assert.Null(transaction.LoyaltyMembershipId);
+        Assert.Equal(PosLoyaltyIdentification.PhysicalCard, transaction.LoyaltyIdentification);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Online_sale_records_verified_method_using_live_prices(bool validProof)
+    {
+        var c = new CertifiedLoyaltyContext();
+        c.Member.CurrentTier!.DiscountPercent = 10;
+        var request = new CreateSaleRequest(c.Seed.Shift.Id, [new("CERTIFIED-LOYALTY", 1)], "Cash", 100,
+            LoyaltyMembershipId: c.Member.Id,
+            LoyaltyIdentificationProof: validProof ? c.Request.LoyaltySnapshot : "lo1.invalid");
+
+        var (sale, error, _) = await c.Service.CreateSaleAsync(c.Seed.Shift.TenantId, c.Cashier, request, registerId: c.Register);
+
+        Assert.Null(error);
+        Assert.Equal(90, sale!.Subtotal);
+        Assert.Equal(validProof ? PosLoyaltyIdentification.MobileQr : (PosLoyaltyIdentification?)null,
+            Assert.Single(c.Seed.Pos.Transactions).LoyaltyIdentification);
+    }
+
     [Fact]
     public async Task Original_tier_rates_conversion_caps_and_exclusions_survive_live_changes_and_replay_is_exact()
     {
@@ -2798,6 +3065,7 @@ public sealed class CertifiedLoyaltySaleTests
         c.Settings.RedemptionCapPercent = 0; c.Settings.BonusExclusionsEnabled = true;
         c.Settings.ExcludedProductIdsJson = System.Text.Json.JsonSerializer.Serialize(new[] { c.Seed.Catalog.Products.Single().Id });
         var result = await c.Flush(); Assert.Equal("created", result.Status); Assert.Equal(74, result.Sale!.Subtotal);
+        Assert.Equal(PosLoyaltyIdentification.MobileQr, c.Seed.Pos.Transactions.Single().LoyaltyIdentification);
         Assert.Equal(740, result.Sale.LoyaltyAccrued); Assert.Equal(840, c.Member.Balance);
         using var doc = System.Text.Json.JsonDocument.Parse(c.Seed.Pos.Transactions.Single().PricingSnapshot!.Payload);
         Assert.Equal("certified-sale-terms/live-balance", doc.RootElement.GetProperty("loyaltyContextOrigin").GetString());

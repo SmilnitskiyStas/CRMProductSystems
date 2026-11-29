@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using ShelfGuard.Application.Features.Events;
 using ShelfGuard.Application.Features.Events.Dtos;
+using ShelfGuard.Application.Features.Promotions;
 using ShelfGuard.Infrastructure.Authorization;
 using System.Security.Claims;
 
@@ -42,8 +43,8 @@ public sealed class EventsController : ControllerBase
         var (tenantId, userId) = GetContext();
         if (tenantId is null) return Forbid();
 
-        var (ev, error) = await _events.CreateAsync(tenantId.Value, userId, request, ct);
-        if (error is not null) return BadRequest(new { error });
+        var (ev, error) = await _events.CreateAsync(tenantId.Value, userId, request, ct, GetPricingCaller());
+        if (error is not null) return WriteError(error);
 
         return Created($"/api/events/{ev!.Id}", ev);
     }
@@ -54,10 +55,21 @@ public sealed class EventsController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Update(Guid id, UpsertEventRequest request, CancellationToken ct)
     {
-        var (ev, error) = await _events.UpdateAsync(id, request, ct);
+        var (ev, error) = await _events.UpdateAsync(id, request, ct, GetPricingCaller());
         if (error == "Event not found.") return NotFound(new { error });
-        if (error is not null) return BadRequest(new { error });
+        if (error is not null) return WriteError(error);
         return Ok(ev);
+    }
+
+    [HttpPut("{id:guid}/stock-prices/{stockId:guid}")]
+    [ProducesResponseType(typeof(DemandEventDto), StatusCodes.Status200OK)]
+    public async Task<IActionResult> SetStockPrice(Guid id, Guid stockId, SetStockEventPriceRequest request, CancellationToken ct)
+    {
+        var caller = GetPricingCaller();
+        if (caller is null) return Forbid();
+        var (ev, error) = await _events.SetStockPriceAsync(id, stockId, request.PromoPrice, caller, ct, request.StorePrices);
+        if (error is "Event not found." or "Stock batch not found.") return NotFound(new { error });
+        return error is null ? Ok(ev) : WriteError(error);
     }
 
     [HttpDelete("{id:guid}")]
@@ -65,8 +77,9 @@ public sealed class EventsController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Delete(Guid id, CancellationToken ct)
     {
-        var error = await _events.DeleteAsync(id, ct);
-        return error is not null ? NotFound(new { error }) : NoContent();
+        var error = await _events.DeleteAsync(id, ct, GetPricingCaller());
+        if (error == "Event not found.") return NotFound(new { error });
+        return error is not null ? WriteError(error) : NoContent();
     }
 
     [HttpGet("{id:guid}/coefficients")]
@@ -109,7 +122,8 @@ public sealed class EventsController : ControllerBase
     public async Task<IActionResult> RemoveCoefficient(Guid id, Guid coefId, CancellationToken ct)
     {
         var error = await _events.RemoveCoefficientAsync(id, coefId, ct);
-        return error is not null ? NotFound(new { error }) : NoContent();
+        if (error == "Coefficient not found.") return NotFound(new { error });
+        return error is not null ? BadRequest(new { error }) : NoContent();
     }
 
     [HttpPost("seed-defaults")]
@@ -123,10 +137,23 @@ public sealed class EventsController : ControllerBase
         return error is not null ? BadRequest(new { error }) : Ok(result);
     }
 
+    private IActionResult WriteError(string error) =>
+        error is EventPriceRules.StoreScopeError or EventPriceRules.PosModuleError
+            ? StatusCode(StatusCodes.Status403Forbidden, new { error })
+            : BadRequest(new { error });
+
+    private PromotionRuleCaller? GetPricingCaller()
+    {
+        var (tenantId, userId) = GetContext();
+        if (tenantId is not { } tenant || userId is not { } user) return null;
+        Guid? storeId = Guid.TryParse(User.FindFirstValue("store_id"), out var store) && store != Guid.Empty ? store : null;
+        return new(tenant, user, User.FindFirstValue(ClaimTypes.Role) ?? string.Empty, storeId);
+    }
+
     private (Guid? TenantId, Guid? UserId) GetContext()
     {
         Guid.TryParse(User.FindFirstValue("tenant_id"), out var tenantId);
-        Guid.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var userId);
+        Guid.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier) ?? User.FindFirstValue("sub"), out var userId);
         return (tenantId == Guid.Empty ? null : tenantId, userId == Guid.Empty ? null : userId);
     }
 }

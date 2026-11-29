@@ -1,0 +1,8 @@
+[Unit]
+Description=Daily database backup (Sunday full, other days differential)
+[Timer]
+OnCalendar=*-*-* 03:00:00 UTC
+Persistent=true
+Unit=agrusystems-db-backup.service
+[Install]
+WantedBy=timers.target

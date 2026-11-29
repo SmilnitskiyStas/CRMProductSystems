@@ -46,6 +46,32 @@ export interface LoyaltyCode {
   cardNumber: string | null;
 }
 
+export interface ConsumerPurchase {
+  id: string;
+  storeId: string;
+  storeName: string;
+  storeAddress: string | null;
+  receiptNumber: string;
+  createdAt: string;
+  amountPaid: number;
+  bonusesAccrued: number;
+  bonusesRedeemed: number;
+  canReview: boolean;
+}
+
+export interface ConsumerReceiptItem {
+  id: string; productName: string; unit: string | null; quantity: number;
+  unitPrice: number; unitDiscount: number; unitPriceAfterDiscount: number;
+  discountTotal: number; lineTotal: number; promotionLabel: string | null;
+}
+
+export interface ConsumerReceipt {
+  id: string; storeName: string; storeAddress: string | null; receiptNumber: string; createdAt: string;
+  items: ConsumerReceiptItem[]; totalBeforeDiscount: number | null; discountTotal: number | null;
+  totalAfterDiscount: number | null; amountPaid: number; bonusesAccrued: number;
+  bonusesRedeemed: number; bonusPaymentAmount: number | null;
+}
+
 export interface LoyaltyLedgerEntry {
   id: string;
   entryType: 'accrual' | 'redemption' | 'manual_adjustment' | 'expiry' | string;

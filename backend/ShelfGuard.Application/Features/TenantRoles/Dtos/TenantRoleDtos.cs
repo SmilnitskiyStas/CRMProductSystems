@@ -7,19 +7,23 @@ public sealed record TenantRoleDto(
     IReadOnlyList<string> AllowedTabs,
     bool IsActive,
     DateTime CreatedAt,
-    DateTime? UpdatedAt
+    DateTime? UpdatedAt,
+    IReadOnlyList<string>? AnalyticsDirections = null
 );
 
 public sealed record CreateTenantRoleRequest(
     string Name,
     List<string> Capabilities,
-    List<string>? AllowedTabs = null
+    List<string>? AllowedTabs = null,
+    List<string>? AnalyticsDirections = null
 );
 
 public sealed record UpdateTenantRoleRequest(
     string Name,
     List<string> Capabilities,
-    List<string>? AllowedTabs = null
+    List<string>? AllowedTabs = null,
+    List<string>? AnalyticsDirections = null,
+    bool ResetAnalyticsDirections = false
 );
 
 /// <summary>Mirrors <see cref="ShelfGuard.Domain.Constants.TenantRoleCapabilityDefinition"/> — see

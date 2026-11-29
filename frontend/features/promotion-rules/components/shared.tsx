@@ -8,7 +8,7 @@ export { inputStyle, labelStyle };
 
 
 
-export const helpStyle: CSSProperties = { color: "#6B7280", fontSize: 12, marginTop: 6, lineHeight: 1.5 };
+export const helpStyle: CSSProperties = { color: "var(--text-secondary)", fontSize: 12, marginTop: 6, lineHeight: 1.5 };
 
 export const cardStyle: CSSProperties = {
   background: "#111827",

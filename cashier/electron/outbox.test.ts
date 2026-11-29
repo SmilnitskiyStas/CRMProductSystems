@@ -200,3 +200,20 @@ describe('OutboxService', () => {
     svc.dismissRejected('a'); // no-op
   });
 });
+
+
+describe('large certified offline payloads', () => {
+  it('splits batches by UTF-8 bytes while retaining every original proof', async () => {
+    const repo = new MemoryOutboxRepo(); const sent: OutboxPayload[][] = [];
+    const outbox = new OutboxService(repo, { now: () => 1000, mergeServerSale: r => r.receipt,
+      send: async rows => { sent.push(rows); return { kind: 'ok', results: rows.map(r => ok(r.clientTransactionId, 'created', { sale: null })) }; } });
+    for (let i = 0; i < 3; i++) {
+      const r = row('large-' + i, i); r.payload.loyaltySnapshot = 'lo1.' + 'x'.repeat(3 * 1024 * 1024);
+      outbox.enqueue(r);
+    }
+    await outbox.syncNow(true);
+    expect(sent.map(r => r.length)).toEqual([2, 1]);
+    expect(sent.flat().every(r => r.loyaltySnapshot?.length === 3 * 1024 * 1024 + 4)).toBe(true);
+    expect(repo.listByStatus(['synced'], 10)).toHaveLength(3);
+  });
+});

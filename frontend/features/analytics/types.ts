@@ -397,3 +397,23 @@ export interface PromoNoSalesDto {
   maxSalesRatio: number;
   items: PromoNoSalesItemDto[];
 }
+
+export interface PosCustomerCoverageRowDto {
+  month: string;
+  storeId: string;
+  storeName: string | null;
+  receiptCount: number;
+  customerReceiptCount: number;
+  membershipOnlyReceiptCount: number;
+}
+
+export interface PosLoyaltySalesRowDto {
+  identification: number | null;
+  hasCustomerLink: boolean;
+  receiptCount: number;
+  sales: number;
+  itemDiscounts: number;
+  promotionRuleDiscounts: number;
+  pointsAccrued: number;
+  pointsRedeemed: number;
+}

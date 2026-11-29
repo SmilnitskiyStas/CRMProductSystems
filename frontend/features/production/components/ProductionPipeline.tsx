@@ -3,6 +3,13 @@
 import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import { DndContext, PointerSensor, useDraggable, useDroppable, useSensor, useSensors } from "@dnd-kit/core";
+import { GripVertical } from "lucide-react";
+import { useMe } from "@/features/auth/hooks/useAuth";
+import { canWorkPermission } from "@/lib/workPermissions";
+import { CAN_MANAGE_WAREHOUSE, type AppRole } from "@/lib/roles";
+import { nextPipelineColumn, type PipelineColumn, type MoveTarget } from "../lib/movePipelineRequest";
+import { PipelineMoveDialog } from "./PipelineMoveDialog";
 import { useProductionPipeline } from "../hooks/useProductionInsights";
 import type { PipelineByItemDto, ProductionPipelineDto } from "../insights-types";
 import { ProductionRequestDetail } from "./ProductionRequestDetail";
@@ -31,6 +38,8 @@ function Win({
   children,
   footer,
   last,
+  column,
+  canDrop,
 }: {
   step: number;
   title: string;
@@ -41,15 +50,21 @@ function Win({
   children: ReactNode;
   footer?: ReactNode;
   last?: boolean;
+  column: PipelineColumn;
+  canDrop: boolean;
 }) {
+  const { setNodeRef, isOver } = useDroppable({ id: column, disabled: !canDrop });
   return (
-    <div className="pl-win" style={{ ...cardStyle, borderTop: `3px solid ${accent}`, position: "relative", display: "flex", flexDirection: "column", gap: 10, minWidth: 0 }}>
+    <div ref={setNodeRef} className="pl-win" style={{ ...cardStyle, padding: 12, borderTop: `3px solid ${accent}`,
+      outline: canDrop ? `2px ${isOver ? "solid" : "dashed"} ${accent}` : undefined,
+      background: isOver ? "#162033" : cardStyle.background,
+      position: "relative", display: "flex", flexDirection: "column", gap: 6, minWidth: 0 }}>
       <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-        <span style={{ width: 22, height: 22, borderRadius: 999, background: accent, color: "#0B0F14", fontSize: 12, fontWeight: 700, display: "inline-flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+        <span style={{ width: 18, height: 18, borderRadius: 999, background: accent, color: "#0B0F14", fontSize: 11, fontWeight: 700, display: "inline-flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
           {step}
         </span>
-        <div style={{ color: "#E8EDF5", fontSize: 14, fontWeight: 700, flex: 1 }}>{title}</div>
-        <span style={{ color: accent, fontSize: 18, fontWeight: 700 }}>{count}</span>
+        <div style={{ color: "#E8EDF5", fontSize: 13, fontWeight: 700, flex: 1 }}>{title}</div>
+        <span style={{ color: accent, fontSize: 16, fontWeight: 700 }}>{count}</span>
       </div>
       {caption && <div style={mutedText}>{caption}</div>}
       {headRight}
@@ -66,20 +81,32 @@ function Win({
 
 /** Compact request card — a real button so it is keyboard accessible. */
 function ReqCard({
+  id,
+  column,
+  canMove,
+  onMove,
   store,
   line2,
   qty,
   chip,
   onOpen,
 }: {
+  id: string;
+  column: PipelineColumn;
+  canMove: boolean;
+  onMove: () => void;
   store?: string | null;
   line2: string;
   qty: string;
   chip?: ReactNode;
   onOpen: () => void;
 }) {
+  const t = useTranslations("Dashboard.production.overview");
+  const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({ id, disabled: !canMove, data: { column } });
   return (
-    <button type="button" className="pl-card" onClick={onOpen}>
+    <div ref={setNodeRef} style={{ position: "relative", zIndex: isDragging ? 10 : undefined, opacity: isDragging ? 0.6 : 1,
+      transform: transform ? `translate3d(${transform.x}px, ${transform.y}px, 0)` : undefined }}>
+    <button type="button" className="pl-card" onClick={onOpen} style={{ paddingRight: canMove ? 34 : undefined }}>
       <span style={{ display: "flex", justifyContent: "space-between", gap: 8, alignItems: "center" }}>
         <span style={{ color: "#E8EDF5", fontSize: 13, fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{store ?? "—"}</span>
         <span style={{ color: "#E8EDF5", fontSize: 13, fontWeight: 700, whiteSpace: "nowrap" }}>{qty}</span>
@@ -89,6 +116,12 @@ function ReqCard({
         {chip}
       </span>
     </button>
+    {canMove && <button type="button" {...attributes} {...listeners} onClick={onMove}
+      aria-label={t("moveNext")} title={t("dragHint")} style={{ position: "absolute", top: 6, right: 4, padding: "5px 2px",
+        background: "transparent", color: "var(--text-secondary)", border: 0, cursor: "grab", touchAction: "none" }}>
+      <GripVertical size={16} />
+    </button>}
+    </div>
   );
 }
 
@@ -117,6 +150,16 @@ export function ProductionPipeline({ locationId }: { locationId?: string }) {
   const t = useTranslations("Dashboard.production.overview");
   const intl = useIntlLocale();
   const [openId, setOpenId] = useState<string | null>(null);
+  const [moving, setMoving] = useState<{ id: string; target: MoveTarget } | null>(null);
+  const [dragging, setDragging] = useState<PipelineColumn | null>(null);
+  const { data: me } = useMe();
+  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }));
+  const canMove = (column: PipelineColumn) => column === "new" ? canWorkPermission(me, "production.manage")
+    : column === "work" ? canWorkPermission(me, "production.manage") && canWorkPermission(me, "production.complete")
+    : column === "ready" ? canWorkPermission(me, "production.complete") && CAN_MANAGE_WAREHOUSE.has(me?.role as AppRole) : false;
+  const canDrop = (column: PipelineColumn) => !!dragging && nextPipelineColumn[dragging] === column && canMove(dragging);
+  const cardProps = (id: string, column: PipelineColumn) => ({ id, column, canMove: canMove(column),
+    onMove: () => { const target = nextPipelineColumn[column]; if (target && canMove(column)) setMoving({ id, target }); } });
 
   const today = todayYmd();
   const { data, isLoading, isError } = useProductionPipeline({ from: today, to: today, locationId });
@@ -144,19 +187,17 @@ export function ProductionPipeline({ locationId }: { locationId?: string }) {
   return (
     <section>
       <style>{`
-        .pl-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px}
-        .pl-arrow{position:absolute;right:-22px;top:50%;transform:translateY(-50%);font-size:20px;font-weight:700}
+        .pl-grid{display:grid;grid-template-columns:repeat(4,minmax(220px,1fr));gap:14px;padding:3px;overflow-x:auto}
+        .pl-arrow{position:absolute;right:-13px;top:30px;font-size:14px;font-weight:700}
         .pl-card{display:flex;flex-direction:column;gap:4px;width:100%;text-align:left;cursor:pointer;background:#111827;border:1px solid #1F2937;border-radius:8px;padding:8px 10px;font-family:inherit;transition:background .12s,border-color .12s}
         .pl-card:hover{background:#162033;border-color:#2B3A55}
         .pl-card:focus-visible{outline:2px solid #3B82F6;outline-offset:1px}
-        @media (max-width:1800px){.pl-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.pl-win:nth-child(2) .pl-arrow{display:none}}
-        @media (max-width:720px){.pl-grid{grid-template-columns:minmax(0,1fr);gap:28px}
-          .pl-arrow{right:50%;top:auto;bottom:-24px;transform:translateX(50%) rotate(90deg)!important;display:block!important}}
       `}</style>
 
       <div style={{ marginBottom: 12 }}>
         <div style={{ color: "#E8EDF5", fontSize: 16, fontWeight: 700 }}>{t("pipelineTitle")}</div>
         <div style={mutedText}>{t("pipelineSubtitle")}</div>
+        {(canMove("new") || canMove("work") || canMove("ready")) && <div style={{ ...mutedText, marginTop: 4 }}>{t("dragHint")}</div>}
       </div>
 
       {isLoading ? (
@@ -164,14 +205,24 @@ export function ProductionPipeline({ locationId }: { locationId?: string }) {
       ) : isError ? (
         <StateBox kind="error">{t("loadError")}</StateBox>
       ) : (
+        <DndContext sensors={sensors}
+          onDragStart={event => setDragging(event.active.data.current?.column ?? null)}
+          onDragCancel={() => setDragging(null)}
+          onDragEnd={event => {
+            const source = event.active.data.current?.column as PipelineColumn | undefined;
+            if (source && canMove(source) && event.over?.id === nextPipelineColumn[source])
+              setMoving({ id: String(event.active.id), target: nextPipelineColumn[source]! });
+            setDragging(null);
+          }}>
         <div className="pl-grid">
           {/* 1. New requests */}
-          <Win step={1} title={t("winNew")} count={newCount} accent="#60A5FA" caption={asOf}>
+          <Win column="new" canDrop={false} step={1} title={t("winNew")} count={newCount} accent="#60A5FA" caption={asOf}>
             {newReqs.length === 0 ? (
               <div style={mutedText}>{t("emptyNew")}</div>
             ) : (
               newReqs.slice(0, MAX_CARDS).map((r) => (
                 <ReqCard
+                  {...cardProps(r.id, "new")}
                   key={r.id}
                   store={r.storeName}
                   line2={`${t("neededBy")}: ${fmtDate(r.neededBy, intl)}`}
@@ -185,12 +236,13 @@ export function ProductionPipeline({ locationId }: { locationId?: string }) {
 
           {/* 2. In work */}
           <Win
+            column="work" canDrop={canDrop("work")}
             step={2}
             title={t("winInWork")}
             count={inWorkCount}
             accent="#A78BFA"
             caption={asOf}
-            headRight={
+            headRight={inWorkCount > 0 ? (
               <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
                 <Pill color={STAGE_COLORS.awaiting_order.c} bg={STAGE_COLORS.awaiting_order.bg}>
                   {t("stage_awaiting_order")}: {stages.awaitingOrder ?? 0}
@@ -202,7 +254,7 @@ export function ProductionPipeline({ locationId }: { locationId?: string }) {
                   {t("stage_in_production")}: {stages.inProduction ?? 0}
                 </Pill>
               </div>
-            }
+            ) : undefined}
           >
             {inWork.length === 0 ? (
               <div style={mutedText}>{t("emptyInWork")}</div>
@@ -211,6 +263,7 @@ export function ProductionPipeline({ locationId }: { locationId?: string }) {
                 const sc = STAGE_COLORS[r.productionStage ?? ""];
                 return (
                   <ReqCard
+                    {...cardProps(r.id, "work")}
                     key={r.id}
                     store={r.storeName}
                     line2={`${t("neededBy")}: ${fmtDate(r.neededBy, intl)}`}
@@ -231,13 +284,14 @@ export function ProductionPipeline({ locationId }: { locationId?: string }) {
           </Win>
 
           {/* 3. Ready */}
-          <Win step={3} title={t("winReady")} count={readyCount} accent="#FBBF24" caption={asOf}>
+          <Win column="ready" canDrop={canDrop("ready")} step={3} title={t("winReady")} count={readyCount} accent="#FBBF24" caption={asOf}>
             {ready.length === 0 ? (
               <div style={mutedText}>{t("emptyReady")}</div>
             ) : (
               <>
                 {ready.slice(0, MAX_CARDS).map((r) => (
                   <ReqCard
+                    {...cardProps(r.id, "ready")}
                     key={r.id}
                     store={r.storeName}
                     line2={`${t("neededBy")}: ${fmtDate(r.neededBy, intl)}`}
@@ -258,6 +312,7 @@ export function ProductionPipeline({ locationId }: { locationId?: string }) {
 
           {/* 4. Shipped today */}
           <Win
+            column="shipped" canDrop={canDrop("shipped")}
             step={4}
             title={t("winShipped")}
             count={shippedCount}
@@ -274,6 +329,7 @@ export function ProductionPipeline({ locationId }: { locationId?: string }) {
             ) : (
               shippedReqs.slice(0, MAX_CARDS).map((r) => (
                 <ReqCard
+                  {...cardProps(r.id, "shipped")}
                   key={r.id}
                   store={r.storeName}
                   line2={`${t("colShippedAt")}: ${fmtTime(r.shippedAt)}`}
@@ -285,9 +341,11 @@ export function ProductionPipeline({ locationId }: { locationId?: string }) {
             <ShowAll total={shippedCount} href="/production/shipments" label={t("showAll")} />
           </Win>
         </div>
+        </DndContext>
       )}
 
       {openId && <ProductionRequestDetail id={openId} mode="production" canProduce onClose={() => setOpenId(null)} />}
+      {moving && <PipelineMoveDialog id={moving.id} target={moving.target} onClose={() => setMoving(null)} />}
     </section>
   );
 }

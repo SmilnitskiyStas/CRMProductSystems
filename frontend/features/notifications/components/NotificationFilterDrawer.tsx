@@ -74,7 +74,7 @@ export function NotificationFilterDrawer({ open, onClose, filters, onChange }: P
           <div>
             <label style={labelStyle}>{t("searchLabel")}</label>
             <div style={{ position: "relative" }}>
-              <Search size={14} style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", color: "#4B5563" }} />
+              <Search size={14} style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", color: "hsl(var(--muted-foreground))" }} />
               <input
                 type="text"
                 value={searchDraft}

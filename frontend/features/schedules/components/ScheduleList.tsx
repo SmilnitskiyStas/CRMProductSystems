@@ -16,9 +16,9 @@ import { Btn } from "@/components/ui/Btn";
 import { StatusPill } from "@/components/ui/StatusPill";
 
 const STATUS_STYLE: Record<ScheduleStatus, { bg: string; color: string; border: string; i18nKey: string }> = {
-  draft:     { bg: "#111827", color: "#6B7280", border: "#1F2937", i18nKey: "statusDraft"     },
+  draft:     { bg: "#111827", color: "var(--text-secondary)", border: "#1F2937", i18nKey: "statusDraft"     },
   published: { bg: "#052e16", color: "#4ADE80", border: "#16A34A", i18nKey: "statusPublished" },
-  archived:  { bg: "#1F2937", color: "#4B5563", border: "#1F2937", i18nKey: "statusArchived"  },
+  archived:  { bg: "#1F2937", color: "hsl(var(--muted-foreground))", border: "#1F2937", i18nKey: "statusArchived"  },
 };
 
 function StatusBadge({ status }: { status: ScheduleStatus }) {
@@ -107,9 +107,9 @@ export function ScheduleList({ selectedId, onSelect }: Props) {
 
       {/* List */}
       {isLoading ? (
-        <p style={{ color: "#4B5563", fontSize: 13, padding: "12px 0" }}>{t("loading")}</p>
+        <p style={{ color: "hsl(var(--muted-foreground))", fontSize: 13, padding: "12px 0" }}>{t("loading")}</p>
       ) : schedules.length === 0 ? (
-        <p style={{ color: "#4B5563", fontSize: 13, padding: "12px 0" }}>{t("empty")}</p>
+        <p style={{ color: "hsl(var(--muted-foreground))", fontSize: 13, padding: "12px 0" }}>{t("empty")}</p>
       ) : (
         <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
           {schedules.map((schedule) => {
@@ -161,7 +161,7 @@ export function ScheduleList({ selectedId, onSelect }: Props) {
                     >
                       {schedule.name}
                     </div>
-                    <div style={{ color: "#6B7280", fontSize: 11, marginTop: 2 }}>
+                    <div style={{ color: "var(--text-secondary)", fontSize: 11, marginTop: 2 }}>
                       {schedule.locationName} · {formatWeek(schedule.weekStart)}
                     </div>
                   </div>
@@ -176,7 +176,7 @@ export function ScheduleList({ selectedId, onSelect }: Props) {
                         border: "1px solid #374151",
                         borderRadius: 6,
                         padding: "3px 6px",
-                        color: "#6B7280",
+                        color: "var(--text-secondary)",
                         cursor: "pointer",
                       }}
                     >
@@ -190,7 +190,7 @@ export function ScheduleList({ selectedId, onSelect }: Props) {
                         border: "1px solid #374151",
                         borderRadius: 6,
                         padding: "3px 6px",
-                        color: "#6B7280",
+                        color: "var(--text-secondary)",
                         cursor: "pointer",
                       }}
                     >
@@ -209,7 +209,7 @@ export function ScheduleList({ selectedId, onSelect }: Props) {
                   }}
                 >
                   <StatusBadge status={schedule.status} />
-                  <span style={{ color: "#4B5563", fontSize: 11 }}>
+                  <span style={{ color: "hsl(var(--muted-foreground))", fontSize: 11 }}>
                     {t("shiftsCount", { count: schedule.shiftCount })}
                   </span>
                 </div>

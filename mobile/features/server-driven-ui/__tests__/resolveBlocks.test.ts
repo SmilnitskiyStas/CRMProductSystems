@@ -6,12 +6,15 @@ const catalog: BlockDataSources['catalog'] = [{
   categoryId: null, categoryName: null, isAvailableAtStore: true,
 }];
 
-const data: BlockDataSources = {
-  banners: [{
+const campaign: BlockDataSources['banners'][number] = {
     id: 'banner-1', title: 'Літня акція', eyebrow: null, description: 'Опис', body: [], terms: [],
     imageUrl: null, icon: 'gift-outline', background: '#ffffff', accent: '#000000', detailMode: 'internal',
     externalUrl: null, validUntil: 'до завершення', promotionProducts: [],
-  }],
+};
+
+const data: BlockDataSources = {
+  banners: [campaign],
+  promotionCampaigns: [campaign],
   promotions: [{
     id: 'promo-1', barcode: null, name: 'Молоко', imageUrl: null, unit: 'шт',
     discountPercent: 20, regularPrice: 50, appPrice: 40, icon: 'pricetag-outline',

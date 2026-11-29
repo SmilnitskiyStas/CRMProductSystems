@@ -33,7 +33,7 @@ export function ResultTabs({ tab, onTabChange }: Props) {
               background: "transparent",
               border: "none",
               borderBottom: active ? "2px solid #3B82F6" : "2px solid transparent",
-              color: active ? "#3B82F6" : "#6B7280",
+              color: active ? "#3B82F6" : "var(--text-secondary)",
               fontSize: 13,
               fontWeight: active ? 600 : 400,
               cursor: "pointer",

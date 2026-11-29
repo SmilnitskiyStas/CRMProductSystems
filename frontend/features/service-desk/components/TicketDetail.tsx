@@ -73,7 +73,7 @@ function CommentItem({ comment, isManager, locale }: { comment: TicketCommentDto
             {t("internalBadge")}
           </span>
         )}
-        <span style={{ color: "#4B5563", fontSize: 11, marginLeft: "auto" }}>
+        <span style={{ color: "hsl(var(--muted-foreground))", fontSize: 11, marginLeft: "auto" }}>
           {formatDateTime(comment.createdAt, locale)}
         </span>
       </div>
@@ -146,7 +146,7 @@ export function TicketDetail({ ticketId, userRole, onClose }: Props) {
       width={600}
     >
         {isLoading && (
-          <div style={{ color: "#4B5563", fontSize: 13 }}>
+          <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 13 }}>
             {t("loading")}
           </div>
         )}
@@ -289,7 +289,7 @@ export function TicketDetail({ ticketId, userRole, onClose }: Props) {
               </div>
 
               {ticket.comments.length === 0 && (
-                <div style={{ color: "#4B5563", fontSize: 13, marginBottom: 12 }}>
+                <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 13, marginBottom: 12 }}>
                   {t("noComments")}
                 </div>
               )}

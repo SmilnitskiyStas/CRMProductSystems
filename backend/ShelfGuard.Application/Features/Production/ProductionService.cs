@@ -52,9 +52,15 @@ public sealed class ProductionService : IProductionService
             return (null, "Recipe quantities must be positive and ingredients unique.", 400);
         if (await _repo.GetItemByIdAsync(dto.OutputItemId, ct) is not { } output || output.TenantId != tenantId)
             return (null, "Output item not found.", 404);
+        if (!output.IsActive || !output.IsOwnProduction)
+            return (null, "Готовий продукт має бути активним товаром власного виробництва.", 422);
         foreach (var ingredient in dto.Ingredients)
+        {
             if (await _repo.GetItemByIdAsync(ingredient.ItemId, ct) is not { } item || item.TenantId != tenantId)
                 return (null, "Ingredient not found.", 404);
+            if (!item.IsActive || !item.CanUseInProduction)
+                return (null, "Інгредієнт має бути активним товаром, дозволеним для використання у виробництві.", 422);
+        }
 
         var recipe = new Recipe
         {
@@ -118,8 +124,12 @@ public sealed class ProductionService : IProductionService
         if (await _repo.HasActiveOrdersForRecipeAsync(recipeId, ct))
             return (null, "Cannot replace ingredients while production orders are active.", 409);
         foreach (var ingredient in ingredients)
+        {
             if (await _repo.GetItemByIdAsync(ingredient.ItemId, ct) is not { } item || item.TenantId != recipe.TenantId)
                 return (null, "Ingredient not found.", 404);
+            if (!item.IsActive || !item.CanUseInProduction)
+                return (null, "Інгредієнт має бути активним товаром, дозволеним для використання у виробництві.", 422);
+        }
 
         // Remove existing ingredients and replace with new list
         _repo.RemoveIngredients(recipe.Ingredients.ToList());

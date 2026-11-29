@@ -18,9 +18,10 @@ public sealed class PosLoyaltySnapshotTests
     public void Proof_is_bound_to_tenant_store_register_member_and_key_without_balance()
     {
         var ids = Enumerable.Range(0, 5).Select(_ => Guid.NewGuid()).ToArray(); var at = DateTime.UtcNow; var svc = Service();
-        var quote = svc.Issue(ids[0], ids[1], ids[2], ids[3], ids[4], Terms(), at)!;
+        var quote = svc.Issue(ids[0], ids[1], ids[2], ids[3], ids[4], Terms(), at, PosLoyaltyIdentification.MobileQr)!;
         var value = svc.Read(quote.Token, ids[0], ids[1], ids[2], ids[3], at)!;
         Assert.Equal(ids[4], value.CustomerId); Assert.Equal(3, value.Terms.CashbackPercent);
+        Assert.Equal(PosLoyaltyIdentification.MobileQr, value.Identification);
         for (var i = 0; i < 4; i++)
         {
             var altered = ids.ToArray(); altered[i] = Guid.NewGuid();
@@ -35,6 +36,27 @@ public sealed class PosLoyaltySnapshotTests
     }
 
     [Fact]
+    public void Physical_card_proof_authenticates_the_card_link_and_register_scope()
+    {
+        var tenant = Guid.NewGuid();
+        var store = Guid.NewGuid();
+        var register = Guid.NewGuid();
+        var customer = Guid.NewGuid();
+        var revision = Guid.NewGuid();
+        var now = DateTime.UtcNow;
+        var snapshots = Service();
+        var proof = snapshots.IssuePhysicalCard(tenant, store, register, customer, revision, now);
+
+        Assert.Equal(revision, snapshots.ReadPhysicalCard(proof.Token, tenant, store, register, customer, now)?.RevisionId);
+        Assert.Null(snapshots.ReadPhysicalCard(proof.Token, Guid.NewGuid(), store, register, customer, now));
+        Assert.Null(snapshots.ReadPhysicalCard(proof.Token, tenant, Guid.NewGuid(), register, customer, now));
+        Assert.Null(snapshots.ReadPhysicalCard(proof.Token, tenant, store, Guid.NewGuid(), customer, now));
+        Assert.Null(snapshots.ReadPhysicalCard(proof.Token, tenant, store, register, Guid.NewGuid(), now));
+        Assert.Null(snapshots.ReadPhysicalCard(proof.Token, tenant, store, register, customer, proof.ExpiresAt.AddTicks(1)));
+        Assert.Null(snapshots.Read("lo1." + proof.Token[4..], tenant, store, register, customer, now));
+    }
+
+    [Fact]
     public void Lease_is_checked_at_sale_time_and_preserves_the_entire_terms_set()
     {
         var id = Guid.NewGuid(); var at = DateTime.UtcNow.AddDays(-20); var svc = Service();
@@ -42,6 +64,7 @@ public sealed class PosLoyaltySnapshotTests
             ExclusionsEnabled = true, ExcludedItems = [Guid.NewGuid()], ExcludedCategories = [Guid.NewGuid()], UnitsPerCurrency = 100 };
         var q = svc.Issue(id, id, id, id, null, terms, at)!;
         var got = svc.Read(q.Token, id, id, id, id, at.AddDays(12))!;
+        Assert.Null(got.Identification);
         Assert.Equal(25, got.Terms.TierDiscountPercent); Assert.Equal(100, got.Terms.UnitsPerCurrency);
         Assert.Equal(terms.ExcludedItems, got.Terms.ExcludedItems); Assert.Equal(terms.ExcludedCategories, got.Terms.ExcludedCategories);
         Assert.NotNull(svc.Read(q.Token, id, id, id, id, at.AddDays(14)));

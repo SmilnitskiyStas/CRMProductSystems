@@ -92,7 +92,7 @@ export function BannersSection() {
           <span style={{ fontSize: 24 }}>📣</span>
           <div>
             <h2 style={{ color: "#E8EDF5", fontSize: 15, fontWeight: 700, margin: 0 }}>{t("title")}</h2>
-            <p style={{ color: "#4B5563", fontSize: 12, margin: 0, marginTop: 3 }}>{t("subtitle")}</p>
+            <p style={{ color: "hsl(var(--muted-foreground))", fontSize: 12, margin: 0, marginTop: 3 }}>{t("subtitle")}</p>
           </div>
         </div>
         <Btn icon={<span aria-hidden="true">＋</span>} onClick={() => router.push("/consumer-app/banners/new")}>
@@ -107,11 +107,11 @@ export function BannersSection() {
         labels={{ running: t("tabRunning"), past: t("tabPast"), draft: t("tabDraft") }}
       />
 
-      {isLoading && <div style={{ color: "#4B5563", fontSize: 13 }}>{t("loading")}</div>}
+      {isLoading && <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 13 }}>{t("loading")}</div>}
       {isError && <div style={{ color: "#F87171", fontSize: 13 }}>{t("loadError")}</div>}
 
       {!isLoading && !isError && visibleBanners.length === 0 && (
-        <div style={{ color: "#4B5563", fontSize: 13 }}>{t("emptyHint")}</div>
+        <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 13 }}>{t("emptyHint")}</div>
       )}
 
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 460px), 1fr))", gap: 12 }}>
@@ -159,13 +159,13 @@ export function BannersSection() {
                   {banner.title}
                 </span>
                 </div>
-                <p style={{ color: "#6B7280", fontSize: 12, lineHeight: 1.45, margin: 0, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>
+                <p style={{ color: "var(--text-secondary)", fontSize: 12, lineHeight: 1.45, margin: 0, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>
                   {banner.description}
                 </p>
               </div>
             </div>
 
-            <div style={{ display: "flex", gap: 16, flexWrap: "wrap", color: "#6B7280", fontSize: 12 }}>
+            <div style={{ display: "flex", gap: 16, flexWrap: "wrap", color: "var(--text-secondary)", fontSize: 12 }}>
               <span>{t("locationsCount", { count: banner.locationIds.length })}</span>
               <span>{formatDate(banner.validFrom)} — {formatDate(banner.validUntil)}</span>
               <span>{t("viewCount", { count: banner.viewCount })}</span>
@@ -208,7 +208,7 @@ function AnalyticsPanel({ bannerId }: { bannerId: string }) {
 
   return (
     <div style={{ background: "#111827", border: "1px solid #1F2937", borderRadius: 8, padding: "10px 12px", display: "flex", gap: 20 }}>
-      {isLoading && <span style={{ color: "#4B5563", fontSize: 12 }}>{t("loading")}</span>}
+      {isLoading && <span style={{ color: "hsl(var(--muted-foreground))", fontSize: 12 }}>{t("loading")}</span>}
       {isError && <span style={{ color: "#F87171", fontSize: 12 }}>{t("loadError")}</span>}
       {data && (
         <>
@@ -225,7 +225,7 @@ function AnalyticsStat({ label, value }: { label: string; value: number | string
   return (
     <div>
       <div style={{ color: "#E8EDF5", fontSize: 16, fontWeight: 700 }}>{value}</div>
-      <div style={{ color: "#4B5563", fontSize: 11 }}>{label}</div>
+      <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 11 }}>{label}</div>
     </div>
   );
 }

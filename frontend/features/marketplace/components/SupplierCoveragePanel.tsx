@@ -30,7 +30,7 @@ export function SupplierCoveragePanel({ coverage }: Props) {
       </h2>
 
       {isEmpty ? (
-        <div style={{ color: "#4B5563", fontSize: 13 }}>{t("empty")}</div>
+        <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 13 }}>{t("empty")}</div>
       ) : (
         <div
           style={{
@@ -66,7 +66,7 @@ export function SupplierCoveragePanel({ coverage }: Props) {
                       >
                         {regionLabel(entry.regionCode)}
                       </span>
-                      <span style={{ color: "#6B7280", fontSize: 12 }}>
+                      <span style={{ color: "var(--text-secondary)", fontSize: 12 }}>
                         {terms || t("termsByAgreement")}
                       </span>
                     </div>
@@ -88,7 +88,7 @@ export function SupplierCoveragePanel({ coverage }: Props) {
           )}
 
           {notServed.length > 0 && (
-            <div style={{ color: "#6B7280", fontSize: 12 }}>
+            <div style={{ color: "var(--text-secondary)", fontSize: 12 }}>
               {t("notServed", {
                 regions: notServed.map((code) => regionLabel(code)).join(", "),
               })}

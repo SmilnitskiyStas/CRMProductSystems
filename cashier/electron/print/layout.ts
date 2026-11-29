@@ -62,6 +62,7 @@ export function receiptLines(r: SaleReceipt, cols: number, opts: Pick<ReceiptOpt
   out.push(...wrapText(`Каса №${r.registerNumber ?? '-'}${r.registerName ? ' ' + r.registerName : ''}`, cols));
   if (r.cashierName) out.push(...wrapText(`Касир: ${r.cashierName}`, cols));
   if (r.customerName) out.push(...wrapText(`Клієнт: ${r.customerName}`, cols));
+  if (r.benefit) out.push(...wrapText(`Пільговий код: ${r.benefit.name} (${r.benefit.code})`, cols));
   out.push(fmtDate(r.createdAt));
   const rcpt = r.localReceiptNo && r.localReceiptNo !== r.receiptNumber
     ? `Чек ${r.receiptNumber} (лок. ${r.localReceiptNo})`
@@ -86,16 +87,17 @@ export function receiptLines(r: SaleReceipt, cols: number, opts: Pick<ReceiptOpt
   }
   out.push(sep);
   if (savedKop > 0) out.push(twoCol('Знижка за акціями', '-' + money(savedKop / 100), cols));
+  if (r.benefitDiscountAmount && r.benefitDiscountAmount > 0)
+    out.push(twoCol('Пільгова знижка', '-' + money(r.benefitDiscountAmount), cols));
   out.push(twoCol('РАЗОМ', money(r.subtotal), cols));
   const card = r.paymentType.toLowerCase() === 'card';
   out.push(twoCol(card ? 'Картка' : 'Готівка', money(r.paymentAmount), cols));
   if (!card && r.change > 0) out.push(twoCol('Решта', money(r.change), cols));
   out.push(sep);
-  // loyalty: the server's accrual when known, otherwise a promise for offline receipts
   if (r.loyaltyAccrued !== undefined && r.loyaltyAccrued !== null) {
     out.push(twoCol('Нараховано бонусів', money(r.loyaltyAccrued), cols));
     if (r.loyaltyBalance !== undefined && r.loyaltyBalance !== null) out.push(twoCol('Баланс бонусів', money(r.loyaltyBalance), cols));
-  } else if (r.local && (r.customerName || r.tierName)) {
+  } else if (r.local && (r.loyaltyAccrualPending ?? Boolean(r.customerName || r.tierName))) {
     out.push(...wrapText('Бонуси будуть нараховані після синхронізації', cols));
   }
   if (fiscalized) out.push(...wrapText(`Фіскальний номер: ${r.fiscalNumber}`, cols));

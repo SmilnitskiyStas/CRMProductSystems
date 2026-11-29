@@ -101,13 +101,13 @@ export function StoreSelector() {
           if (!open) (e.currentTarget as HTMLElement).style.borderColor = "#1F2937";
         }}
       >
-        <Store size={14} color="#6B7280" />
+        <Store size={14} color="var(--text-secondary)" />
         <span style={{ fontSize: 13, fontWeight: 600, maxWidth: 160, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
           {label}
         </span>
         <ChevronDown
           size={13}
-          color="#6B7280"
+          color="var(--text-secondary)"
           style={{ transition: "transform 0.15s", transform: open ? "rotate(180deg)" : "none", flexShrink: 0 }}
         />
       </button>
@@ -128,7 +128,7 @@ export function StoreSelector() {
           }}
         >
           <div style={{ padding: "6px 12px 4px", borderBottom: "1px solid #1F2937" }}>
-            <span style={{ color: "#4B5563", fontSize: 11, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.06em" }}>
+            <span style={{ color: "hsl(var(--muted-foreground))", fontSize: 11, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.06em" }}>
               {t("choose")}
             </span>
           </div>
@@ -188,7 +188,7 @@ export function StoreSelector() {
                     border: `1px solid ${checked ? "#3B82F640" : "#1F2937"}`,
                     display: "flex", alignItems: "center", justifyContent: "center",
                   }}>
-                    <Store size={13} color={checked ? "#60A5FA" : "#4B5563"} />
+                    <Store size={13} color={checked ? "#60A5FA" : "hsl(var(--muted-foreground))"} />
                   </div>
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{
@@ -199,7 +199,7 @@ export function StoreSelector() {
                       {store.name}
                     </div>
                     {store.address && (
-                      <div style={{ color: "#4B5563", fontSize: 11, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                      <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 11, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                         {store.address}
                       </div>
                     )}

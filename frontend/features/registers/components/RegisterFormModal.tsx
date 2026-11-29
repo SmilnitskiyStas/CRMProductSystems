@@ -103,7 +103,7 @@ export function RegisterFormModal({
         </select>
       </div>
 
-      {!isEdit && <p style={{ color: "#6B7280", fontSize: 12, margin: "0 0 4px" }}>{t("codeHint")}</p>}
+      {!isEdit && <p style={{ color: "var(--text-secondary)", fontSize: 12, margin: "0 0 4px" }}>{t("codeHint")}</p>}
       {error && <div style={{ color: "#F87171", fontSize: 12, marginTop: 8 }}>{error}</div>}
 
       <div style={{ display: "flex", justifyContent: "flex-end", gap: 10, marginTop: 18 }}>

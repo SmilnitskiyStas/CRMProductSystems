@@ -41,7 +41,7 @@ export function SaleDetailDrawer({ sale, onClose }: Props) {
       render: (item) => (
         <>
           <div style={{ fontWeight: 500 }}>{item.productName}</div>
-          <div style={{ color: "#4B5563", fontSize: 10, fontFamily: "monospace" }}>
+          <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 10, fontFamily: "monospace" }}>
             {item.barcode}
           </div>
         </>
@@ -61,7 +61,7 @@ export function SaleDetailDrawer({ sale, onClose }: Props) {
       key: "discount",
       header: t("headers.discount"),
       render: (item) => (
-        <span style={{ color: item.discountAmount > 0 ? "#fbbf24" : "#4B5563" }}>
+        <span style={{ color: item.discountAmount > 0 ? "#fbbf24" : "hsl(var(--muted-foreground))" }}>
           {item.discountAmount > 0 ? `-${item.discountAmount.toFixed(2)} ₴` : "—"}
         </span>
       ),

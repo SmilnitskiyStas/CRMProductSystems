@@ -23,7 +23,7 @@ const STATUS_COLORS: Record<RuleStatus, { bg: string; color: string }> = {
   draft: { bg: "#1a2233", color: "#9CA3AF" },
   published: { bg: "#1a3a2e", color: "#4ADE80" },
   paused: { bg: "#2a1f08", color: "#FBBF24" },
-  archived: { bg: "#111827", color: "#6B7280" },
+  archived: { bg: "#111827", color: "var(--text-secondary)" },
 };
 
 function formatPeriod(r: RuleListItem, locale: string, t: ReturnType<typeof useTranslations>): string {
@@ -67,7 +67,7 @@ export function RulesList() {
       render: (r) => (
         <div>
           <div style={{ color: "#E8EDF5", fontWeight: 600 }}>{r.name}</div>
-          {r.description && <div style={{ color: "#6B7280", fontSize: 12 }}>{r.description}</div>}
+          {r.description && <div style={{ color: "var(--text-secondary)", fontSize: 12 }}>{r.description}</div>}
         </div>
       ),
     },

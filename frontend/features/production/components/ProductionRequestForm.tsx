@@ -33,8 +33,8 @@ function StockHint({ storeId, itemId, unit }: { storeId: string; itemId: string;
   const t = useTranslations("Dashboard.production.requests.form");
   const { data, isLoading } = useStock({ store_id: storeId, product_id: itemId, pageSize: 100 }, !!storeId);
   const base = { fontSize: 11, marginTop: 2 } as const;
-  if (!storeId) return <div style={{ ...base, color: "#4B5563" }}>{t("stockNeedStore")}</div>;
-  if (isLoading) return <div style={{ ...base, color: "#4B5563" }}>…</div>;
+  if (!storeId) return <div style={{ ...base, color: "hsl(var(--muted-foreground))" }}>{t("stockNeedStore")}</div>;
+  if (isLoading) return <div style={{ ...base, color: "hsl(var(--muted-foreground))" }}>…</div>;
   const batches = (data?.items ?? []).filter((b) => b.quantity > 0);
   const total = batches.reduce((s, b) => s + b.quantity, 0);
   if (total <= 0) return <div style={{ ...base, color: "#F87171" }}>{t("noStock")}</div>;
@@ -195,7 +195,7 @@ export function ProductionRequestForm({ draft, onClose }: Props) {
                     cursor: "pointer",
                   }}
                 >
-                  {p.name} <span style={{ color: "#6B7280" }}>· {p.unit}</span>
+                  {p.name} <span style={{ color: "var(--text-secondary)" }}>· {p.unit}</span>
                 </button>
               ))}
             </div>
@@ -203,7 +203,7 @@ export function ProductionRequestForm({ draft, onClose }: Props) {
         </div>
 
         {lines.length === 0 ? (
-          <div style={{ color: "#4B5563", fontSize: 12 }}>{t("noLines")}</div>
+          <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 12 }}>{t("noLines")}</div>
         ) : (
           <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
             {lines.map((l, i) => (
@@ -223,7 +223,7 @@ export function ProductionRequestForm({ draft, onClose }: Props) {
                   placeholder={t("qty")}
                   style={{ ...reqInputStyle, width: 110 }}
                 />
-                <span style={{ color: "#6B7280", fontSize: 12, width: 36 }}>{l.unit}</span>
+                <span style={{ color: "var(--text-secondary)", fontSize: 12, width: 36 }}>{l.unit}</span>
                 <button
                   type="button"
                   onClick={() => setLines((prev) => prev.filter((_, j) => j !== i))}

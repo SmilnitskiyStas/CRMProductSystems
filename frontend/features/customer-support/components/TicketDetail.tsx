@@ -77,7 +77,7 @@ export function TicketDetail({ ticketId, onClose }: Props) {
 
   return (
     <DetailDrawer isOpen onClose={onClose} title={!isLoading && ticket ? ticket.subject : ""} width={560}>
-        {isLoading && <div style={{ color: "#4B5563", fontSize: 13 }}>{t("loading")}</div>}
+        {isLoading && <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 13 }}>{t("loading")}</div>}
 
         {ticket && (
           <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
@@ -136,7 +136,7 @@ export function TicketDetail({ ticketId, onClose }: Props) {
               </div>
 
               {(!ticket.messages || ticket.messages.length === 0) && (
-                <div style={{ color: "#4B5563", fontSize: 13, marginBottom: 12 }}>{t("noMessages")}</div>
+                <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 13, marginBottom: 12 }}>{t("noMessages")}</div>
               )}
 
               <div style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: 16 }}>
@@ -213,7 +213,7 @@ function MessageItem({
         <span style={{ color: isStaff ? "#93C5FD" : "#CBD5E1", fontSize: 13, fontWeight: 600 }}>
           {isStaff ? staffName : consumerName}
         </span>
-        <span style={{ color: "#4B5563", fontSize: 11, marginLeft: "auto" }}>
+        <span style={{ color: "hsl(var(--muted-foreground))", fontSize: 11, marginLeft: "auto" }}>
           {formatDateTime(message.createdAt, locale)}
         </span>
       </div>

@@ -32,6 +32,7 @@ public interface ILocationService
     Task<GeocodeAddressResult?> GeocodeAddressAsync(string query, CancellationToken ct = default);
 
     Task<List<LocationZoneDto>> GetZonesAsync(Guid locationId, CancellationToken ct = default);
+    Task<List<ZoneStockStatusDto>?> GetZoneStockStatusAsync(Guid locationId, CancellationToken ct = default);
 
     Task<(LocationZoneDto? Zone, string? Error)> CreateZoneAsync(
         Guid locationId, CreateZoneRequest request, CancellationToken ct = default);

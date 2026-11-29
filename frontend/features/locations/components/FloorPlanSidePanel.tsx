@@ -67,7 +67,7 @@ export function FloorPlanSidePanel({
           </div>
         ) : (
           <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-            <p style={{ color: "#6B7280", fontSize: 12, margin: 0, lineHeight: 1.5 }}>
+            <p style={{ color: "var(--text-secondary)", fontSize: 12, margin: 0, lineHeight: 1.5 }}>
               {t("toolsHint")}
             </p>
             <div style={{ display: "flex", gap: 8 }}>
@@ -124,7 +124,7 @@ export function FloorPlanSidePanel({
               </Btn>
             </>
           ) : (
-            <p style={{ color: "#6B7280", fontSize: 12, margin: 0, lineHeight: 1.5 }}>{t("backgroundHint")}</p>
+            <p style={{ color: "var(--text-secondary)", fontSize: 12, margin: 0, lineHeight: 1.5 }}>{t("backgroundHint")}</p>
           )}
         </div>
       </Panel>
@@ -169,7 +169,7 @@ export function FloorPlanSidePanel({
             {t("newZone")}
           </Btn>
           {unplaced.length === 0 ? (
-            <p style={{ color: "#6B7280", fontSize: 12, margin: 0 }}>{t("allZonesPlaced")}</p>
+            <p style={{ color: "var(--text-secondary)", fontSize: 12, margin: 0 }}>{t("allZonesPlaced")}</p>
           ) : (
             unplaced.map((zone) => (
               <button
@@ -221,7 +221,7 @@ export function FloorPlanSidePanel({
             );
           })}
         </div>
-        <p style={{ color: "#4B5563", fontSize: 11, marginTop: 10, marginBottom: 0, lineHeight: 1.5 }}>
+        <p style={{ color: "hsl(var(--muted-foreground))", fontSize: 11, marginTop: 10, marginBottom: 0, lineHeight: 1.5 }}>
           {t("legendHint")}
         </p>
       </Panel>
@@ -229,7 +229,7 @@ export function FloorPlanSidePanel({
       {/* Placed zone statuses */}
       <Panel title={t("placedTitle")}>
         {layout.zones.length === 0 ? (
-          <p style={{ color: "#6B7280", fontSize: 12, margin: 0 }}>—</p>
+          <p style={{ color: "var(--text-secondary)", fontSize: 12, margin: 0 }}>—</p>
         ) : (
           <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
             {layout.zones.map((p) => {

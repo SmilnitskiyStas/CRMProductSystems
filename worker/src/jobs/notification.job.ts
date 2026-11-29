@@ -247,7 +247,7 @@ async function handleExpiryAlert(payload: ExpiryAlertPayload): Promise<void> {
         tenantId: payload.tenantId,
         userId: user.id,
         eventType,
-        payload,
+        payload: { ...payload, productName: metaRes.rows[0]?.product_name },
         outcomes,
       });
     }

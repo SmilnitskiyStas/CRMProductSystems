@@ -3,7 +3,10 @@ import type { OutboxStatus, QueueEntry, QueueSummary, SaleReceipt } from '@share
 /** Wire shape of one queued sale = backend CreateSaleRequest. */
 export interface OutboxPayload {
   shiftId: string;
-  items: { barcode: string; quantity: number }[];
+  items: { barcode: string; quantity: number; priceSnapshot?: string | null }[];
+  expectedTotal?: number;
+  promotionSnapshot?: string;
+  expectedPriceSegments?: { line: number; quantity: number; unitPrice: number; ruleId: string | null; versionId: string | null }[];
   paymentType: 'Cash' | 'Card';
   paymentAmount: number;
   clientTransactionId: string;
@@ -13,6 +16,9 @@ export interface OutboxPayload {
   occurredAt?: string;
   /** Loyalty member attached to the sale (the server accrues bonuses; it may reject an inactive one later). */
   loyaltyMembershipId?: string;
+  loyaltySnapshot?: string;
+  loyaltyIdentificationProof?: string;
+  benefitProof?: string;
   customerId?: string;
 }
 
@@ -48,6 +54,7 @@ export interface OutboxRepo {
 export const BACKOFF_BASE_MS = 5_000;
 export const BACKOFF_MAX_MS = 5 * 60_000;
 export const BATCH_SIZE = 100;
+export const BATCH_BYTE_BUDGET = 8 * 1024 * 1024;
 
 /** Exponential backoff after the Nth failed attempt (1-based): 5s, 10s, 20s ... capped at 5 min. */
 export function backoffDelayMs(attempts: number): number {
@@ -76,7 +83,7 @@ export function classifyBatchItem(item: BatchItemWire | undefined): ItemVerdict 
   if (item.status === 'created' || item.status === 'duplicate') return { action: 'synced', sale: item.sale };
   const code = item.errorStatusCode ?? undefined;
   const msg = item.error ?? '';
-  if (code === 409) return { action: 'rejected', reason: `Зміну закрито/не знайдено або конфлікт залишків. ${msg}`.trim() };
+  if (code === 409) return { action: 'rejected', reason: `Продаж потребує звірки. ${msg}`.trim() };
   if (code === 423) return { action: 'rejected', reason: `Товар із вичерпаним терміном придатності. ${msg}`.trim() };
   if (code !== undefined && code >= 400 && code < 500) return { action: 'rejected', reason: msg || `Відхилено сервером (${code}).` };
   return { action: 'retry', error: msg || (code ? `Помилка сервера (${code}).` : 'Тимчасова помилка.') };
@@ -181,10 +188,15 @@ export class OutboxService {
 
   private due(force: boolean): OutboxRow[] {
     const now = this.deps.now();
-    return this.repo
-      .listByStatus(['pending'])
-      .filter((r) => force || r.nextAttemptAt <= now)
-      .slice(0, BATCH_SIZE);
+    const rows = this.repo.listByStatus(['pending']).filter(r => force || r.nextAttemptAt <= now).slice(0, BATCH_SIZE);
+    const batch: OutboxRow[] = [];
+    let bytes = 64;
+    for (const row of rows) {
+      const size = Buffer.byteLength(JSON.stringify(row.payload), 'utf8') + 64;
+      if (batch.length > 0 && bytes + size > BATCH_BYTE_BUDGET) break;
+      batch.push(row); bytes += size;
+    }
+    return batch;
   }
 
   private async run(force: boolean): Promise<void> {
@@ -196,7 +208,8 @@ export class OutboxService {
 
       let res: BatchResponse;
       try {
-        res = await this.deps.send(batch.map((r) => r.payload));
+        // Old rows also carry their original receipt total after upgrading; do not silently re-price them.
+        res = await this.deps.send(batch.map((r) => ({ ...r.payload, expectedTotal: r.payload.expectedTotal ?? r.receipt.subtotal })));
       } catch (e) {
         res = { kind: 'server', status: 0, message: (e as Error).message };
       }
@@ -223,6 +236,14 @@ export class OutboxService {
       for (const r of batch) {
         const verdict = classifyBatchItem(byId.get(r.clientTransactionId.toLowerCase()));
         if (verdict.action === 'synced') {
+          const wire = verdict.sale as { subtotal?: number; receiptNumber?: string } | null;
+          if (typeof wire?.subtotal === 'number' && Math.abs(wire.subtotal - r.receipt.subtotal) >= 0.005) {
+            // Protect the original receipt even during an incompatible server/client rollout.
+            this.repo.update(r.clientTransactionId, { status: 'rejected',
+              serverReceiptNo: wire.receiptNumber ?? null,
+              lastError: 'Сервер повернув іншу суму. Початковий чек збережено; потрібна звірка.' });
+            continue;
+          }
           const receipt = this.deps.mergeServerSale(r, verdict.sale);
           this.repo.update(r.clientTransactionId, {
             status: 'synced',
@@ -241,7 +262,7 @@ export class OutboxService {
       this.lastError = anyRetry ? 'Частину продажів буде повторно відправлено пізніше.' : null;
       this.emit();
       if (anyRetry) return; // retried items are in backoff: do not spin
-      if (batch.length < BATCH_SIZE) return;
+      // A byte-limited batch can be shorter than BATCH_SIZE while more original receipts remain.
     }
   }
 

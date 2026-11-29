@@ -5,6 +5,7 @@ import { useFocusEffect, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuthStore } from '@/features/auth/store';
 import { terminateSession } from '@/features/auth/session';
+import { logout as revokeSessions } from '@/features/auth/api/authApi';
 import { useActiveTenantStore } from '@/features/tenant/store';
 import { useRetailTheme } from '@/features/theme/RetailThemeProvider';
 import { useChangeConsumerPhone, useConsumerProfile, useConsumerProfileHistory, useUpdateConsumerProfile } from '@/features/consumer-profile/hooks';
@@ -46,6 +47,7 @@ export default function PersonalAccountScreen() {
   const [phoneOpen, setPhoneOpen] = useState(false);
   const [fullName, setFullName] = useState(''); const [email, setEmail] = useState('');
   const [phone, setPhone] = useState(''); const [password, setPassword] = useState('');
+  const [isPasswordVisible, setIsPasswordVisible] = useState(false);
   const displayName = profile.data?.fullName ?? staffUser?.fullName ?? consumerUser?.fullName ?? 'Користувач';
   const displayContact = profile.data?.email || profile.data?.phone || staffUser?.email || consumerUser?.phone || '';
   const totalBalance = (memberships.data ?? []).reduce((sum, item) => sum + item.balance, 0);
@@ -55,7 +57,16 @@ export default function PersonalAccountScreen() {
     if (selectedTenantId) void refetchTier();
   }, [selectedTenantId, refetchTier]));
 
-  function logout() { Alert.alert('Вийти з акаунта?', 'Локальні дані сесії буде очищено.', [{ text: 'Скасувати', style: 'cancel' }, { text: 'Вийти', style: 'destructive', onPress: async () => { setIsLoggingOut(true); await resetActiveTenant(); await terminateSession(); router.replace('/(auth)/select-role'); } }]); }
+  function logout(all = false) {
+    Alert.alert(all ? 'Вийти на всіх пристроях?' : 'Вийти з акаунта?', all ? 'Потрібно буде увійти знову на кожному пристрої.' : 'Сесії на цьому пристрої буде завершено.', [
+      { text: 'Скасувати', style: 'cancel' }, { text: 'Вийти', style: 'destructive', onPress: async () => {
+        setIsLoggingOut(true);
+        try { await revokeSessions(all); }
+        catch { Alert.alert('Локальний вихід', 'Не вдалося підтвердити завершення сесій на сервері.'); }
+        finally { await resetActiveTenant(); await terminateSession(); router.replace('/(auth)/select-role'); }
+      } },
+    ]);
+  }
   function openEdit() { setFullName(profile.data?.fullName ?? displayName); setEmail(profile.data?.email ?? ''); setEditOpen(true); }
 
   return <SafeAreaView className="flex-1 bg-gray-50">
@@ -70,20 +81,21 @@ export default function PersonalAccountScreen() {
       <View className="px-5">
         {consumerUser ? <Section title="Особисті дані"><MenuItem icon="person-outline" iconBg="#ecfdf5" iconColor="#15803d" title="Ім’я та email" subtitle={profile.data?.email ?? 'Email не вказано'} onPress={openEdit} /><Divider /><MenuItem icon="phone-portrait-outline" iconBg="#eff6ff" iconColor="#2563eb" title="Номер телефону" subtitle={profile.data?.phone ?? consumerUser.phone} onPress={() => { setPhone(profile.data?.phone ?? consumerUser.phone); setPhoneOpen(true); }} /></Section> : null}
 
-        <Section title="Покупки та взаємодія"><MenuItem icon="storefront-outline" iconBg="#f0fdf4" iconColor="#16a34a" title="Мої магазини" subtitle="Мережі, торгові точки та бонусні програми" onPress={() => router.push('/(personal)/retailers')} /><Divider /><MenuItem icon="chatbubbles-outline" iconBg="#faf5ff" iconColor="#9333ea" title="Звернення до магазину" subtitle="Поставити питання або переглянути відповідь" onPress={() => router.push('/(personal)/support')} /><Divider /><MenuItem icon="time-outline" iconBg="#fff7ed" iconColor="#ea580c" title="Історія покупок і бонусів" subtitle="Нарахування, списання та відгуки" onPress={() => router.push('/(personal)/history')} /></Section>
+        <Section title="Покупки та взаємодія"><MenuItem icon="storefront-outline" iconBg="#f0fdf4" iconColor="#16a34a" title="Мої мережі" subtitle="Мережі, торгові точки та бонусні програми" onPress={() => router.push('/(personal)/retailers')} /><Divider /><MenuItem icon="chatbubbles-outline" iconBg="#faf5ff" iconColor="#9333ea" title="Звернення до магазину" subtitle="Поставити питання або переглянути відповідь" onPress={() => router.push('/(personal)/support')} /><Divider /><MenuItem icon="time-outline" iconBg="#fff7ed" iconColor="#ea580c" title="Історія покупок і бонусів" subtitle="Нарахування, списання та відгуки" onPress={() => router.push('/(personal)/history')} /></Section>
 
         {workspaceAccessToken ? <Section title="Для працівника"><MenuItem icon="briefcase-outline" iconBg="#eef2ff" iconColor="#4f46e5" title="Робочий простір" subtitle="Залишки, приймання та інші операції" onPress={() => router.replace('/(app)')} right={<View className="rounded-full bg-indigo-50 px-3 py-1.5"><Text className="text-xs font-bold text-indigo-700">Відкрити</Text></View>} /></Section> : null}
 
         {history.data?.items.length ? <Section title="Безпека профілю"><View className="p-4"><View className="flex-row items-center"><Ionicons name="shield-checkmark-outline" size={20} color="#16a34a" /><Text className="ml-2 font-semibold text-gray-900">Останні зміни</Text></View>{history.data.items.slice(0, 3).map((item, index) => <View key={`${item.changedAt}-${index}`} className="mt-3 flex-row items-center justify-between"><Text className="text-sm text-gray-600">{item.fieldName === 'full_name' ? 'Ім’я' : item.fieldName === 'phone' ? 'Телефон' : item.fieldName === 'email' ? 'Email' : item.fieldName}</Text><Text className="text-xs text-gray-400">{new Date(item.changedAt).toLocaleDateString('uk-UA')}</Text></View>)}</View></Section> : null}
 
-        <TouchableOpacity onPress={logout} disabled={isLoggingOut} className="mt-7 flex-row items-center justify-center rounded-2xl border border-red-100 bg-red-50 py-4">{isLoggingOut ? <ActivityIndicator color="#dc2626" /> : <><Ionicons name="log-out-outline" size={20} color="#dc2626" /><Text className="ml-2 font-bold text-red-600">Вийти з акаунта</Text></>}</TouchableOpacity>
+        <TouchableOpacity onPress={() => logout(false)} disabled={isLoggingOut} className="mt-7 flex-row items-center justify-center rounded-2xl border border-red-100 bg-red-50 py-4">{isLoggingOut ? <ActivityIndicator color="#dc2626" /> : <><Ionicons name="log-out-outline" size={20} color="#dc2626" /><Text className="ml-2 font-bold text-red-600">Вийти з акаунта</Text></>}</TouchableOpacity>
+        <TouchableOpacity onPress={() => logout(true)} disabled={isLoggingOut} className="mt-3 items-center py-3"><Text className="font-semibold text-red-600">Вийти на всіх пристроях</Text></TouchableOpacity>
         <Text className="mt-4 text-center text-[11px] text-gray-400">ShelfGuard · персональні дані захищено</Text>
       </View>
     </ScrollView>
 
     <EditSheet visible={editOpen} title="Особисті дані" onClose={() => setEditOpen(false)}><Field label="Ім’я" icon="person-outline"><TextInput value={fullName} onChangeText={setFullName} placeholder="Ваше ім’я" className="flex-1 py-3 text-gray-900" /></Field><Field label="Електронна пошта" icon="mail-outline"><TextInput value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" placeholder="email@example.com" className="flex-1 py-3 text-gray-900" /></Field><TouchableOpacity disabled={updateProfile.isPending || !fullName.trim()} onPress={() => updateProfile.mutate({ fullName: fullName.trim(), email: email.trim() }, { onSuccess: (updated) => { if (consumerUser) setConsumerUser({ ...consumerUser, fullName: updated.fullName }); setEditOpen(false); }, onError: (error) => Alert.alert('Не вдалося зберегти', errorText(error)) })} className="mt-2 items-center rounded-2xl bg-green-600 py-4">{updateProfile.isPending ? <ActivityIndicator color="white" /> : <Text className="font-bold text-white">Зберегти зміни</Text>}</TouchableOpacity></EditSheet>
 
-    <EditSheet visible={phoneOpen} title="Зміна телефону" description="Для безпеки підтвердьте зміну поточним паролем." onClose={() => { setPhoneOpen(false); setPassword(''); }}><Field label="Новий номер" icon="call-outline"><TextInput value={phone} onChangeText={setPhone} keyboardType="phone-pad" placeholder="+380…" className="flex-1 py-3 text-gray-900" /></Field><Field label="Поточний пароль" icon="lock-closed-outline"><TextInput value={password} onChangeText={setPassword} secureTextEntry placeholder="Введіть пароль" className="flex-1 py-3 text-gray-900" /></Field><TouchableOpacity disabled={changePhone.isPending || !phone.trim() || !password} onPress={() => changePhone.mutate({ newPhone: phone.trim(), currentPassword: password }, { onSuccess: (updated) => { if (consumerUser) setConsumerUser({ ...consumerUser, phone: updated.phone }); setPhoneOpen(false); setPassword(''); }, onError: (error) => Alert.alert('Не вдалося змінити номер', errorText(error)) })} className="mt-2 items-center rounded-2xl bg-green-600 py-4">{changePhone.isPending ? <ActivityIndicator color="white" /> : <Text className="font-bold text-white">Підтвердити зміну</Text>}</TouchableOpacity></EditSheet>
+    <EditSheet visible={phoneOpen} title="Зміна телефону" description="Для безпеки підтвердьте зміну поточним паролем." onClose={() => { setPhoneOpen(false); setPassword(''); setIsPasswordVisible(false); }}><Field label="Новий номер" icon="call-outline"><TextInput value={phone} onChangeText={setPhone} keyboardType="phone-pad" placeholder="+380…" className="flex-1 py-3 text-gray-900" /></Field><Field label="Поточний пароль" icon="lock-closed-outline"><TextInput value={password} onChangeText={setPassword} secureTextEntry={!isPasswordVisible} placeholder="Введіть пароль" className="flex-1 py-3 text-gray-900" /><TouchableOpacity accessibilityRole="button" accessibilityLabel={isPasswordVisible ? 'Приховати пароль' : 'Показати пароль'} accessibilityState={{ selected: isPasswordVisible }} onPress={() => setIsPasswordVisible((visible) => !visible)} className="h-11 w-11 items-center justify-center"><Ionicons name={isPasswordVisible ? 'eye-off-outline' : 'eye-outline'} size={22} color="#6b7280" /></TouchableOpacity></Field><TouchableOpacity disabled={changePhone.isPending || !phone.trim() || !password} onPress={() => changePhone.mutate({ newPhone: phone.trim(), currentPassword: password }, { onSuccess: (updated) => { if (consumerUser) setConsumerUser({ ...consumerUser, phone: updated.phone }); setPhoneOpen(false); setPassword(''); setIsPasswordVisible(false); }, onError: (error) => Alert.alert('Не вдалося змінити номер', errorText(error)) })} className="mt-2 items-center rounded-2xl bg-green-600 py-4">{changePhone.isPending ? <ActivityIndicator color="white" /> : <Text className="font-bold text-white">Підтвердити зміну</Text>}</TouchableOpacity></EditSheet>
   </SafeAreaView>;
 }
 

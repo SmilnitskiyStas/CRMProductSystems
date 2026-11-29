@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { useParams, useRouter } from "next/navigation";
+import { useParams } from "next/navigation";
 import { useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Btn } from "@/components/ui/Btn";
@@ -42,6 +42,8 @@ import { productsApi } from "@/features/inventory/api/products";
 import { useProductsByIds } from "@/features/inventory/hooks/useProducts";
 import { ShelfProductModal } from "@/features/locations/components/ShelfProductModal";
 import { ShelfInsightPanel } from "@/features/locations/components/ShelfInsightPanel";
+import { EquipmentPreview } from "@/features/locations/components/EquipmentPreview";
+import { formatCm } from "@/features/locations/lib/equipmentLayout";
 import { ShelfScanPanel, SCAN_STATUS_COLOR } from "@/features/locations/components/ShelfScanPanel";
 
 const DEFAULT_SECTION_W = 200;
@@ -52,7 +54,7 @@ const PLACEMENT_COLUMNS = 4;
 const iconButtonStyle: React.CSSProperties = {
   background: "transparent",
   border: "none",
-  color: "#6B7280",
+  color: "var(--text-secondary)",
   cursor: "pointer",
   padding: 2,
   flexShrink: 0,
@@ -97,8 +99,8 @@ export default function ShelvesPage() {
   const t = useTranslations("Dashboard.locations.shelvesPage");
   const tFloorPlan = useTranslations("Dashboard.locations.floorPlan");
   const tCommon = useTranslations("Common");
+  const tEquipment = useTranslations("Dashboard.locations.equipment");
   const params = useParams<{ id: string; zoneId: string }>();
-  const router = useRouter();
   const locationId = params.id;
   const zoneId = params.zoneId;
 
@@ -321,7 +323,7 @@ export default function ShelvesPage() {
   if (isLoading || !plan) {
     return (
       <PageContainer>
-        <div style={{ color: "#4B5563", fontSize: 13, textAlign: "center" }}>
+        <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 13, textAlign: "center" }}>
           {tCommon("loading")}
         </div>
       </PageContainer>
@@ -346,7 +348,9 @@ export default function ShelvesPage() {
   }
   const sectionLabelOf = (item: ShelfItemPlacement) => {
     const first = planogram[item.shelfId]?.[0];
-    return (first && productNameById.get(first.itemId)) ?? item.label;
+    return (first && productNameById.get(first.itemId)) ?? (item.equipmentCell
+      ? tEquipment("cellLabel", { basket: item.equipmentCell.basketNumber, section: item.equipmentCell.compartmentNumber })
+      : item.label);
   };
 
   const modalItem = modalShelfId ? plan.items.find((i) => i.shelfId === modalShelfId) ?? null : null;
@@ -354,7 +358,7 @@ export default function ShelvesPage() {
 
   return (
     <PageContainer>
-      <BackLink onClick={() => router.back()}>{t("backToPlan")}</BackLink>
+      <BackLink href={`/locations/${locationId}/floor-plan`}>{t("backToPlan")}</BackLink>
       <PageHeader
         title={t("title")}
         subtitle={`${location?.name ?? "…"} / ${zone?.name ?? "…"}`}
@@ -400,6 +404,14 @@ export default function ShelvesPage() {
               {t("actionsTitle")}
             </h3>
             <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+              {plan.equipment ? (
+                <div style={{ fontSize: 12, color: "#E8EDF5", lineHeight: 1.7 }}>
+                  <div>{tEquipment("equipmentSize", { width: formatCm(plan.equipment.widthCm), depth: formatCm(plan.equipment.depthCm) })}</div>
+                  <div>{tEquipment("basketCount", { count: plan.equipment.rows * plan.equipment.columns })}</div>
+                  <div>{tEquipment("sectionCount", { count: plan.items.length })}</div>
+                  <p style={{ margin: "8px 0 0", color: "var(--text-secondary)" }}>{tEquipment("productHint")}</p>
+                </div>
+              ) : <>
               <Btn size="sm" icon={<Plus size={14} />} onClick={handleAddSection}>
                 {t("addSection")}
               </Btn>
@@ -421,6 +433,7 @@ export default function ShelvesPage() {
                   {tFloorPlan("addHeight")}
                 </Btn>
               </div>
+              </>}
             </div>
           </div>
 
@@ -429,12 +442,11 @@ export default function ShelvesPage() {
               {t("sectionsTitle", { count: plan.items.length })}
             </h3>
             {plan.items.length === 0 ? (
-              <p style={{ color: "#6B7280", fontSize: 12, margin: 0 }}>{t("noSections")}</p>
+              <p style={{ color: "var(--text-secondary)", fontSize: 12, margin: 0 }}>{t("noSections")}</p>
             ) : (
               <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                 {plan.items.map((item) => {
                   const entries = planogram[item.shelfId] ?? [];
-                  const productName = entries[0] ? productNameById.get(entries[0].itemId) : undefined;
                   const status = entries[0] ? worstStatus(itemStatusCounts.get(entries[0].itemId)?.counts) : null;
                   const scanSt = scanStatusByShelf.get(item.shelfId);
                   const notPlaced = item.placed === false;
@@ -470,9 +482,9 @@ export default function ShelvesPage() {
                               whiteSpace: "nowrap",
                             }}
                           >
-                            {productName ?? item.label}
+                            {sectionLabelOf(item)}
                             {entries.length > 1 && (
-                              <span style={{ color: "#6B7280" }}> +{entries.length - 1}</span>
+                              <span style={{ color: "var(--text-secondary)" }}> +{entries.length - 1}</span>
                             )}
                           </span>
                         </div>
@@ -495,13 +507,13 @@ export default function ShelvesPage() {
                           >
                             <Link2 size={13} />
                           </button>
-                          <button
+                          {!plan.equipment && <button
                             type="button"
                             onClick={() => handleDeleteSection(item.shelfId)}
                             style={iconButtonStyle}
                           >
                             <Trash2 size={13} />
-                          </button>
+                          </button>}
                         </div>
                       </div>
                       {notPlaced && (
@@ -584,6 +596,7 @@ function ShelfCanvas({
   onRequestLink,
 }: ShelfCanvasProps) {
   const t = useTranslations("Dashboard.locations.shelvesPage");
+  const tEquipment = useTranslations("Dashboard.locations.equipment");
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 4 } })
   );
@@ -618,11 +631,19 @@ function ShelfCanvas({
             width: plan.canvasW,
             height: plan.canvasH,
             background: "#0B0E14",
-            backgroundImage:
+            backgroundImage: plan.equipment ? undefined :
               "linear-gradient(#161B26 1px, transparent 1px), linear-gradient(90deg, #161B26 1px, transparent 1px)",
             backgroundSize: `${grid}px ${grid}px`,
           }}
         >
+          {plan.equipment && (
+            <div style={{ position: "absolute", left: 40, top: 40, width: plan.equipment.widthCm * (plan.equipment.pixelsPerCm ?? 1), height: plan.equipment.depthCm * (plan.equipment.pixelsPerCm ?? 1), pointerEvents: "none" }}>
+              <div style={{ position: "absolute", bottom: "100%", marginBottom: 8, fontSize: 12, color: "#CBD5E1" }}>
+                {tEquipment("equipmentSize", { width: formatCm(plan.equipment.widthCm), depth: formatCm(plan.equipment.depthCm) })}
+              </div>
+              <EquipmentPreview equipment={plan.equipment} showSections={false} />
+            </div>
+          )}
           {plan.items.map((item) => (
             <ShelfItemBox
               key={item.shelfId}
@@ -635,6 +656,7 @@ function ShelfCanvas({
               productUnits={productUnits}
               itemStatusCounts={itemStatusCounts}
               scanStatus={scanStatusByShelf.get(item.shelfId)}
+              fixed={!!plan.equipment}
             />
           ))}
           {plan.items.length === 0 && (
@@ -645,7 +667,7 @@ function ShelfCanvas({
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
-                color: "#4B5563",
+                color: "hsl(var(--muted-foreground))",
                 fontSize: 13,
               }}
             >
@@ -683,6 +705,7 @@ interface ShelfItemBoxProps {
   productUnits: Map<string, string>;
   itemStatusCounts: Map<string, ZoneItemSummary>;
   scanStatus?: ShelfScanItemStatus;
+  fixed?: boolean;
 }
 
 interface PopPos {
@@ -700,9 +723,11 @@ function ShelfItemBox({
   productUnits,
   itemStatusCounts,
   scanStatus,
+  fixed = false,
 }: ShelfItemBoxProps) {
   const t = useTranslations("Dashboard.locations.shelvesPage");
   const tZoneStatus = useTranslations("Dashboard.locations.zoneStatus");
+  const tEquipment = useTranslations("Dashboard.locations.equipment");
   const tOverdue = useTranslations("Dashboard.shelf.stockTable");
   const productName = entries[0] ? productNames.get(entries[0].itemId) : undefined;
   // Worst batch status across all items of the section.
@@ -720,6 +745,7 @@ function ShelfItemBox({
 
   const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({
     id: item.shelfId,
+    disabled: fixed,
   });
 
   // Guards the click handler below against firing right after a real drag (dnd-kit's
@@ -790,7 +816,10 @@ function ShelfItemBox({
       }}
       {...listeners}
       {...attributes}
+      aria-disabled={undefined}
+      tabIndex={0}
       onClick={handleClick}
+      onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); handleClick(); } }}
       onMouseEnter={showPopover}
       onMouseLeave={hidePopoverSoon}
       title={entries.length ? t("clickToChange") : t("clickToAdd")}
@@ -801,10 +830,10 @@ function ShelfItemBox({
         width: item.w,
         height: item.h,
         transform: transform ? `translate(${transform.x}px, ${transform.y}px)` : undefined,
-        background: scanColors ? scanColors.bg : "#1e1b4b",
+        background: scanColors ? scanColors.bg : fixed ? "#16384D" : "#1e1b4b",
         border: `${scanColors ? 2 : 1}px solid ${scanColors ? scanColors.fg : "#4F46E5"}`,
         borderRadius: 8,
-        padding: "10px 12px",
+        padding: fixed && item.h < 70 ? "4px 6px" : "10px 12px",
         cursor: isDragging ? "grabbing" : "pointer",
         zIndex: isDragging ? 50 : 1,
         userSelect: "none",
@@ -827,11 +856,13 @@ function ShelfItemBox({
           paddingRight: status ? 12 : 0,
         }}
       >
-        {productName ?? item.label}
+        {productName ?? (item.equipmentCell ? tEquipment("cellLabel", { basket: item.equipmentCell.basketNumber, section: item.equipmentCell.compartmentNumber }) : item.label)}
         {entries.length > 1 && ` +${entries.length - 1}`}
       </div>
-      <div style={{ color: "#6366f1", fontSize: 10 }}>
-        {item.w} × {item.h}
+      <div style={{ color: "#B8C4D6", fontSize: 10 }}>
+        {item.equipmentCell
+          ? tEquipment("dimensions", { width: formatCm(item.equipmentCell.widthCm), depth: formatCm(item.equipmentCell.depthCm) })
+          : `${item.w} × ${item.h}`}
       </div>
       {scanColors && scanStatus && (
         <div style={{ color: scanColors.fg, fontSize: 10, fontWeight: 700 }}>
@@ -856,7 +887,7 @@ function ShelfItemBox({
       )}
 
       {/* Resize handle */}
-      <div
+      {!fixed && <div
         onPointerDown={startResize}
         style={{
           position: "absolute",
@@ -869,7 +900,7 @@ function ShelfItemBox({
           borderBottom: "2px solid #4F46E5",
           borderBottomRightRadius: 6,
         }}
-      />
+      />}
 
       {/* Hover popover — product detail (stock quantity, nearest expiry, batch-status
           breakdown) when linked; a plain "click to add" hint otherwise. */}
@@ -903,7 +934,7 @@ function ShelfItemBox({
                   >
                     <div style={{ color: "#E8EDF5", fontSize: 12, fontWeight: 600, marginBottom: 4 }}>
                       {productNames.get(e.itemId) ?? "…"}{" "}
-                      <span style={{ color: "#6B7280", fontWeight: 400 }}>
+                      <span style={{ color: "var(--text-secondary)", fontWeight: 400 }}>
                         {t("facingsShort", { n: e.expectedFacings })}
                       </span>
                     </div>
@@ -940,7 +971,7 @@ function ShelfItemBox({
                 );
               })
             ) : (
-              <div style={{ color: "#6B7280", fontSize: 12 }}>{t("clickToAdd")}</div>
+              <div style={{ color: "var(--text-secondary)", fontSize: 12 }}>{t("clickToAdd")}</div>
             )}
           </div>,
           document.body,

@@ -51,7 +51,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
       borderRadius: 12, padding: "18px 20px",
     }}>
       <div style={{
-        color: "#4B5563", fontSize: 11, fontWeight: 600,
+        color: "hsl(var(--muted-foreground))", fontSize: 11, fontWeight: 600,
         textTransform: "uppercase", letterSpacing: "0.05em",
         marginBottom: 14, paddingBottom: 10,
         borderBottom: "1px solid #1F2937",
@@ -66,7 +66,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 function Field({ label, value, mono }: { label: string; value: React.ReactNode; mono?: boolean }) {
   return (
     <div>
-      <div style={{ color: "#4B5563", fontSize: 11, marginBottom: 3 }}>{label}</div>
+      <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 11, marginBottom: 3 }}>{label}</div>
       <div style={{
         color: "#E8EDF5", fontSize: 13, fontWeight: 500,
         fontFamily: mono ? "monospace" : undefined,
@@ -104,7 +104,7 @@ function StatCard({
         {icon}
       </div>
       <div>
-        <div style={{ color: "#4B5563", fontSize: 11, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.05em" }}>
+        <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 11, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.05em" }}>
           {label}
         </div>
         <div style={{ color: "#E8EDF5", fontSize: 18, fontWeight: 700, fontFamily: "monospace", marginTop: 2 }}>
@@ -172,9 +172,9 @@ function PlacementSection({ productId }: { productId: string }) {
   return (
     <Section title={t("placementSectionTitle")}>
       {isLoading ? (
-        <div style={{ color: "#4B5563", fontSize: 12 }}>{t("loading")}</div>
+        <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 12 }}>{t("loading")}</div>
       ) : zones.length === 0 ? (
-        <div style={{ color: "#4B5563", fontSize: 12 }}>{t("empty")}</div>
+        <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 12 }}>{t("empty")}</div>
       ) : (
         <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
           {zones.map((z) => (
@@ -190,7 +190,7 @@ function PlacementSection({ productId }: { productId: string }) {
               }}
             >
               <span>{z.locationName} — {z.zoneName}</span>
-              <ExternalLink size={13} color="#4B5563" />
+              <ExternalLink size={13} color="hsl(var(--muted-foreground))" />
             </Link>
           ))}
         </div>
@@ -344,13 +344,13 @@ export default function ProductPage() {
               <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
                 <Grid>
                   <div>
-                    <div style={{ color: "#4B5563", fontSize: 11, marginBottom: 3 }}>{t("pricePurchase")}</div>
+                    <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 11, marginBottom: 3 }}>{t("pricePurchase")}</div>
                     <div style={{ color: "#E8EDF5", fontSize: 18, fontWeight: 700, fontFamily: "monospace" }}>
                       {product.pricePurchase != null ? `${product.pricePurchase.toLocaleString(intlLocale)} ₴` : "—"}
                     </div>
                   </div>
                   <div>
-                    <div style={{ color: "#4B5563", fontSize: 11, marginBottom: 3 }}>{t("priceRetail")}</div>
+                    <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 11, marginBottom: 3 }}>{t("priceRetail")}</div>
                     <div style={{ color: "#4ADE80", fontSize: 18, fontWeight: 700, fontFamily: "monospace" }}>
                       {product.priceRetail != null ? `${product.priceRetail.toLocaleString(intlLocale)} ₴` : "—"}
                     </div>
@@ -366,7 +366,7 @@ export default function ProductPage() {
             {/* Stock */}
             <Section title={t("sectionStock")}>
               {levels.fromBuffer && (
-                <p style={{ color: "#6B7280", fontSize: 11, margin: "0 0 12px" }}>{t("levelsFromBuffer")}</p>
+                <p style={{ color: "var(--text-secondary)", fontSize: 11, margin: "0 0 12px" }}>{t("levelsFromBuffer")}</p>
               )}
               <Grid>
                 <Field label={t("minStock")} value={<span style={{ fontFamily: "monospace" }}>{levels.minStock}</span>} />
@@ -398,7 +398,7 @@ export default function ProductPage() {
               <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
                 <Field
                   label={t("id")}
-                  value={<span style={{ fontFamily: "monospace", fontSize: 11, color: "#4B5563" }}>{product.id}</span>}
+                  value={<span style={{ fontFamily: "monospace", fontSize: 11, color: "hsl(var(--muted-foreground))" }}>{product.id}</span>}
                 />
                 <Field
                   label={t("createdAt")}

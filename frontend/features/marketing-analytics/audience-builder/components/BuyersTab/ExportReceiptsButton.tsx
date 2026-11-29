@@ -60,7 +60,7 @@ export function ExportReceiptsButton({ filter, canExportPii }: { filter: Audienc
           {isPending ? t("downloading") : t("button")}
         </Btn>
       </div>
-      <span style={{ color: "#4B5563", fontSize: 11, maxWidth: 260, textAlign: "right" }}>{t("hint")}</span>
+      <span style={{ color: "hsl(var(--muted-foreground))", fontSize: 11, maxWidth: 260, textAlign: "right" }}>{t("hint")}</span>
     </div>
   );
 }

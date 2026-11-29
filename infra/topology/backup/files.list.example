@@ -1,0 +1,7 @@
+# Discover actual mountpoints with docker volume inspect before filling these paths.
+/var/lib/docker/volumes/shelfguard_shelfguard_api_uploads/_data
+/var/lib/docker/volumes/shelfguard_shelfguard_api_private_uploads/_data
+/etc/agrusystems
+/etc/nginx
+/etc/wireguard
+# Keep TLS/backup decryption recovery material separately off-server as well.

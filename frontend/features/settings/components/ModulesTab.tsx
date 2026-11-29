@@ -12,7 +12,7 @@ export function ModulesTab() {
 
   if (isLoading) {
     return (
-      <div style={{ color: "#4B5563", fontSize: 13, padding: "16px 0" }}>
+      <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 13, padding: "16px 0" }}>
         {t("loading")}
       </div>
     );
@@ -37,7 +37,7 @@ export function ModulesTab() {
         <h2 style={{ color: "#E8EDF5", fontSize: 16, fontWeight: 600, margin: 0 }}>
           {t("title")}
         </h2>
-        <p style={{ color: "#4B5563", fontSize: 13, marginTop: 6 }}>
+        <p style={{ color: "hsl(var(--muted-foreground))", fontSize: 13, marginTop: 6 }}>
           {t("businessTypePrefix")} <strong style={{ color: "#9CA3AF" }}>{businessTypeLabel}</strong>
           {" — "}{t("businessTypeSuffix")}
         </p>
@@ -96,7 +96,7 @@ export function ModulesTab() {
                       padding: "2px 8px",
                       borderRadius: 4,
                       background: active ? "#052e16" : "#1c1917",
-                      color: active ? "#4ADE80" : "#6B7280",
+                      color: active ? "#4ADE80" : "var(--text-secondary)",
                       fontSize: 11,
                       fontWeight: 600,
                     }}
@@ -104,7 +104,7 @@ export function ModulesTab() {
                     {active ? t("statusActive") : t("statusDisabled")}
                   </span>
                 </div>
-                <p style={{ color: "#4B5563", fontSize: 12, margin: 0, lineHeight: 1.5 }}>
+                <p style={{ color: "hsl(var(--muted-foreground))", fontSize: 12, margin: 0, lineHeight: 1.5 }}>
                   {tCatalog(`${key}.description`)}
                 </p>
               </div>

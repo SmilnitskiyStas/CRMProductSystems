@@ -67,7 +67,6 @@ export interface TableProps<T> {
 
 const thStyle: CSSProperties = {
   padding: "10px 16px",
-  color: "#4B5563",
   fontSize: 11,
   fontWeight: 600,
   textTransform: "uppercase",
@@ -79,7 +78,6 @@ const thStyle: CSSProperties = {
 
 const tdStyle: CSSProperties = {
   padding: "10px 16px",
-  color: "#9CA3AF",
   fontSize: 13,
   borderBottom: "1px solid #1F2937",
   borderRight: "1px solid #1F2937",
@@ -125,7 +123,7 @@ function SortHeaderButton({
         border: "none",
         padding: 0,
         cursor: "pointer",
-        color: active ? "#9CA3AF" : "#4B5563",
+        color: "inherit",
         fontSize: 11,
         fontWeight: 600,
         textTransform: "uppercase",
@@ -179,6 +177,7 @@ export function Table<T>({
         <table
           style={{
             width: "100%",
+            color: "var(--table-foreground)",
             borderCollapse: "collapse",
             ...(minWidth != null ? { minWidth } : null),
           }}
@@ -218,7 +217,7 @@ export function Table<T>({
               <tr>
                 <td
                   colSpan={columnCount}
-                  style={{ padding: "40px 0", textAlign: "center", color: "#4B5563", fontSize: 13 }}
+                  style={{ padding: "40px 0", textAlign: "center", color: "hsl(var(--muted-foreground))", fontSize: 13 }}
                 >
                   {emptyMessage}
                 </td>

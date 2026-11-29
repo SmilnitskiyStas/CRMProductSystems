@@ -8,6 +8,7 @@ public interface IEventRepository
         DateOnly? from, DateOnly? to, Guid[]? storeIds, CancellationToken ct = default);
 
     Task<DemandEvent?> GetByIdAsync(Guid id, CancellationToken ct = default);
+    Task LockForUpdateAsync(Guid id, CancellationToken ct = default);
 
     /// <summary>All events (with coefficients) possibly active on the date for the store.</summary>
     Task<List<DemandEvent>> GetCandidatesForDateAsync(

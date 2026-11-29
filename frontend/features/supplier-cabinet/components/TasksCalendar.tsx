@@ -112,7 +112,7 @@ export function TasksCalendar({ tasks, onAddTask }: Props) {
       {/* Weekday labels */}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: 6, marginBottom: 6 }}>
         {weekdayLabels.map((label) => (
-          <div key={label} style={{ textAlign: "center", color: "#4B5563", fontSize: 11, fontWeight: 600 }}>
+          <div key={label} style={{ textAlign: "center", color: "hsl(var(--muted-foreground))", fontSize: 11, fontWeight: 600 }}>
             {label}
           </div>
         ))}
@@ -146,7 +146,7 @@ export function TasksCalendar({ tasks, onAddTask }: Props) {
                 style={{
                   fontSize: 12,
                   fontWeight: isToday ? 700 : 500,
-                  color: isToday ? "#93C5FD" : cell.inMonth ? "#E8EDF5" : "#6B7280",
+                  color: isToday ? "#93C5FD" : cell.inMonth ? "#E8EDF5" : "var(--text-secondary)",
                 }}
               >
                 {cell.date.getDate()}
@@ -184,7 +184,7 @@ export function TasksCalendar({ tasks, onAddTask }: Props) {
           </div>
 
           {selectedTasks.length === 0 ? (
-            <div style={{ color: "#4B5563", fontSize: 13, padding: "8px 0" }}>
+            <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 13, padding: "8px 0" }}>
               {t("noTasksForDay")}
             </div>
           ) : (
@@ -201,12 +201,12 @@ export function TasksCalendar({ tasks, onAddTask }: Props) {
                 >
                   <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 4, flexWrap: "wrap" }}>
                     <span style={{ color: "#E8EDF5", fontSize: 13, fontWeight: 600 }}>{task.title}</span>
-                    <span style={{ color: "#6B7280", fontSize: 11 }}>{tTaskStatus(task.status)}</span>
+                    <span style={{ color: "var(--text-secondary)", fontSize: 11 }}>{tTaskStatus(task.status)}</span>
                   </div>
                   {task.description && (
-                    <div style={{ color: "#6B7280", fontSize: 12, marginBottom: 4 }}>{task.description}</div>
+                    <div style={{ color: "var(--text-secondary)", fontSize: 12, marginBottom: 4 }}>{task.description}</div>
                   )}
-                  <div style={{ display: "flex", gap: 12, flexWrap: "wrap", color: "#4B5563", fontSize: 11 }}>
+                  <div style={{ display: "flex", gap: 12, flexWrap: "wrap", color: "hsl(var(--muted-foreground))", fontSize: 11 }}>
                     {task.clientTenantName && <span>{t("clientLabel", { name: task.clientTenantName })}</span>}
                     {task.assignedToUserName && <span>{t("assigneeLabel", { name: task.assignedToUserName })}</span>}
                   </div>

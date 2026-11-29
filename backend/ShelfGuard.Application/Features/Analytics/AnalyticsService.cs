@@ -46,6 +46,14 @@ public sealed class AnalyticsService : IAnalyticsService
     public Task<LossesTrendDto> GetLossesTrendAsync(Guid? tenantId, Guid[]? storeIds, DateOnly from, DateOnly to, string groupBy, CancellationToken ct = default)
         => _repo.GetLossesTrendAsync(tenantId, storeIds, from, to, groupBy, ct);
 
+    public Task<IReadOnlyList<PosCustomerCoverageRowDto>> GetPosCustomerCoverageAsync(
+        Guid? tenantId, Guid[]? storeIds, DateOnly from, DateOnly to, CancellationToken ct = default) =>
+        _repo.GetPosCustomerCoverageAsync(tenantId, storeIds, from, to, ct);
+
+    public Task<IReadOnlyList<PosLoyaltySalesRowDto>> GetPosLoyaltySalesAsync(
+        Guid? tenantId, Guid[]? storeIds, DateOnly from, DateOnly to, CancellationToken ct = default) =>
+        _repo.GetPosLoyaltySalesAsync(tenantId, storeIds, from, to, ct);
+
     public Task<PosAnalyticsSummaryDto> GetPosSummaryAsync(Guid? tenantId, Guid? storeId, DateOnly from, DateOnly to, CancellationToken ct = default)
         => _repo.GetPosSummaryAsync(tenantId, AsArray(storeId), from, to, ct);
 

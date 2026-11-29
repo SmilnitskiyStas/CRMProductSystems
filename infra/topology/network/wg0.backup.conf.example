@@ -1,0 +1,16 @@
+[Interface]
+Address = 10.70.0.4/32
+PrivateKey = REPLACE_WITH_BACKUP_PRIVATE_KEY
+ListenPort = 51820
+
+[Peer]
+PublicKey = REPLACE_WITH_APP_PUBLIC_KEY
+Endpoint = APP_PUBLIC_IP:51820
+AllowedIPs = 10.70.0.2/32
+PersistentKeepalive = 25
+
+[Peer]
+PublicKey = REPLACE_WITH_DATA_PUBLIC_KEY
+Endpoint = DATA_PUBLIC_IP:51820
+AllowedIPs = 10.70.0.3/32
+PersistentKeepalive = 25

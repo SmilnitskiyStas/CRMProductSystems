@@ -1,26 +1,22 @@
 import { useEffect, useRef, useState } from 'react';
-
-type IdType = 'phone' | 'card' | 'account';
+import type { LoyaltyIdentifierType } from '@shared/types';
 
 interface Props {
   online: boolean;
   busy: boolean;
   error: string | null;
-  cameraOn: boolean;
   /** Manual entry by phone / card / account number (resolve-identifier). */
-  onResolveIdentifier: (type: IdType, value: string) => void;
-  onToggleCamera: () => void;
+  identifierType: LoyaltyIdentifierType;
+  onIdentifierTypeChange: (type: LoyaltyIdentifierType) => void;
+  onResolveIdentifier: (type: LoyaltyIdentifierType, value: string) => void;
   onClose: () => void;
 }
 
-const LABELS: Record<IdType, string> = { phone: 'Телефон', card: 'Номер картки', account: 'Номер рахунку' };
+const LABELS: Record<LoyaltyIdentifierType, string> = {
+  phone: 'Телефон', card: 'Номер картки застосунку', account: 'Номер рахунку', 'physical-card': 'Фізична картка',
+};
 
-/**
- * "Клієнт" panel: while it is open the NEXT scan (USB wedge or camera) is routed to the loyalty
- * resolve instead of the catalog lookup. Manual entry covers customers who cannot show a QR.
- */
-export function CustomerPanel({ online, busy, error, cameraOn, onResolveIdentifier, onToggleCamera, onClose }: Props) {
-  const [type, setType] = useState<IdType>('phone');
+export function CustomerPanel({ online, busy, error, identifierType, onIdentifierTypeChange, onResolveIdentifier, onClose }: Props) {
   const [value, setValue] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -34,19 +30,15 @@ export function CustomerPanel({ online, busy, error, cameraOn, onResolveIdentifi
 
   const submit = () => {
     if (busy || !online || value.trim().length < 3) return;
-    onResolveIdentifier(type, value);
+    onResolveIdentifier(identifierType, value);
   };
 
   return (
     <div className="border-b border-slate-800 bg-sky-500/10 px-5 py-3">
       <div className="flex flex-wrap items-center gap-3">
-        <span className="font-semibold text-sky-300">Скануйте картку/QR клієнта</span>
-        <span className="text-sm text-slate-400">наступне сканування (сканер або камера) піде на ідентифікацію клієнта</span>
-        <button className="btn-secondary ml-auto px-3 py-1.5 text-sm" onClick={onToggleCamera}>
-          {cameraOn ? 'Камера увімкнена' : 'Сканувати камерою'}
-        </button>
-        <button className="btn-secondary px-3 py-1.5 text-sm" onClick={onClose}>
-          Скасувати (Esc)
+        <span className="font-semibold text-sky-300">Ручний пошук клієнта</span>
+        <button className="btn-secondary ml-auto px-3 py-1.5 text-sm" onClick={onClose}>
+          Закрити (Esc)
         </button>
       </div>
 
@@ -56,8 +48,9 @@ export function CustomerPanel({ online, busy, error, cameraOn, onResolveIdentifi
         </p>
       ) : (
         <div className="mt-2 flex flex-wrap items-center gap-2">
-          <select className="field w-44 py-2 text-base" value={type} onChange={(e) => setType(e.target.value as IdType)}>
-            {(Object.keys(LABELS) as IdType[]).map((k) => (
+          <select className="field w-56 py-2 text-base" aria-label="Спосіб ідентифікації" value={identifierType}
+            onChange={(e) => onIdentifierTypeChange(e.target.value as LoyaltyIdentifierType)}>
+            {(Object.keys(LABELS) as LoyaltyIdentifierType[]).map((k) => (
               <option key={k} value={k}>
                 {LABELS[k]}
               </option>
@@ -66,9 +59,9 @@ export function CustomerPanel({ online, busy, error, cameraOn, onResolveIdentifi
           <input
             ref={inputRef}
             className="field w-64 py-2 text-base"
-            placeholder={type === 'phone' ? '+380…' : 'введіть номер'}
+            placeholder={identifierType === 'phone' ? '+380…' : 'Введіть код або номер'}
             value={value}
-            inputMode="tel"
+            inputMode={identifierType === 'physical-card' ? 'text' : 'tel'}
             onChange={(e) => setValue(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && submit()}
           />

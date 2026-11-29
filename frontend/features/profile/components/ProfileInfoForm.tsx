@@ -31,7 +31,7 @@ const labelStyle: React.CSSProperties = {
 const readonlyInputStyle: React.CSSProperties = {
   ...inputStyle,
   borderColor: "#1F2937",
-  color: "#4B5563",
+  color: "hsl(var(--muted-foreground))",
   cursor: "default",
 };
 

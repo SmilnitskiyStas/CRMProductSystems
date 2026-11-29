@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { isAcceptableCustomerCode, ScanGate } from '@shared/cameraScan';
+import { isAcceptableCheckoutCode, ScanGate } from '@shared/cameraScan';
 import { FrameDecoder } from '../lib/barcodeDecoder';
 import { playTone } from '../lib/beep';
 import { CameraController, type CameraStatus } from '../lib/cameraController';
@@ -9,7 +9,10 @@ export type ScanOutcome =
   | { kind: 'notfound' }
   | { kind: 'noprice'; name: string }
   | { kind: 'customer'; name: string }
-  | { kind: 'customer_error' };
+  | { kind: 'customer_error' }
+  | { kind: 'benefit' }
+  | { kind: 'benefit_error' }
+  | { kind: 'ignored' };
 
 interface Props {
   /** Remembered camera (from config). */
@@ -20,14 +23,12 @@ interface Props {
   onCode: (code: string) => Promise<ScanOutcome>;
   onDeviceChange: (deviceId: string) => void;
   onClose: () => void;
-  /** Customer-scan mode is armed: also decode QR codes (loyalty) and accept free-form payloads. */
-  qrMode?: boolean;
 }
 
 const TICK_MS = 110; // ~9 fps
 const MAX_WIDTH = 640;
 
-export function CameraPanel({ initialDeviceId, paused, onCode, onDeviceChange, onClose, qrMode = false }: Props) {
+export function CameraPanel({ initialDeviceId, paused, onCode, onDeviceChange, onClose }: Props) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const controller = useRef<CameraController | null>(null);
   const [status, setStatus] = useState<CameraStatus>('requesting');
@@ -85,8 +86,8 @@ export function CameraPanel({ initialDeviceId, paused, onCode, onDeviceChange, o
   // Decode loop.
   useEffect(() => {
     if (status !== 'scanning') return;
-    const gate = new ScanGate(undefined, qrMode ? isAcceptableCustomerCode : undefined);
-    const decoder = new FrameDecoder(3, qrMode);
+    const gate = new ScanGate(undefined, isAcceptableCheckoutCode);
+    const decoder = new FrameDecoder(3, true);
     const canvas = document.createElement('canvas');
     const g = canvas.getContext('2d', { willReadFrequently: true });
     let busy = false;
@@ -105,7 +106,8 @@ export function CameraPanel({ initialDeviceId, paused, onCode, onDeviceChange, o
         const accepted = text ? gate.feed(text, performance.now()) : null;
         if (accepted) {
           void onCodeRef.current(accepted).then((outcome) => {
-            if (outcome.kind === 'added' || outcome.kind === 'customer') {
+            if (outcome.kind === 'ignored') return;
+            if (outcome.kind === 'added' || outcome.kind === 'customer' || outcome.kind === 'benefit') {
               playTone('ok');
               showFlash('ok');
             } else {
@@ -119,7 +121,7 @@ export function CameraPanel({ initialDeviceId, paused, onCode, onDeviceChange, o
       }
     }, TICK_MS);
     return () => clearInterval(timer);
-  }, [status, showFlash, qrMode]);
+  }, [status, showFlash]);
 
   const ring = flash === 'ok' ? 'ring-4 ring-emerald-400' : flash === 'error' ? 'ring-4 ring-rose-500' : 'ring-1 ring-slate-700';
 

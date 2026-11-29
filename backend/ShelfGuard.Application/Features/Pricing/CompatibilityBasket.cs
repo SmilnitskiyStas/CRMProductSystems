@@ -18,14 +18,16 @@ public sealed record BasketLoyalty(bool Enabled, bool HasMember, Guid? TierId, d
     IReadOnlyList<Guid> ExcludedItems, IReadOnlyList<Guid> ExcludedCategories);
 public sealed record BasketPricingInput(Guid TenantId, Guid StoreId, DateTimeOffset At, string? TimeZone,
     bool FrozenOfflineBase, IReadOnlyList<BasketPricingLine> Lines, IReadOnlyList<PromotionRuleInput> Rules,
-    BasketLoyalty? Loyalty, int DiscardedRuleDefinitions = 0);
+    BasketLoyalty? Loyalty, int DiscardedRuleDefinitions = 0,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] BasketBenefit? Benefit = null);
 public sealed record BasketPriceSegment(Guid ItemId, decimal Quantity, decimal RetailPrice, decimal Discount,
     decimal FinalPrice, decimal Gross, decimal VatRate, decimal Taxable, decimal Vat,
     Guid? RuleId, Guid? RuleVersionId, string? Label);
 public sealed record BasketRuleApplication(Guid RuleId, Guid VersionId, decimal Units, decimal Discount);
 public sealed record BasketPricingResult(IReadOnlyList<BasketPriceSegment> Segments,
     IReadOnlyList<BasketRuleApplication> Applications, decimal Gross, decimal RedeemedBonus,
-    decimal RedeemedCurrency, decimal Paid, decimal Vat, decimal AccruedBonus);
+    decimal RedeemedCurrency, decimal Paid, decimal Vat, decimal AccruedBonus,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] decimal? BenefitDiscountAmount = null);
 
 public sealed class BasketPricingException(string code) : Exception(code) { public string Code { get; } = code; }
 
@@ -61,29 +63,34 @@ public static class CompatibilityBasket
         var applications = new Dictionary<Guid, (decimal Units, decimal Discount)>();
         var rules = input.Rules.ToDictionary(r => r.Id);
         var eligibleGross = 0m;
+        decimal? benefitAmount = input.Benefit is null ? null : 0m;
         for (var i = 0; i < lines.Length; i++)
         {
             var l = input.Lines[i]; var retail = l.RetailPrice ?? 0;
             // The legacy writer only consumes engine segments when a RULE priced some units.
             // Tier-only engine segments must not replace its legacy stock+tier fallback.
-            if (promo.Lines[i].Segments.Any(s => s.RuleId.HasValue))
-            {
-                foreach (var s in promo.Lines[i].Segments)
-                {
-                    Add(l, s.Quantity, retail - s.UnitPrice, s.UnitPrice, s.RuleId, s.Label);
-                    if (s.RuleId is Guid id)
-                    {
-                        var prior = applications.GetValueOrDefault(id);
-                        applications[id] = (prior.Units + s.Quantity,
-                            prior.Discount + (lines[i].UnitPrice - s.UnitPrice) * s.Quantity);
-                    }
-                }
-            }
-            else
+            IReadOnlyList<PromotionSegment> segmentsBeforeBenefit = promo.Lines[i].Segments;
+            if (!segmentsBeforeBenefit.Any(s => s.RuleId.HasValue))
             {
                 var discount = stockDiscounts[i];
                 if (tier > 0) discount = Math.Min(retail, discount + decimal.Round(retail * tier / 100m, 2, MidpointRounding.ToEven));
-                Add(l, l.Quantity, discount, Math.Max(0, retail - discount), null, null);
+                segmentsBeforeBenefit = [new(l.Quantity, Math.Max(0, retail - discount))];
+            }
+            foreach (var original in segmentsBeforeBenefit)
+            {
+                var s = original;
+                if (input.Benefit is { } benefit)
+                {
+                    s = benefit.Apply(original, retail, stockDiscounts[i], tier, out var amount);
+                    benefitAmount += amount;
+                }
+                Add(l, s.Quantity, retail - s.UnitPrice, s.UnitPrice, s.RuleId, s.Label);
+                if (s.RuleId is Guid id)
+                {
+                    var prior = applications.GetValueOrDefault(id);
+                    applications[id] = (prior.Units + s.Quantity,
+                        prior.Discount + (lines[i].UnitPrice - s.UnitPrice) * s.Quantity);
+                }
             }
         }
         void Add(BasketPricingLine l, decimal qty, decimal discount, decimal price, Guid? rule, string? label)
@@ -110,7 +117,8 @@ public static class CompatibilityBasket
             }
             var accrualBase = loyalty.ExclusionsEnabled && loyalty.ExclusionsForAccrual
                 ? Math.Max(0, eligibleGross - redeemed / loyalty.UnitsPerCurrency) : total - currency;
-            accrued = Money(accrualBase * loyalty.CashbackPercent / 100m * loyalty.UnitsPerCurrency);
+            if (input.Benefit?.AllowBonusAccrual != false)
+                accrued = Money(accrualBase * loyalty.CashbackPercent / 100m * loyalty.UnitsPerCurrency);
             if (accrued < 0) accrued = 0; // legacy does not book nonpositive accrual
         }
         var paid = total - currency;
@@ -119,11 +127,14 @@ public static class CompatibilityBasket
         var vat = PosTaxCalculator.Apply(taxRows, paid);
         segments = segments.Select((s, i) => s with { Taxable = taxRows[i].TaxableAmount!.Value, Vat = taxRows[i].VatAmount!.Value }).ToList();
         return new(segments, applications.OrderBy(a => a.Key).Select(a => new BasketRuleApplication(a.Key,
-            rules[a.Key].VersionId, a.Value.Units, Money(a.Value.Discount))).ToArray(), total, redeemed, currency, paid, vat, accrued);
+            rules[a.Key].VersionId, a.Value.Units, Money(a.Value.Discount))).ToArray(), total, redeemed, currency, paid, vat, accrued, benefitAmount);
     }
 
     private static void Validate(BasketPricingInput input)
     {
+        if (input.Benefit is { DiscountPercent: < 0 or > 100 }) throw new BasketPricingException("invalid_benefit");
+        if (input.Benefit?.AllowBonusRedemption == false && input.Loyalty?.RedeemBonus > 0)
+            throw new BasketPricingException("redemption_not_eligible");
         if (input.Lines.Count is < 1 or > MaxLines || input.Rules.Count > MaxRules) throw new BasketPricingException("limit");
         if (input.DiscardedRuleDefinitions > 0 || input.Rules.Any(r => !PromotionEngine.IsValid(r.Definition)))
             throw new BasketPricingException("invalid_rules");

@@ -100,7 +100,7 @@ export function ChangePasswordForm() {
         {field(t("confirmPasswordLabel"),   confirm, setConfirm, errors.confirm)}
       </div>
 
-      <p style={{ color: "#4B5563", fontSize: 11, margin: "0 0 20px", lineHeight: 1.5 }}>
+      <p style={{ color: "hsl(var(--muted-foreground))", fontSize: 11, margin: "0 0 20px", lineHeight: 1.5 }}>
         {t("footerHint")}
       </p>
 

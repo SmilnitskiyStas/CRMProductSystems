@@ -39,7 +39,7 @@ function CustomerVehicleList({ customer }: { customer: CustomerDto }) {
       </div>
 
       {isLoading ? (
-        <div style={{ color: "#4B5563", fontSize: 12 }}>{tCommon("loading")}</div>
+        <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 12 }}>{tCommon("loading")}</div>
       ) : !vehicles || vehicles.length === 0 ? (
         <div style={{ color: "#374151", fontSize: 12 }}>{t("noVehicles")}</div>
       ) : (
@@ -61,13 +61,13 @@ function CustomerVehicleList({ customer }: { customer: CustomerDto }) {
               <span style={{ color: "#E8EDF5", fontSize: 13, fontWeight: 600 }}>
                 {v.brand} {v.model}
               </span>
-              {v.year && <span style={{ color: "#6B7280", fontSize: 12 }}>{v.year}</span>}
+              {v.year && <span style={{ color: "var(--text-secondary)", fontSize: 12 }}>{v.year}</span>}
               <span style={{ color: "#60A5FA", fontSize: 12, fontWeight: 600 }}>
                 {v.licensePlate}
               </span>
-              {v.vin && <span style={{ color: "#4B5563", fontSize: 11 }}>{t("vin")}: {v.vin}</span>}
+              {v.vin && <span style={{ color: "hsl(var(--muted-foreground))", fontSize: 11 }}>{t("vin")}: {v.vin}</span>}
               {v.mileage != null && (
-                <span style={{ color: "#4B5563", fontSize: 11 }}>
+                <span style={{ color: "hsl(var(--muted-foreground))", fontSize: 11 }}>
                   {v.mileage.toLocaleString(intlLocale)} {t("mileageUnit")}
                 </span>
               )}
@@ -96,7 +96,7 @@ export function CustomerTable() {
   const [expandedId, setExpandedId] = useState<string | null>(null);
 
   if (isLoading) {
-    return <div style={{ padding: "32px", color: "#6B7280", fontSize: 13 }}>{tCommon("loading")}</div>;
+    return <div style={{ padding: "32px", color: "var(--text-secondary)", fontSize: 13 }}>{tCommon("loading")}</div>;
   }
   if (isError) {
     return <div style={{ padding: "32px", color: "#F87171", fontSize: 13 }}>{t("loadError")}</div>;
@@ -113,7 +113,7 @@ export function CustomerTable() {
       header: "",
       render: (customer) =>
         expandedId === customer.id ? <ChevronDown size={14} /> : <ChevronRight size={14} />,
-      cellStyle: { color: "#4B5563" },
+      cellStyle: { color: "hsl(var(--muted-foreground))" },
     },
     {
       key: "name",
@@ -123,7 +123,7 @@ export function CustomerTable() {
         <div>
           <div style={{ color: "#E8EDF5", fontSize: 13, fontWeight: 600 }}>{customer.name}</div>
           {customer.notes && (
-            <div style={{ color: "#4B5563", fontSize: 11, marginTop: 2 }}>{customer.notes}</div>
+            <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 11, marginTop: 2 }}>{customer.notes}</div>
           )}
         </div>
       ),
@@ -153,7 +153,7 @@ export function CustomerTable() {
         >
           <button
             onClick={() => setEditingCustomer(customer)}
-            style={{ background: "transparent", border: "none", color: "#6B7280", cursor: "pointer", padding: "4px 6px" }}
+            style={{ background: "transparent", border: "none", color: "var(--text-secondary)", cursor: "pointer", padding: "4px 6px" }}
             title={t("editTitle")}
           >
             <Pencil size={13} />
@@ -164,7 +164,7 @@ export function CustomerTable() {
                 deleteCustomer.mutate(customer.id);
               }
             }}
-            style={{ background: "transparent", border: "none", color: "#6B7280", cursor: "pointer", padding: "4px 6px" }}
+            style={{ background: "transparent", border: "none", color: "var(--text-secondary)", cursor: "pointer", padding: "4px 6px" }}
             title={t("deleteTitle")}
           >
             <Trash2 size={13} />

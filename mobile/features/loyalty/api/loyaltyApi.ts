@@ -1,6 +1,8 @@
 import { apiClient, personalApiClient } from '@/lib/api-client';
 import type {
   LoyaltyCode,
+  ConsumerPurchase,
+  ConsumerReceipt,
   LoyaltyLedgerEntry,
   LoyaltyMembershipSummary,
   LoyaltyTierProgress,
@@ -40,6 +42,21 @@ export async function getLoyaltyCode(tenantId?: string | null): Promise<LoyaltyC
     params: tenantId ? { tenantId } : undefined,
   });
   return data;
+}
+
+export async function getConsumerReceipt(tenantId: string, purchaseId: string): Promise<ConsumerReceipt> {
+  return (await personalApiClient.get<ConsumerReceipt>(
+    `/consumer/loyalty/${tenantId}/purchases/${purchaseId}`
+  )).data;
+}
+
+export async function getConsumerPurchases(
+  tenantId: string, storeId: string | null, page = 1, pageSize = 50
+): Promise<PagedResult<ConsumerPurchase>> {
+  return (await personalApiClient.get<PagedResult<ConsumerPurchase>>(
+    `/consumer/loyalty/${tenantId}/purchases`,
+    { params: { storeId: storeId ?? undefined, page, pageSize } }
+  )).data;
 }
 
 export async function getLoyaltyHistory(

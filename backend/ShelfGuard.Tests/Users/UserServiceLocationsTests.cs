@@ -42,6 +42,52 @@ public sealed class UserServiceLocationsTests
         _hasher.Hash(Arg.Any<string>()).Returns("hashed");
     }
 
+    [Fact]
+    public async Task InviteAsync_AdminSavesTemplateAndUniqueLocationsWithTheNewUser()
+    {
+        var actor = MakeUser("enterprise_admin");
+        var locationId = Guid.NewGuid();
+        var template = TenantRole.Create(_tenantId, "Production", ["production.view"], actor.Id);
+        var roleId = template.Id;
+        _users.GetByIdAsync(actor.Id, Arg.Any<CancellationToken>()).Returns(actor);
+        _tenantRoles.GetByIdAsync(_tenantId, roleId, Arg.Any<CancellationToken>()).Returns(template);
+        _locations.BelongsToTenantAsync(_tenantId, locationId, Arg.Any<CancellationToken>()).Returns(true);
+
+        var request = new InviteUserRequest("production@example.test", "Production Staff", "staff", StrongPassword,
+            LocationIds: [locationId, locationId], TenantRoleId: roleId);
+        var (user, error) = await _sut.InviteAsync(_tenantId, actor.Id, request, "Inviter");
+
+        Assert.Null(error);
+        Assert.Equal(roleId, Assert.IsType<UserDto>(user).TenantRoleId);
+        Received.InOrder(() =>
+        {
+            _ = _users.AddAsync(Arg.Is<User>(u => u.TenantRoleId == roleId), Arg.Any<CancellationToken>());
+            _ = _userLocations.ReplaceForUserAsync(_tenantId, user!.Id,
+                Arg.Is<IReadOnlyCollection<Guid>>(ids => ids.Count == 1 && ids.Contains(locationId)),
+                actor.Id, Arg.Any<CancellationToken>());
+            _ = _users.SaveChangesAsync(Arg.Any<CancellationToken>());
+        });
+        await _userLocations.DidNotReceive().SaveChangesAsync(Arg.Any<CancellationToken>());
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task InviteAsync_NonAdminCannotGrantLocationsOrTemplates(bool assignLocation)
+    {
+        var actor = MakeUser("store_manager");
+        _users.GetByIdAsync(actor.Id, Arg.Any<CancellationToken>()).Returns(actor);
+        var request = new InviteUserRequest("production@example.test", "Production Staff", "staff", StrongPassword,
+            LocationIds: assignLocation ? [Guid.NewGuid()] : null,
+            TenantRoleId: assignLocation ? null : Guid.NewGuid());
+
+        var (user, error) = await _sut.InviteAsync(_tenantId, actor.Id, request, "Inviter");
+
+        Assert.Null(user);
+        Assert.Contains("do not have permission", error);
+        await _users.DidNotReceive().AddAsync(Arg.Any<User>(), Arg.Any<CancellationToken>());
+    }
+
     // ── InviteAsync / UpdateAsync: StoreId tenant-ownership validation ─────────
 
     [Fact]

@@ -137,7 +137,7 @@ export function ShiftForm(props: Props) {
               <div>
                 <label style={labelStyle}>{t("workersLabel")}</label>
                 {(props as CreateProps).users.length === 0 ? (
-                  <div style={{ color: "#6B7280", fontSize: 12 }}>{t("noWorkers")}</div>
+                  <div style={{ color: "var(--text-secondary)", fontSize: 12 }}>{t("noWorkers")}</div>
                 ) : (
                   <LocationsMultiSelectDropdown
                     locations={(props as CreateProps).users}
@@ -186,7 +186,7 @@ export function ShiftForm(props: Props) {
                 </div>
                 {errors.shiftDate && <p style={{ color: "#EF4444", fontSize: 11, marginTop: 4 }}>{errors.shiftDate}</p>}
                 {userIds.length > 0 && shiftDates.length > 0 && (
-                  <p style={{ color: "#6B7280", fontSize: 11, marginTop: 6 }}>
+                  <p style={{ color: "var(--text-secondary)", fontSize: 11, marginTop: 6 }}>
                     {t("willCreate", { count: userIds.length * shiftDates.length })}
                   </p>
                 )}

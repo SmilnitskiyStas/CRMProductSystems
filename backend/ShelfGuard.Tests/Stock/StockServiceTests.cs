@@ -1,4 +1,6 @@
 using NSubstitute;
+using ShelfGuard.Application.Features.Pricing;
+using ShelfGuard.Application.Features.Promotions;
 using ShelfGuard.Application.Features.Stock;
 using ShelfGuard.Application.Features.Stock.Dtos;
 using ShelfGuard.Domain.Entities;
@@ -17,6 +19,69 @@ public sealed class StockServiceTests
     private readonly Guid _productId = Guid.NewGuid();
 
     public StockServiceTests() => _sut = new StockService(_repo);
+
+    [Fact]
+    public async Task StockPageUsesThePriceOfEachBatchStoreAndLooksUpRepeatedItemsOnce()
+    {
+        var otherStore = Guid.NewGuid();
+        var item = new Item { Id = _productId, TenantId = _tenantId, PriceRetail = 50m };
+        ProductStock Batch(Guid storeId) => new()
+        {
+            TenantId = _tenantId, StoreId = storeId, ProductId = item.Id, Product = item,
+        };
+        _repo.GetPagedAsync(null, null, null, null, null, null, null, 1, 50, null, null, null, default)
+            .Returns((new List<ProductStock> { Batch(_storeId), Batch(otherStore), Batch(_storeId) }, 3));
+        var resolver = Substitute.For<IPosBasePriceResolver>();
+        resolver.IsEnabled(_tenantId, _storeId).Returns(true);
+        resolver.ResolveAvailableAsync(_tenantId, _storeId, Arg.Any<DateTime>(),
+                Arg.Is<IReadOnlyList<PosBasePriceItem>>(items => items.Count == 1 && items[0].ItemId == item.Id),
+                Arg.Any<CancellationToken>())
+            .Returns(new Dictionary<Guid, PosBasePriceDecision>
+            {
+                [item.Id] = new(item.Id, "test", "planned_price_list", 65m, 20m,
+                    null, null, null, null, DateTime.UtcNow, null),
+            });
+        var service = new StockService(_repo, new StoreRetailPrices(resolver));
+
+        var page = await service.GetPagedAsync(null, null, null, null, null, null, null, 1, 50);
+
+        Assert.Equal(new decimal?[] { 65m, 50m, 65m }, page.Items.Select(row => row.StoreRetailPrice));
+        Assert.All(page.Items, row => Assert.Equal(50m, row.PriceRetail));
+        await resolver.Received(1).ResolveAvailableAsync(_tenantId, _storeId, Arg.Any<DateTime>(),
+            Arg.Any<IReadOnlyList<PosBasePriceItem>>(), Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task StockShowsOnlyCurrentUnitPromotionsApplicableToTheBatchStore()
+    {
+        var another = Guid.NewGuid();
+        var item = new Item { Id = _productId, TenantId = _tenantId, PriceRetail = 50m };
+        ProductStock Batch(Guid storeId) => new()
+        {
+            TenantId = _tenantId, StoreId = storeId, ProductId = item.Id, Product = item,
+        };
+        _repo.GetPagedAsync(null, null, null, null, null, null, null, 1, 50, null, null, null, default)
+            .Returns((new List<ProductStock> { Batch(_storeId), Batch(another) }, 2));
+        var repo = Substitute.For<IPromotionRuleRepository>();
+        var now = DateTimeOffset.UtcNow;
+        PublishedPromotionRuleRow Rule(decimal value, DateTimeOffset from) =>
+            new(Guid.NewGuid(), "Promo", now.UtcDateTime, Guid.NewGuid(),
+                PromotionDefinitionJson.Serialize(new()
+                {
+                    Type = PromotionRuleTypes.FixedPrice,
+                    Targets = new() { ItemIds = [item.Id] },
+                    Scope = new() { StoreIds = [_storeId], ValidFrom = from },
+                    Params = new() { Price = value },
+                }));
+        repo.GetPublishedAsync(_tenantId, Arg.Any<CancellationToken>())
+            .Returns(new[] { Rule(40m, now.AddHours(-1)), Rule(30m, now.AddHours(1)) });
+        var service = new StockService(_repo, new StoreRetailPrices(Substitute.For<IPosBasePriceResolver>()), repo);
+
+        var page = await service.GetPagedAsync(null, null, null, null, null, null, null, 1, 50);
+
+        Assert.Equal(40m, page.Items[0].StoreDiscountedPrice);
+        Assert.Null(page.Items[1].StoreDiscountedPrice);
+    }
 
     // ── Create ─────────────────────────────────────────────────────────────
 

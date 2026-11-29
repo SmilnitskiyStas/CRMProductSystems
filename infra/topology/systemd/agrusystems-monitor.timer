@@ -1,0 +1,8 @@
+[Unit]
+Description=Check private infrastructure health every minute
+[Timer]
+OnBootSec=5min
+OnUnitActiveSec=1min
+Unit=agrusystems-monitor.service
+[Install]
+WantedBy=timers.target

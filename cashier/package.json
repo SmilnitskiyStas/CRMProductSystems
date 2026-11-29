@@ -1,7 +1,7 @@
 {
   "name": "shelfguard-cashier",
   "productName": "ShelfGuard Cashier",
-  "version": "0.1.0",
+  "version": "0.3.0",
   "description": "ShelfGuard Cashier - desktop POS terminal",
   "author": "ShelfGuard",
   "private": true,

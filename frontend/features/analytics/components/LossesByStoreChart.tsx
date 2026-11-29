@@ -67,7 +67,7 @@ export function LossesByStoreChart({ data, onStoreClick, selectedStoreId }: Prop
             interval={0}
           />
           <YAxis
-            tick={{ fill: "#4B5563", fontSize: 11 }}
+            tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 11 }}
             axisLine={false}
             tickLine={false}
             tickFormatter={(v) => v.toLocaleString(intlLocale)}

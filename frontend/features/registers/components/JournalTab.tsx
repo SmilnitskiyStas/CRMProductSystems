@@ -47,7 +47,7 @@ export function JournalTab({ storeId }: { storeId?: string }) {
   const totalPages = (total?: number) => Math.max(1, Math.ceil((total ?? 0) / PAGE_SIZE));
 
   if (registers.length === 0) {
-    return <p style={{ color: "#6B7280", fontSize: 13 }}>{t("noRegisters")}</p>;
+    return <p style={{ color: "var(--text-secondary)", fontSize: 13 }}>{t("noRegisters")}</p>;
   }
 
   return (

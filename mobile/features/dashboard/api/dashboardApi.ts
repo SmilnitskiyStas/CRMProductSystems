@@ -28,6 +28,16 @@ interface MovementPageWire {
   pageSize: number;
 }
 
+function signedQuantity(item: MovementWire): number {
+  if (item.quantityBefore != null && item.quantityAfter != null) {
+    return Math.round((item.quantityAfter - item.quantityBefore) * 100) / 100;
+  }
+  if (item.quantity < 0) return item.quantity;
+  if (item.toStoreId && !item.fromStoreId) return Math.abs(item.quantity);
+  if (item.fromStoreId && !item.toStoreId) return -Math.abs(item.quantity);
+  return (item.movementType === 'receipt' || item.movementType === 'adjustment' ? 1 : -1) * Math.abs(item.quantity);
+}
+
 export async function getStockSummary(locationId?: string): Promise<DashboardStats> {
   const { data } = await apiClient.get<DashboardStats>('/stock/summary', {
     params: { store_id: locationId },
@@ -53,6 +63,8 @@ export async function getRecentMovements(limit = 5, locationId?: string): Promis
     ...data,
     items: data.items.map((item) => ({
       ...item,
+      // Mobile lists/details display signed quantities; the API stores movement magnitude.
+      quantity: signedQuantity(item),
       fromLocationId: item.fromStoreId,
       fromLocationName: item.fromStoreName,
       toLocationId: item.toStoreId,

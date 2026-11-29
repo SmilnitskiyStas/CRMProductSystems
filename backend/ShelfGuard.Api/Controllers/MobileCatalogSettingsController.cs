@@ -10,7 +10,7 @@ using ShelfGuard.Infrastructure.Data;
 namespace ShelfGuard.Api.Controllers;
 
 [ApiController]
-[Authorize(Policy = AppPolicies.ConsumerAppManageOrCapability)]
+[Authorize]
 [Route("api/mobile-catalog-settings")]
 [RequireModule("mobile_app")] // TASK-674: "Застосунок" admin section
 public sealed class MobileCatalogSettingsController : ControllerBase
@@ -18,6 +18,21 @@ public sealed class MobileCatalogSettingsController : ControllerBase
     private readonly AppDbContext _db; private readonly ITenantContext _tenant; private readonly IWebHostEnvironment _environment;
     public MobileCatalogSettingsController(AppDbContext db, ITenantContext tenant, IWebHostEnvironment environment) { _db = db; _tenant = tenant; _environment = environment; }
 
+    [HttpGet("analytics-content")]
+    [RequireAnalyticsReport(AnalyticsReport.MobileApp)]
+    public async Task<IActionResult> AnalyticsContent([FromServices] TenantAnalyticsAccess access, CancellationToken ct)
+    {
+        var scope = (await access.GetScopeAsync(ct))!;
+        var rows = await _db.MobileCatalogSettings.AsNoTracking().Include(x => x.Locations)
+            .Where(x => x.TenantId == scope.TenantId && x.Status != MobileCatalogPublicationStatus.Draft)
+            .OrderByDescending(x => x.CreatedAt).ToListAsync(ct);
+        return Ok(rows.Select(row => (Row: row, Locations: row.Locations.Select(location => location.LocationId).ToArray()))
+            .Where(item => scope.CanReadAnalyticsContent(item.Locations))
+            .Select(item => new AnalyticsContentItem(item.Row.Id, item.Row.Title, EffectiveStatus(item.Row),
+                scope.AnalyticsContentLocations(item.Locations))));
+    }
+
+    [Authorize(Policy = AppPolicies.ConsumerAppManageOrCapability)]
     [HttpGet]
     public async Task<IActionResult> List(CancellationToken ct)
     {
@@ -27,12 +42,14 @@ public sealed class MobileCatalogSettingsController : ControllerBase
         return Ok(rows.Select(ToDto));
     }
 
+    [Authorize(Policy = AppPolicies.ConsumerAppManageOrCapability)]
     [HttpGet("{id:guid}")]
     public async Task<IActionResult> Get(Guid id, CancellationToken ct)
     {
         var row = await Load(id, true, ct); return row is null ? NotFound() : Ok(ToDto(row));
     }
 
+    [Authorize(Policy = AppPolicies.ConsumerAppManageOrCapability)]
     [HttpPost]
     public async Task<IActionResult> Create([FromBody] SaveMobileCatalogRequest request, CancellationToken ct)
     {
@@ -42,6 +59,7 @@ public sealed class MobileCatalogSettingsController : ControllerBase
         return CreatedAtAction(nameof(Get), new { id = entity.Id }, ToDto(await Load(entity.Id, true, ct) ?? entity));
     }
 
+    [Authorize(Policy = AppPolicies.ConsumerAppManageOrCapability)]
     [HttpPut("{id:guid}")]
     public async Task<IActionResult> Update(Guid id, [FromBody] SaveMobileCatalogRequest request, CancellationToken ct)
     {
@@ -104,6 +122,7 @@ public sealed class MobileCatalogSettingsController : ControllerBase
         return Ok(ToDto(await Load(entity.Id, true, ct) ?? entity));
     }
 
+    [Authorize(Policy = AppPolicies.ConsumerAppManageOrCapability)]
     [HttpPost("{id:guid}/publish")]
     public async Task<IActionResult> Publish(Guid id, CancellationToken ct)
     {
@@ -114,6 +133,7 @@ public sealed class MobileCatalogSettingsController : ControllerBase
         await _db.SaveChangesAsync(ct); return Ok(ToDto(entity));
     }
 
+    [Authorize(Policy = AppPolicies.ConsumerAppManageOrCapability)]
     [HttpPost("{id:guid}/archive")]
     public async Task<IActionResult> Archive(Guid id, CancellationToken ct)
     {
@@ -122,6 +142,7 @@ public sealed class MobileCatalogSettingsController : ControllerBase
         await _db.SaveChangesAsync(ct); return Ok(ToDto(entity));
     }
 
+    [Authorize(Policy = AppPolicies.ConsumerAppManageOrCapability)]
     [HttpPost("{id:guid}/duplicate")]
     public async Task<IActionResult> Duplicate(Guid id, CancellationToken ct)
     {
@@ -130,9 +151,11 @@ public sealed class MobileCatalogSettingsController : ControllerBase
         await _db.MobileCatalogSettings.AddAsync(copy, ct); await _db.SaveChangesAsync(ct); return Ok(ToDto(copy));
     }
 
+    [RequireAnalyticsReport(AnalyticsReport.MobileApp)]
     [HttpGet("{id:guid}/analytics")]
     public async Task<IActionResult> Analytics(
         Guid id,
+        [FromServices] TenantAnalyticsAccess access,
         [FromQuery] DateTime? from = null,
         [FromQuery] DateTime? to = null,
         [FromQuery] Guid[]? storeIds = null,
@@ -145,6 +168,8 @@ public sealed class MobileCatalogSettingsController : ControllerBase
         var requestedStores = storeIds?.Distinct().ToArray() ?? [];
         var catalogStores = catalog.Locations.Select(x => x.LocationId).Distinct().ToArray();
         var selectedStores = requestedStores.Length == 0 ? catalogStores : requestedStores.Intersect(catalogStores).ToArray();
+        if (!(await access.GetScopeAsync(ct))!.CanReadAnalyticsContent(catalogStores))
+            return NotFound();
         var eventQuery = _db.MobileCatalogEvents.AsNoTracking().Where(x => x.TenantId == catalog.TenantId && x.CatalogId == id);
         if (fromUtc.HasValue) eventQuery = eventQuery.Where(x => x.OccurredAt >= fromUtc.Value);
         if (toExclusive.HasValue) eventQuery = eventQuery.Where(x => x.OccurredAt < toExclusive.Value);
@@ -222,6 +247,7 @@ public sealed class MobileCatalogSettingsController : ControllerBase
         return Ok(new CatalogAnalyticsDto(id, catalogViews, uniqueUsers, events.Count(x => x.EventType == MobileCatalogEventType.ProductView), events.Count(x => x.EventType == MobileCatalogEventType.ProductScan), totalPurchases, attributed.Sum(x => x.Revenue), catalogViews == 0 ? 0 : Math.Round(totalPurchases / catalogViews * 100, 2), productRows, daily, stores, audience, ConsumerOfferAttributionPolicy.Describe()));
     }
 
+    [Authorize(Policy = AppPolicies.ConsumerAppManageOrCapability)]
     [HttpPost("{id:guid}/banner")]
     public async Task<IActionResult> UploadBanner(Guid id, IFormFile file, CancellationToken ct)
     {

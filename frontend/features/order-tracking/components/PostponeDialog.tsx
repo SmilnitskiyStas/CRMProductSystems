@@ -44,7 +44,7 @@ export function PostponeDialog({ order, onClose }: { order: TrackedOrder; onClos
 
   return (
     <Modal title={t("title")} width={460} onClose={() => !postpone.isPending && onClose()}>
-        <p style={{ color: "#6B7280", fontSize: 13, margin: "0 0 16px" }}>{t("body")}</p>
+        <p style={{ color: "var(--text-secondary)", fontSize: 13, margin: "0 0 16px" }}>{t("body")}</p>
 
         <label style={labelStyle}>{t("newDate")}</label>
         <input

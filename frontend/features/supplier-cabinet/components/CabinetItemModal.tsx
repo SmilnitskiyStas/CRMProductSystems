@@ -194,7 +194,7 @@ export function CabinetItemModal({ item, onClose }: Props) {
               onChange={setPlatformCategory}
               placeholder={t("platformCategoryPlaceholder")}
             />
-            <p style={{ color: "#4B5563", fontSize: 11, marginTop: 6, marginBottom: 0 }}>
+            <p style={{ color: "hsl(var(--muted-foreground))", fontSize: 11, marginTop: 6, marginBottom: 0 }}>
               {t("platformCategoryHint")}
             </p>
           </div>

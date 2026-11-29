@@ -136,7 +136,7 @@ function WriteOffDetail({ w, onViewAnalytics }: { w: WriteOffDto; onViewAnalytic
         <DrawerField
           label={t("documentId")}
           value={
-            <span style={{ fontFamily: "monospace", fontSize: 12, color: "#4B5563" }}>
+            <span style={{ fontFamily: "monospace", fontSize: 12, color: "hsl(var(--muted-foreground))" }}>
               {w.id}
             </span>
           }
@@ -145,7 +145,7 @@ function WriteOffDetail({ w, onViewAnalytics }: { w: WriteOffDto; onViewAnalytic
 
       <DrawerSection title={t("itemsSection", { count: w.items.length })}>
         {w.items.length === 0 ? (
-          <div style={{ color: "#4B5563", fontSize: 13 }}>{t("noItems")}</div>
+          <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 13 }}>{t("noItems")}</div>
         ) : (
           <div
             style={{
@@ -170,7 +170,7 @@ function WriteOffDetail({ w, onViewAnalytics }: { w: WriteOffDto; onViewAnalytic
                       key={h}
                       style={{
                         padding: "7px 10px",
-                        color: "#4B5563",
+                        color: "hsl(var(--muted-foreground))",
                         fontWeight: 600,
                         textTransform: "uppercase",
                         fontSize: 10,
@@ -217,7 +217,7 @@ function WriteOffDetail({ w, onViewAnalytics }: { w: WriteOffDto; onViewAnalytic
                     <td
                       style={{
                         padding: "7px 10px",
-                        color: "#4B5563",
+                        color: "hsl(var(--muted-foreground))",
                         fontFamily: "monospace",
                         fontSize: 11,
                         borderBottom: "1px solid #1F2937",
@@ -516,7 +516,7 @@ function WriteOffsPageContent() {
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
         <div>
           <h1 style={{ color: "#E8EDF5", fontSize: 22, fontWeight: 700, margin: 0 }}>{t("title")}</h1>
-          <p style={{ color: "#4B5563", fontSize: 13, marginTop: 6, marginBottom: 0 }}>
+          <p style={{ color: "hsl(var(--muted-foreground))", fontSize: 13, marginTop: 6, marginBottom: 0 }}>
             {tPage("subtitle")}
           </p>
         </div>
@@ -544,7 +544,7 @@ function WriteOffsPageContent() {
                   background: "transparent",
                   border: "none",
                   borderBottom: active ? "2px solid #3B82F6" : "2px solid transparent",
-                  color: active ? "#60A5FA" : "#6B7280",
+                  color: active ? "#60A5FA" : "var(--text-secondary)",
                   fontSize: 13,
                   fontWeight: active ? 600 : 400,
                   padding: "8px 14px",

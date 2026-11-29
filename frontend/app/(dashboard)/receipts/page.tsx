@@ -69,7 +69,7 @@ function ReceiptDetail({ r }: { r: ReceiptDto }) {
         <DrawerField
           label={t("documentId")}
           value={
-            <span style={{ fontFamily: "monospace", fontSize: 12, color: "#4B5563" }}>
+            <span style={{ fontFamily: "monospace", fontSize: 12, color: "hsl(var(--muted-foreground))" }}>
               {r.id}
             </span>
           }
@@ -78,7 +78,7 @@ function ReceiptDetail({ r }: { r: ReceiptDto }) {
 
       <DrawerSection title={t("itemsSection", { count: r.items.length })}>
         {r.items.length === 0 ? (
-          <div style={{ color: "#4B5563", fontSize: 13 }}>{t("noItems")}</div>
+          <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 13 }}>{t("noItems")}</div>
         ) : (
           <div style={{ border: "1px solid #1F2937", borderRadius: 8, overflow: "hidden" }}>
             <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 12 }}>
@@ -95,7 +95,7 @@ function ReceiptDetail({ r }: { r: ReceiptDto }) {
                       key={h}
                       style={{
                         padding: "7px 10px",
-                        color: "#4B5563",
+                        color: "hsl(var(--muted-foreground))",
                         fontWeight: 600,
                         textTransform: "uppercase",
                         fontSize: 10,
@@ -128,7 +128,7 @@ function ReceiptDetail({ r }: { r: ReceiptDto }) {
                     <td
                       style={{
                         padding: "7px 10px",
-                        color: "#4B5563",
+                        color: "hsl(var(--muted-foreground))",
                         fontFamily: "monospace",
                         fontSize: 11,
                         borderBottom: "1px solid #1F2937",
@@ -266,7 +266,7 @@ export default function ReceiptsPage() {
     {
       key: "id",
       header: tPage("headers.id"),
-      cellStyle: { fontFamily: "monospace", fontSize: 11, color: "#4B5563" },
+      cellStyle: { fontFamily: "monospace", fontSize: 11, color: "hsl(var(--muted-foreground))" },
       render: (r) => `${r.id.slice(0, 8)}…`,
     },
     {
@@ -337,7 +337,7 @@ export default function ReceiptsPage() {
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
         <div>
           <h1 style={{ color: "#E8EDF5", fontSize: 22, fontWeight: 700, margin: 0 }}>{t("title")}</h1>
-          <p style={{ color: "#4B5563", fontSize: 13, marginTop: 6, marginBottom: 0 }}>
+          <p style={{ color: "hsl(var(--muted-foreground))", fontSize: 13, marginTop: 6, marginBottom: 0 }}>
             {tPage("subtitle")}
           </p>
         </div>
@@ -359,7 +359,7 @@ export default function ReceiptsPage() {
                   background: "transparent",
                   border: "none",
                   borderBottom: active ? "2px solid #3B82F6" : "2px solid transparent",
-                  color: active ? "#60A5FA" : "#6B7280",
+                  color: active ? "#60A5FA" : "var(--text-secondary)",
                   fontSize: 13,
                   fontWeight: active ? 600 : 400,
                   padding: "8px 14px",

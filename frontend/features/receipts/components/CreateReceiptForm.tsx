@@ -57,13 +57,13 @@ const labelStyle: React.CSSProperties = {
 
 const miniLabelStyle: React.CSSProperties = {
   display: "block",
-  color: "#6B7280",
+  color: "var(--text-secondary)",
   fontSize: 10,
   marginBottom: 3,
 };
 
 const emptyHintStyle: React.CSSProperties = {
-  color: "#4B5563",
+  color: "hsl(var(--muted-foreground))",
   fontSize: 12,
   padding: "10px 4px",
 };
@@ -89,7 +89,7 @@ const badgeStyle: React.CSSProperties = {
   background: "#111827",
   border: "1px solid #1F2937",
   borderRadius: 20,
-  color: "#6B7280",
+  color: "var(--text-secondary)",
   fontSize: 11,
   fontWeight: 600,
   padding: "3px 8px",
@@ -106,7 +106,7 @@ const selectedRowStyle: React.CSSProperties = {
 const removeBtnStyle: React.CSSProperties = {
   background: "transparent",
   border: "none",
-  color: "#6B7280",
+  color: "var(--text-secondary)",
   fontSize: 18,
   lineHeight: 1,
   cursor: "pointer",
@@ -351,7 +351,7 @@ export function CreateReceiptForm({ onSuccess, onCancel }: Props) {
                       {p.name}
                     </div>
                     {p.barcode && (
-                      <div style={{ color: "#4B5563", fontSize: 11, marginTop: 2 }}>
+                      <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 11, marginTop: 2 }}>
                         {p.barcode}
                       </div>
                     )}
@@ -386,7 +386,7 @@ export function CreateReceiptForm({ onSuccess, onCancel }: Props) {
                       {r.productName}
                     </div>
                     {r.productBarcode && (
-                      <div style={{ color: "#4B5563", fontSize: 11, marginTop: 2 }}>
+                      <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 11, marginTop: 2 }}>
                         {r.productBarcode}
                       </div>
                     )}

@@ -18,10 +18,11 @@ export function ReceiptItemRow({ item, onPress }: Props) {
           {item.productName}
         </Text>
         <Text className="text-xs text-gray-500 mt-0.5">
-          {item.quantityReceived ?? 0} / {item.quantityOrdered}
+          {item.quantityReceived ?? 0} / {item.quantityOrdered} {item.unit ?? 'од.'}
           {item.batchNumber ? ` · партія ${item.batchNumber}` : ''}
           {item.expiryDate ? ` · до ${item.expiryDate}` : ''}
         </Text>
+        <Text className="text-xs text-gray-500">Закупівельна ціна: {item.pricePurchase ?? 'не вказана'}</Text>
       </View>
       {item.isProcessed ? (
         <Ionicons name="checkmark-circle" size={22} color="#16a34a" />

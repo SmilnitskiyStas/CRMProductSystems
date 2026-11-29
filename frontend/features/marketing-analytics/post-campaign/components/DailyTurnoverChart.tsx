@@ -36,18 +36,18 @@ export function DailyTurnoverChart({ data, isLoading }: Props) {
   return (
     <div style={{ background: "#0D1117", border: "1px solid #1F2937", borderRadius: 10, padding: "16px 16px 8px" }}>
       <div style={{ color: "#E8EDF5", fontSize: 14, fontWeight: 600, marginBottom: 4 }}>{t("title")}</div>
-      <div style={{ color: "#6B7280", fontSize: 11.5, marginBottom: 12 }}>{t("subtitle")}</div>
+      <div style={{ color: "var(--text-secondary)", fontSize: 11.5, marginBottom: 12 }}>{t("subtitle")}</div>
 
       {isLoading || !data ? (
-        <div style={{ color: "#4B5563", fontSize: 13, padding: "24px 0", textAlign: "center" }}>{tCommon("loading")}</div>
+        <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 13, padding: "24px 0", textAlign: "center" }}>{tCommon("loading")}</div>
       ) : points.length === 0 ? (
-        <div style={{ color: "#4B5563", fontSize: 13, padding: "24px 0", textAlign: "center" }}>{t("empty")}</div>
+        <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 13, padding: "24px 0", textAlign: "center" }}>{t("empty")}</div>
       ) : (
         <ResponsiveContainer width="100%" height={260}>
           <LineChart data={points} margin={{ left: 0, right: 8, top: 4, bottom: 0 }}>
             <CartesianGrid strokeDasharray="3 3" stroke="#161B26" vertical={false} />
-            <XAxis dataKey="name" tick={{ fill: "#6B7280", fontSize: 10.5 }} axisLine={false} tickLine={false} interval="preserveStartEnd" />
-            <YAxis tick={{ fill: "#4B5563", fontSize: 11 }} axisLine={false} tickLine={false} width={40} tickFormatter={formatK} />
+            <XAxis dataKey="name" tick={{ fill: "var(--text-secondary)", fontSize: 10.5 }} axisLine={false} tickLine={false} interval="preserveStartEnd" />
+            <YAxis tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 11 }} axisLine={false} tickLine={false} width={40} tickFormatter={formatK} />
             <Tooltip
               contentStyle={{ background: "#111827", border: "1px solid #1F2937", borderRadius: 8, color: "#E8EDF5", fontSize: 12 }}
               formatter={(value, name) => [

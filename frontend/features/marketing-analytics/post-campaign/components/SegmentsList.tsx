@@ -55,9 +55,9 @@ export function SegmentsList({ segments, isLoading, selectedSegmentId, onSelect 
           color: "#E8EDF5",
         }}
       >
-        <History size={14} color="#6B7280" />
+        <History size={14} color="var(--text-secondary)" />
         <span style={{ fontSize: 13, maxWidth: 220, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{label}</span>
-        <ChevronDown size={13} color="#6B7280" style={{ transform: open ? "rotate(180deg)" : "none", transition: "transform 0.15s" }} />
+        <ChevronDown size={13} color="var(--text-secondary)" style={{ transform: open ? "rotate(180deg)" : "none", transition: "transform 0.15s" }} />
       </button>
 
       {open && (
@@ -76,14 +76,14 @@ export function SegmentsList({ segments, isLoading, selectedSegmentId, onSelect 
             overflow: "hidden",
           }}
         >
-          <div style={{ padding: "8px 12px", color: "#4B5563", fontSize: 11, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.04em", borderBottom: "1px solid #1F2937" }}>
+          <div style={{ padding: "8px 12px", color: "hsl(var(--muted-foreground))", fontSize: 11, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.04em", borderBottom: "1px solid #1F2937" }}>
             {t("popoverTitle")}
           </div>
           <div style={{ maxHeight: 320, overflowY: "auto" }}>
             {isLoading ? (
-              <div style={{ padding: "14px 12px", color: "#4B5563", fontSize: 12.5 }}>{t("loading")}</div>
+              <div style={{ padding: "14px 12px", color: "hsl(var(--muted-foreground))", fontSize: 12.5 }}>{t("loading")}</div>
             ) : segments.length === 0 ? (
-              <div style={{ padding: "14px 12px", color: "#4B5563", fontSize: 12.5 }}>{t("empty")}</div>
+              <div style={{ padding: "14px 12px", color: "hsl(var(--muted-foreground))", fontSize: 12.5 }}>{t("empty")}</div>
             ) : (
               segments.map((s) => {
                 const active = s.id === selectedSegmentId;
@@ -110,10 +110,10 @@ export function SegmentsList({ segments, isLoading, selectedSegmentId, onSelect 
                     }}
                   >
                     <div style={{ display: "flex", alignItems: "center", gap: 8, minWidth: 0 }}>
-                      {s.isAnalyzed ? <CheckCircle2 size={13} color="#4ADE80" style={{ flexShrink: 0 }} /> : <Circle size={13} color="#6B7280" style={{ flexShrink: 0 }} />}
+                      {s.isAnalyzed ? <CheckCircle2 size={13} color="#4ADE80" style={{ flexShrink: 0 }} /> : <Circle size={13} color="var(--text-secondary)" style={{ flexShrink: 0 }} />}
                       <span style={{ color: "#E8EDF5", fontSize: 13, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{s.name || t("unnamed")}</span>
                     </div>
-                    <span style={{ color: "#6B7280", fontSize: 11, flexShrink: 0 }}>
+                    <span style={{ color: "var(--text-secondary)", fontSize: 11, flexShrink: 0 }}>
                       {t("matchedCount", { count: s.matchedCount })} · {new Date(s.createdAt).toLocaleDateString(intlLocale)}
                     </span>
                   </button>

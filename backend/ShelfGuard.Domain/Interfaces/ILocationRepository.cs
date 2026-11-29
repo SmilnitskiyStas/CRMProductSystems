@@ -7,6 +7,7 @@ public interface ILocationRepository
     Task<List<Location>> GetAllAsync(CancellationToken ct = default);
     Task<Location?> GetByIdAsync(Guid id, CancellationToken ct = default);
     Task<List<LocationZone>> GetZonesAsync(Guid locationId, CancellationToken ct = default);
+    Task<List<ZoneStockStatusCounts>> GetZoneStockStatusAsync(Guid locationId, DateOnly today, CancellationToken ct = default);
     Task<LocationZone?> GetZoneByIdAsync(Guid zoneId, CancellationToken ct = default);
 
     /// <summary>
@@ -23,3 +24,5 @@ public interface ILocationRepository
     void UpdateZone(LocationZone zone);
     Task SaveChangesAsync(CancellationToken ct = default);
 }
+
+public sealed record ZoneStockStatusCounts(Guid ZoneId, int Safe, int Warning, int Critical, int Expired, int Unplaced);

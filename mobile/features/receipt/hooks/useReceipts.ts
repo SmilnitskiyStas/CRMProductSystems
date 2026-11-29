@@ -1,5 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { getReceipts, getReceipt, confirmReceipt, processItem } from '../api/receiptApi';
+import type { ReceivingConfirmation } from '../api/receiptReceiving';
 
 export function useReceipts(locationId?: string) {
   return useQuery({
@@ -19,8 +20,10 @@ export function useReceipt(id: string) {
 export function useConfirmReceipt() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (id: string) => confirmReceipt(id),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['receipts'] }),
+    mutationFn: ({ id, confirmation }: { id: string; confirmation: ReceivingConfirmation }) => confirmReceipt(id, undefined, confirmation),
+    onSuccess: async () => {
+      await Promise.all(['receipts', 'stock', 'dashboard', 'stock-history'].map((key) => qc.invalidateQueries({ queryKey: [key] })));
+    },
   });
 }
 

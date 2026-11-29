@@ -183,7 +183,7 @@ export function ServiceCatalogTable() {
   const [editingItem, setEditingItem] = useState<ServiceCatalogItemDto | null>(null);
 
   if (isLoading) {
-    return <div style={{ padding: "32px", color: "#6B7280", fontSize: 13 }}>{tCommon("loading")}</div>;
+    return <div style={{ padding: "32px", color: "var(--text-secondary)", fontSize: 13 }}>{tCommon("loading")}</div>;
   }
   if (isError) {
     return <div style={{ padding: "32px", color: "#F87171", fontSize: 13 }}>{t("loadError")}</div>;
@@ -199,7 +199,7 @@ export function ServiceCatalogTable() {
     {
       key: "description",
       header: t("headerDescription"),
-      cellStyle: { color: "#6B7280" },
+      cellStyle: { color: "var(--text-secondary)" },
       render: (item) => item.description ?? "—",
     },
     {
@@ -230,7 +230,7 @@ export function ServiceCatalogTable() {
           <DeactivateButton item={item} />
           <button
             onClick={() => setEditingItem(item)}
-            style={{ background: "transparent", border: "none", color: "#6B7280", cursor: "pointer", padding: "4px 6px" }}
+            style={{ background: "transparent", border: "none", color: "var(--text-secondary)", cursor: "pointer", padding: "4px 6px" }}
             title={t("editTitle")}
           >
             <Pencil size={13} />
@@ -241,7 +241,7 @@ export function ServiceCatalogTable() {
                 deleteItem.mutate(item.id);
               }
             }}
-            style={{ background: "transparent", border: "none", color: "#6B7280", cursor: "pointer", padding: "4px 6px" }}
+            style={{ background: "transparent", border: "none", color: "var(--text-secondary)", cursor: "pointer", padding: "4px 6px" }}
             title={t("deleteTitle")}
           >
             <Trash2 size={13} />

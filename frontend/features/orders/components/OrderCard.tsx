@@ -63,7 +63,7 @@ function ItemSearch({ onPick }: { onPick: (p: { id: string; name: string }) => v
             <button key={p.id} type="button"
               onClick={() => { setSearch(""); setDebounced(""); onPick(p); }}
               style={{ display: "block", width: "100%", textAlign: "left", padding: "7px 12px", background: "transparent", border: "none", color: "#E8EDF5", fontSize: 13, cursor: "pointer" }}>
-              {p.name} <span style={{ color: "#6B7280" }}>· {p.unit}</span>
+              {p.name} <span style={{ color: "var(--text-secondary)" }}>· {p.unit}</span>
             </button>
           ))}
         </div>

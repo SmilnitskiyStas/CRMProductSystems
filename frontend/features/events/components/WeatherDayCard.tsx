@@ -60,7 +60,7 @@ export function WeatherDayCard({ weather }: Props) {
       </div>
       {rows.map((r) => (
         <div key={r.label} style={rowStyle}>
-          <span style={{ color: "#6B7280" }}>{r.label}</span>
+          <span style={{ color: "var(--text-secondary)" }}>{r.label}</span>
           <span style={{ color: "#E8EDF5", fontWeight: 500 }}>{r.value}</span>
         </div>
       ))}

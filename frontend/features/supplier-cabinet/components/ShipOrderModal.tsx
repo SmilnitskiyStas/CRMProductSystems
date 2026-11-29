@@ -66,7 +66,7 @@ export function ShipOrderModal({ order, onClose }: Props) {
   return (
     <Modal title={title} onClose={onClose} width={inventoryOn ? 640 : 440}>
         {modulesLoading ? (
-          <div style={{ color: "#6B7280", fontSize: 13, padding: "12px 0" }}>{t("loading")}</div>
+          <div style={{ color: "var(--text-secondary)", fontSize: 13, padding: "12px 0" }}>{t("loading")}</div>
         ) : inventoryOn ? (
           <BatchShipForm
             order={order}
@@ -289,7 +289,7 @@ function BatchShipForm({
 
       {/* Per-line allocation */}
       {hasWarehouse && suggestionLoading && (
-        <div style={{ color: "#6B7280", fontSize: 12 }}>{t("shipModalSuggestionLoading")}</div>
+        <div style={{ color: "var(--text-secondary)", fontSize: 12 }}>{t("shipModalSuggestionLoading")}</div>
       )}
       {hasWarehouse && suggestionError && (
         <div style={{ color: "#F87171", fontSize: 12 }}>{t("shipModalSuggestionError")}</div>
@@ -324,7 +324,7 @@ function BatchShipForm({
               >
                 <span style={{ color: "#E8EDF5", fontSize: 13, fontWeight: 600 }}>
                   {line.itemName}
-                  {line.unit && <span style={{ color: "#4B5563", fontSize: 11 }}> · {line.unit}</span>}
+                  {line.unit && <span style={{ color: "hsl(var(--muted-foreground))", fontSize: 11 }}> · {line.unit}</span>}
                 </span>
                 <span style={{ color: "#9CA3AF", fontSize: 11, whiteSpace: "nowrap" }}>
                   {t("shipModalLineOrdered", { qty: line.qty })}
@@ -332,7 +332,7 @@ function BatchShipForm({
               </div>
 
               {line.allocations.length === 0 ? (
-                <div style={{ color: "#6B7280", fontSize: 11 }}>{t("shipModalNoBatches")}</div>
+                <div style={{ color: "var(--text-secondary)", fontSize: 11 }}>{t("shipModalNoBatches")}</div>
               ) : (
                 <>
                   {visibleAllocs.length > 0 && (
@@ -344,10 +344,10 @@ function BatchShipForm({
                         fontSize: 11,
                       }}
                     >
-                      <span style={{ color: "#6B7280" }}>{t("shipModalAllocExpiry")}</span>
-                      <span style={{ color: "#6B7280" }}>{t("shipModalAllocBatch")}</span>
-                      <span style={{ color: "#6B7280", textAlign: "right" }}>{t("shipModalAllocAvailable")}</span>
-                      <span style={{ color: "#6B7280" }}>{t("shipModalAllocQty")}</span>
+                      <span style={{ color: "var(--text-secondary)" }}>{t("shipModalAllocExpiry")}</span>
+                      <span style={{ color: "var(--text-secondary)" }}>{t("shipModalAllocBatch")}</span>
+                      <span style={{ color: "var(--text-secondary)", textAlign: "right" }}>{t("shipModalAllocAvailable")}</span>
+                      <span style={{ color: "var(--text-secondary)" }}>{t("shipModalAllocQty")}</span>
                       {visibleAllocs.map((a) => (
                         <AllocationRow
                           key={a.supplierStockId}
@@ -425,7 +425,7 @@ function BatchShipForm({
           />
         </div>
       </div>
-      <div style={{ color: "#6B7280", fontSize: 11, marginTop: -4 }}>
+      <div style={{ color: "var(--text-secondary)", fontSize: 11, marginTop: -4 }}>
         {derivedDate ? t("shipModalDerivedDateHint", { date: derivedDate }) : t("shipModalEtaHint")}
       </div>
 

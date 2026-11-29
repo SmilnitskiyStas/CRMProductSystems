@@ -40,7 +40,7 @@ export default function RetailerOnboardingScreen() {
         <Pressable onPress={() => router.back()} className="h-11 w-11 items-center justify-center rounded-full bg-white">
           <Ionicons name="arrow-back" size={22} color="#374151" />
         </Pressable>
-        <Text className="ml-3 text-lg font-bold text-gray-900">Додати магазин</Text>
+        <Text className="ml-3 text-lg font-bold text-gray-900">Додати мережу</Text>
       </View>
       {loading ? (
         <View className="flex-1 items-center justify-center"><ActivityIndicator size="large" color="#16a34a" /></View>

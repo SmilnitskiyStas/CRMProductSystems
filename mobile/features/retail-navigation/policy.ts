@@ -78,6 +78,9 @@ const protectedPersonalScreens: Readonly<
   history: { feature: 'loyalty', requiresPersonalAccess: true, parentRoute: 'loyalty' },
   coupons: { feature: 'coupons' },
   news: { feature: 'news' },
+  // Banner details are reachable from Home even if the separate News tab is disabled.
+  // Content availability is still checked by the consumer API for the selected store.
+  'news/[id]': {},
 };
 
 export function personalRouteAllowed(

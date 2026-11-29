@@ -1,0 +1,16 @@
+# Replace the documentation address with verified provider ingress peers BEFORE applying.
+# Keep host/provider default-deny rules; this table only protects published APP ports.
+table inet agrusystems_app {
+    set ingress_ipv4 { type ipv4_addr; flags interval; elements = {192.0.2.10} }
+    chain host_services {
+        type filter hook input priority -10; policy accept;
+        iifname "lo" return
+        meta nfproto ipv4 tcp dport {3100,5100} ip saddr != @ingress_ipv4 drop
+        meta nfproto ipv6 tcp dport {3100,5100} drop
+    }
+    chain docker_services {
+        type filter hook forward priority -10; policy accept;
+        ct direction original meta l4proto tcp ct status dnat ct original proto-dst {3100,5100} meta nfproto ipv4 ip saddr != @ingress_ipv4 drop
+        ct direction original meta l4proto tcp ct status dnat ct original proto-dst {3100,5100} meta nfproto ipv6 drop
+    }
+}

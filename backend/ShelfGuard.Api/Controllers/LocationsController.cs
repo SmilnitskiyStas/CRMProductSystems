@@ -43,6 +43,15 @@ public sealed class LocationsController : ControllerBase
         return location is null ? NotFound() : Ok(location);
     }
 
+    [HttpGet("{id:guid}/zone-stock-status")]
+    [ProducesResponseType(typeof(List<ZoneStockStatusDto>), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> GetZoneStockStatus(Guid id, CancellationToken ct)
+    {
+        var result = await _locations.GetZoneStockStatusAsync(id, ct);
+        return result is null ? NotFound() : Ok(result);
+    }
+
     [HttpPost]
     [Authorize(Policy = AppPolicies.AtLeastEnterpriseAdmin)]
     [ProducesResponseType(typeof(LocationDto), StatusCodes.Status201Created)]

@@ -40,6 +40,7 @@ public sealed class PricingShadow(bool enabled, IReadOnlySet<(Guid Tenant, Guid 
             if (expected.Vat != actual.Vat) diff.Add("vat");
             if (expected.RedeemedBonus != actual.RedeemedBonus || expected.RedeemedCurrency != actual.RedeemedCurrency) diff.Add("redemption");
             if (expected.AccruedBonus != actual.AccruedBonus) diff.Add("accrual");
+            if (expected.BenefitDiscountAmount != actual.BenefitDiscountAmount) diff.Add("benefit_discount");
             return new(diff.Count == 0 ? "matched" : "mismatch", diff,
                 CompatibilityBasket.Fingerprint(input), CompatibilityBasket.Fingerprint(expected));
         }
@@ -67,7 +68,8 @@ public sealed class PricingShadow(bool enabled, IReadOnlySet<(Guid Tenant, Guid 
 }
 
 /// <summary>Never holds tracked entities, barcodes, customer/member ids, costs, or signed offline tokens.</summary>
-internal sealed class PricingShadowCapture(Guid tenant, Guid store, DateTimeOffset at, bool frozen, BasketLoyalty? loyalty)
+internal sealed class PricingShadowCapture(Guid tenant, Guid store, DateTimeOffset at, bool frozen, BasketLoyalty? loyalty,
+    BasketBenefit? benefit = null)
 {
     private readonly List<BasketPricingLine> lines = [];
     private IReadOnlyList<PromotionRuleInput> rules = [];
@@ -77,5 +79,5 @@ internal sealed class PricingShadowCapture(Guid tenant, Guid store, DateTimeOffs
     public void Add(BasketPricingLine line) { if (lines.Count <= CompatibilityBasket.MaxLines) lines.Add(line); }
     public void Loyalty(BasketLoyalty value) => capturedLoyalty = value;
     public void Promotions(IReadOnlyList<PromotionRuleInput> values, string? zone, int discarded = 0) { rules = values; timezone = zone; discardedRules = discarded; }
-    public BasketPricingInput Input => new(tenant, store, at, timezone, frozen, lines, rules, capturedLoyalty, discardedRules);
+    public BasketPricingInput Input => new(tenant, store, at, timezone, frozen, lines, rules, capturedLoyalty, discardedRules, benefit);
 }

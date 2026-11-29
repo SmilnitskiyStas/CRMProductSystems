@@ -46,7 +46,7 @@ export function TopBar({ title }: Props) {
       borderRadius: 8,
       padding: "6px 12px",
       cursor: "pointer",
-      color: active ? "#60A5FA" : "#6B7280",
+      color: active ? "#60A5FA" : "var(--text-secondary)",
       display: "flex",
       alignItems: "center",
       gap: 6,
@@ -64,7 +64,7 @@ export function TopBar({ title }: Props) {
   function onMouseLeave(e: React.MouseEvent<HTMLButtonElement>, active: boolean) {
     if (!active) {
       (e.currentTarget as HTMLElement).style.borderColor = "#1F2937";
-      (e.currentTarget as HTMLElement).style.color = "#6B7280";
+      (e.currentTarget as HTMLElement).style.color = "var(--text-secondary)";
     }
   }
 
@@ -100,7 +100,7 @@ export function TopBar({ title }: Props) {
           {title && (
             <>
               <span style={{ color: "#374151", fontSize: 14 }}>/</span>
-              <span style={{ color: "#6B7280", fontSize: 14 }}>{title}</span>
+              <span style={{ color: "var(--text-secondary)", fontSize: 14 }}>{title}</span>
             </>
           )}
         </div>
@@ -141,7 +141,7 @@ export function TopBar({ title }: Props) {
               borderRadius: 8,
               padding: "6px 8px",
               cursor: "pointer",
-              color: "#6B7280",
+              color: "var(--text-secondary)",
               display: "flex",
               alignItems: "center",
               position: "relative",
@@ -154,7 +154,7 @@ export function TopBar({ title }: Props) {
             }}
             onMouseLeave={(e) => {
               (e.currentTarget as HTMLElement).style.borderColor = "#1F2937";
-              (e.currentTarget as HTMLElement).style.color = "#6B7280";
+              (e.currentTarget as HTMLElement).style.color = "var(--text-secondary)";
             }}
           >
             <Bell size={16} />

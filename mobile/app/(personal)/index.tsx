@@ -33,6 +33,7 @@ import type {
 import type { NewsPromotionProduct } from '@/features/loyalty/news';
 import { useConsumerShoppingStore } from '@/features/shopping/store';
 import { registerConsumerProducts } from '@/features/shopping/products';
+import { CompactBannerCard } from '@/features/consumer-content/components/CompactBannerCard';
 import { useConsumerBanners, useConsumerPromotionCampaigns, useConsumerPromotions } from '@/features/consumer-content/hooks';
 import { recordBannerClick, recordBannerView, recordPromotionCampaignEvent } from '@/features/consumer-content/api';
 import { PageRenderer } from '@/features/server-driven-ui/PageRenderer';
@@ -505,50 +506,13 @@ export default function PersonalHomeScreen() {
           }}
         >
           {banners.map((news) => (
-            <Pressable
+            <CompactBannerCard
               key={news.id}
-              accessibilityRole="button"
-              accessibilityLabel={`Відкрити новину: ${news.title}`}
+              title={news.title}
+              imageUrl={news.imageUrl}
               onPress={() => void openBanner(news)}
-              className="h-44 overflow-hidden rounded-3xl p-5"
-              style={{ width: newsCardWidth, backgroundColor: news.background }}
-            >
-              {news.imageUrl ? (
-                <Image
-                  source={{ uri: news.imageUrl }}
-                  resizeMode="cover"
-                  className="absolute inset-0 h-full w-full"
-                />
-              ) : null}
-              <View
-                className="absolute -right-8 -top-10 h-36 w-36 rounded-full opacity-20"
-                style={{ backgroundColor: news.accent }}
-              />
-              <View
-                className="absolute -bottom-16 right-20 h-32 w-32 rounded-full opacity-10"
-                style={{ backgroundColor: news.accent }}
-              />
-              <View className="flex-row items-start">
-                <View className="h-10 w-10 items-center justify-center rounded-2xl bg-white/15">
-                  <Ionicons name={news.icon} size={21} color={news.accent} />
-                </View>
-                {news.eyebrow ? (
-                  <Text
-                    className="ml-3 mt-1 text-xs font-bold uppercase tracking-wider"
-                    style={{ color: news.accent }}
-                  >
-                    {news.eyebrow}
-                  </Text>
-                ) : null}
-              </View>
-              <Text className="mt-4 max-w-[85%] text-xl font-bold text-white">{news.title}</Text>
-              <Text className="mt-2 max-w-[88%] text-xs leading-5 text-white/70">
-                {news.description}
-              </Text>
-              <View className="absolute bottom-4 right-4 h-9 w-9 items-center justify-center rounded-full bg-white/15">
-                <Ionicons name="arrow-forward" size={18} color="white" />
-              </View>
-            </Pressable>
+              style={{ width: newsCardWidth }}
+            />
           ))}
         </ScrollView>
         <View className="mt-3 flex-row justify-center gap-1.5">

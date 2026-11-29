@@ -13,7 +13,7 @@ const cardStyle: React.CSSProperties = {
   gap: 6,
 };
 const labelStyle: React.CSSProperties = {
-  color: "#4B5563",
+  color: "hsl(var(--muted-foreground))",
   fontSize: 12,
   fontWeight: 500,
   textTransform: "uppercase",
@@ -43,7 +43,7 @@ export function BuyersKpiCards({ overview, isLoading }: Props) {
   const intlLocale = locale === "en" ? "en-US" : "uk-UA";
 
   if (isLoading || !overview) {
-    return <div style={{ color: "#4B5563", fontSize: 13 }}>{tCommon("loading")}</div>;
+    return <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 13 }}>{tCommon("loading")}</div>;
   }
 
   return (
@@ -66,7 +66,7 @@ export function BuyersKpiCards({ overview, isLoading }: Props) {
           <div style={valueStyle("#4ADE80")}>{overview.totalSpend.toLocaleString(intlLocale, { maximumFractionDigits: 0 })} ₴</div>
         </div>
       </div>
-      <p style={{ color: "#4B5563", fontSize: 11.5, margin: 0 }}>{t("itemsInSelectionHint")}</p>
+      <p style={{ color: "hsl(var(--muted-foreground))", fontSize: 11.5, margin: 0 }}>{t("itemsInSelectionHint")}</p>
     </div>
   );
 }

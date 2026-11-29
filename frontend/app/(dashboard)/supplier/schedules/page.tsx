@@ -22,7 +22,7 @@ function WeekGridPanel({ schedule, canManage }: { schedule: WorkScheduleDto; can
   const { data: detail, isLoading } = useSupplierSchedule(schedule.id);
 
   if (isLoading) {
-    return <div style={{ padding: "24px", color: "#4B5563", fontSize: 13 }}>{t("loadingShifts")}</div>;
+    return <div style={{ padding: "24px", color: "hsl(var(--muted-foreground))", fontSize: 13 }}>{t("loadingShifts")}</div>;
   }
   if (!detail) return null;
 
@@ -107,7 +107,7 @@ export default function SupplierSchedulesPage() {
                     <h2 style={{ color: "#E8EDF5", fontSize: 15, fontWeight: 700, margin: 0 }}>
                       {selectedSchedule.name}
                     </h2>
-                    <p style={{ color: "#4B5563", fontSize: 12, margin: "4px 0 0" }}>
+                    <p style={{ color: "hsl(var(--muted-foreground))", fontSize: 12, margin: "4px 0 0" }}>
                       {selectedSchedule.locationName}
                     </p>
                   </div>
@@ -121,7 +121,7 @@ export default function SupplierSchedulesPage() {
                     alignItems: "center",
                     justifyContent: "center",
                     height: 300,
-                    color: "#4B5563",
+                    color: "hsl(var(--muted-foreground))",
                     fontSize: 13,
                     gap: 8,
                   }}

@@ -32,17 +32,23 @@ public sealed record PosLoyaltyTerms(bool Enabled, Guid? TierId, decimal TierDis
         BonusLifetimeEnabled = LifetimeEnabled, BonusLifetimeDays = LifetimeDays };
 }
 public sealed record PosLoyaltySnapshot(Guid TenantId, Guid StoreId, Guid RegisterId, Guid MembershipId, Guid? CustomerId,
-    PosLoyaltyTerms Terms, DateTime IssuedAt, DateTime ExpiresAt);
+    PosLoyaltyTerms Terms, DateTime IssuedAt, DateTime ExpiresAt, PosLoyaltyIdentification? Identification = null);
 public sealed record IssuedPosLoyaltySnapshot(string Token, DateTime ExpiresAt);
+public sealed record PosPhysicalCardSnapshot(Guid TenantId, Guid StoreId, Guid RegisterId, Guid CustomerId,
+    Guid RevisionId, DateTime IssuedAt, DateTime ExpiresAt);
 public sealed record PosLoyaltyGrant(string Token, DateTime ExpiresAt, Guid? TierId, string? TierName,
     decimal DiscountPercent, bool Enabled, Guid? CustomerId);
 public interface IPosLoyaltySnapshots
 {
-    IssuedPosLoyaltySnapshot? Issue(Guid tenant, Guid store, Guid register, Guid member, Guid? customer, PosLoyaltyTerms terms, DateTime at);
+    IssuedPosLoyaltySnapshot? Issue(Guid tenant, Guid store, Guid register, Guid member, Guid? customer, PosLoyaltyTerms terms, DateTime at,
+        PosLoyaltyIdentification? identification = null);
     PosLoyaltySnapshot? Read(string token, Guid tenant, Guid store, Guid register, Guid member, DateTime soldAt);
+    IssuedPosLoyaltySnapshot IssuePhysicalCard(Guid tenant, Guid store, Guid register, Guid customer, Guid revision, DateTime at);
+    PosPhysicalCardSnapshot? ReadPhysicalCard(string token, Guid tenant, Guid store, Guid register, Guid customer, DateTime soldAt);
 }
 public interface IPosLoyaltyQuoteIssuer
 {
     // Only called after existing code/identifier authentication has resolved this membership.
-    Task<PosLoyaltyGrant?> ForResolvedAsync(Guid tenant, Guid register, Guid member, CancellationToken ct);
+    Task<PosLoyaltyGrant?> ForResolvedAsync(Guid tenant, Guid register, Guid member, CancellationToken ct,
+        PosLoyaltyIdentification? identification = null);
 }

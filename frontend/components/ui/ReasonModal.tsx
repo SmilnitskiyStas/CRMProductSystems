@@ -88,7 +88,7 @@ export function ReasonModal({
           </h3>
           <button
             onClick={onClose}
-            style={{ background: "none", border: "none", cursor: "pointer", color: "#4B5563", padding: 4 }}
+            style={{ background: "none", border: "none", cursor: "pointer", color: "hsl(var(--muted-foreground))", padding: 4 }}
           >
             <X size={18} />
           </button>

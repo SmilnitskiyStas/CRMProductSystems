@@ -25,7 +25,7 @@ export function ProductAnalyticsLink({ productId, size = 13, style }: Props) {
         border: "1px solid #1F2937",
         borderRadius: 6,
         padding: "4px 7px",
-        color: "#6B7280",
+        color: "var(--text-secondary)",
         textDecoration: "none",
         flexShrink: 0,
         transition: "color 0.1s, border-color 0.1s",
@@ -36,7 +36,7 @@ export function ProductAnalyticsLink({ productId, size = 13, style }: Props) {
         (e.currentTarget as HTMLElement).style.borderColor = "#38BDF8";
       }}
       onMouseLeave={(e) => {
-        (e.currentTarget as HTMLElement).style.color = "#6B7280";
+        (e.currentTarget as HTMLElement).style.color = "var(--text-secondary)";
         (e.currentTarget as HTMLElement).style.borderColor = "#1F2937";
       }}
     >

@@ -84,7 +84,7 @@ function TicketRow({
     >
       {/* Top row: number + badges */}
       <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8, flexWrap: "wrap" }}>
-        <span style={{ color: "#4B5563", fontSize: 12, fontWeight: 600 }}>
+        <span style={{ color: "hsl(var(--muted-foreground))", fontSize: 12, fontWeight: 600 }}>
           #{ticket.number}
         </span>
         {/* Company badge */}
@@ -148,13 +148,13 @@ function TicketRow({
 
       {/* Meta */}
       <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
-        <span style={{ display: "flex", alignItems: "center", gap: 4, color: "#6B7280", fontSize: 12 }}>
+        <span style={{ display: "flex", alignItems: "center", gap: 4, color: "var(--text-secondary)", fontSize: 12 }}>
           <User size={12} />
           {ticket.createdByName}
         </span>
-        <span style={{ color: "#4B5563", fontSize: 12 }}>{formatDate(ticket.createdAt, intlLocale)}</span>
+        <span style={{ color: "hsl(var(--muted-foreground))", fontSize: 12 }}>{formatDate(ticket.createdAt, intlLocale)}</span>
         {ticket.commentCount > 0 && (
-          <span style={{ display: "flex", alignItems: "center", gap: 4, color: "#6B7280", fontSize: 12 }}>
+          <span style={{ display: "flex", alignItems: "center", gap: 4, color: "var(--text-secondary)", fontSize: 12 }}>
             <MessageSquare size={12} />
             {ticket.commentCount}
           </span>
@@ -225,13 +225,13 @@ function TicketDetailPanel({
       <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
         <button
           onClick={onBack}
-          style={{ background: "none", border: "none", color: "#6B7280", cursor: "pointer", padding: 4 }}
+          style={{ background: "none", border: "none", color: "var(--text-secondary)", cursor: "pointer", padding: 4 }}
         >
           <ChevronLeft size={18} />
         </button>
         <div style={{ flex: 1 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 4 }}>
-            <span style={{ color: "#4B5563", fontSize: 12 }}>#{ticket.number}</span>
+            <span style={{ color: "hsl(var(--muted-foreground))", fontSize: 12 }}>#{ticket.number}</span>
             <span
               style={{
                 display: "flex",
@@ -296,7 +296,7 @@ function TicketDetailPanel({
           [t("metaInitiator"), ticket.createdByProvider ? t("providerBadge") : t("clientLabel")],
         ].map(([label, value]) => (
           <div key={label}>
-            <div style={{ color: "#4B5563", fontSize: 11, marginBottom: 2 }}>{label}</div>
+            <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 11, marginBottom: 2 }}>{label}</div>
             <div style={{ color: "#E8EDF5", fontSize: 13 }}>{value}</div>
           </div>
         ))}
@@ -320,7 +320,7 @@ function TicketDetailPanel({
         </div>
 
         {comments.length === 0 && (
-          <div style={{ color: "#4B5563", fontSize: 13, marginBottom: 12 }}>
+          <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 13, marginBottom: 12 }}>
             {t("noComments")}
           </div>
         )}
@@ -340,7 +340,7 @@ function TicketDetailPanel({
                 <span style={{ color: "#CBD5E1", fontSize: 13, fontWeight: 600 }}>
                   {c.authorName}
                 </span>
-                <span style={{ color: "#4B5563", fontSize: 11, marginLeft: "auto" }}>
+                <span style={{ color: "hsl(var(--muted-foreground))", fontSize: 11, marginLeft: "auto" }}>
                   {formatDateTime(c.createdAt, intlLocale)}
                 </span>
               </div>
@@ -580,7 +580,7 @@ export function ProviderSupportTab() {
             {t("title")}
           </h2>
           {tickets && (
-            <span style={{ color: "#4B5563", fontSize: 12 }}>({tickets.length})</span>
+            <span style={{ color: "hsl(var(--muted-foreground))", fontSize: 12 }}>({tickets.length})</span>
           )}
         </div>
 
@@ -604,7 +604,7 @@ export function ProviderSupportTab() {
                 cursor: "pointer",
                 background: statusFilter === value ? "#1D3461" : "transparent",
                 border: `1px solid ${statusFilter === value ? "#3B82F6" : "transparent"}`,
-                color: statusFilter === value ? "#93C5FD" : "#6B7280",
+                color: statusFilter === value ? "#93C5FD" : "var(--text-secondary)",
               }}
             >
               {label}
@@ -627,11 +627,11 @@ export function ProviderSupportTab() {
 
       {/* List */}
       {isLoading ? (
-        <div style={{ color: "#4B5563", fontSize: 14, padding: "20px 0" }}>{t("loading")}</div>
+        <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 14, padding: "20px 0" }}>{t("loading")}</div>
       ) : !tickets?.length ? (
         <div
           style={{
-            color: "#4B5563",
+            color: "hsl(var(--muted-foreground))",
             fontSize: 13,
             padding: "40px 0",
             textAlign: "center",

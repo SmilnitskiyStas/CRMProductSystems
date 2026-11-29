@@ -19,7 +19,7 @@ export function UserActivityLog({ userId }: { userId: string }) {
 
   if (isLoading) {
     return (
-      <div style={{ color: "#6B7280", fontSize: 13, padding: "20px 0" }}>
+      <div style={{ color: "var(--text-secondary)", fontSize: 13, padding: "20px 0" }}>
         {t("loading")}
       </div>
     );
@@ -29,7 +29,7 @@ export function UserActivityLog({ userId }: { userId: string }) {
     return (
       <div
         style={{
-          color: "#4B5563", fontSize: 13, padding: "32px 0",
+          color: "hsl(var(--muted-foreground))", fontSize: 13, padding: "32px 0",
           textAlign: "center",
         }}
       >
@@ -66,7 +66,7 @@ export function UserActivityLog({ userId }: { userId: string }) {
               {getActionLabel(t, log.action)}
             </div>
             {log.meta && (
-              <div style={{ color: "#4B5563", fontSize: 11, marginTop: 2, fontFamily: "monospace" }}>
+              <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 11, marginTop: 2, fontFamily: "monospace" }}>
                 {log.meta}
               </div>
             )}

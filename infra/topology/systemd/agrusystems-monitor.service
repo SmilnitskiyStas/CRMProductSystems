@@ -1,0 +1,10 @@
+[Unit]
+Description=Check APP DATA BACKUP resources and backup RPO
+After=network-online.target docker.service
+OnFailure=agrusystems-alert.service
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /opt/agrusystems/infra/topology/backup/monitoring.py check
+TimeoutStartSec=60
+StateDirectory=agrusystems
+UMask=0077

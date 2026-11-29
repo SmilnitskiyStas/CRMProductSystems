@@ -28,6 +28,7 @@ export interface RecentMovement {
   fromLocationName: string | null;
   toLocationId: string | null;
   toLocationName: string | null;
+  /** Signed batch delta, normalized from the API movement snapshots. */
   quantity: number;
   quantityBefore: number | null;
   quantityAfter: number | null;
@@ -55,6 +56,8 @@ export const MOVEMENT_LABELS: Record<string, string> = {
 };
 
 export const MOVEMENT_REFERENCE_LABELS: Record<string, string> = {
+  stock_adjustment: 'Коригування залишку',
+  stock_transfer_cancellation: 'Скасування переміщення',
   receipt: 'Прийомка',
   marketplace_receipt: 'Приймання замовлення',
   transfer: 'Переміщення',

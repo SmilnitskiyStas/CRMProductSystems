@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useId, useMemo, useState } from "react";
+import { Eye, EyeOff } from "lucide-react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -108,11 +109,13 @@ function verifyErrorMessage(error: Error, t: ReturnType<typeof useTranslations>)
   return error.message;
 }
 
-export function LoginForm() {
+export function LoginForm({ defaultEmail }: { defaultEmail?: string } = {}) {
   const t = useTranslations("Dashboard.auth");
   const tCommon = useTranslations("Common");
   const login = useLogin();
   const verify = useVerifyTwoFactor();
+  const passwordId = useId();
+  const [showPassword, setShowPassword] = useState(false);
 
   // 2FA step state: challengeToken !== null → show the code step
   const [enrollmentToken, setEnrollmentToken] = useState<string | null>(null);
@@ -134,7 +137,10 @@ export function LoginForm() {
     register,
     handleSubmit,
     formState: { errors },
-  } = useForm<FormValues>({ resolver: zodResolver(schema) });
+  } = useForm<FormValues>({
+    resolver: zodResolver(schema),
+    defaultValues: { email: defaultEmail ?? "", password: "" },
+  });
 
   const onSubmit = (values: FormValues) => {
     login.mutate(
@@ -288,16 +294,29 @@ export function LoginForm() {
 
       {/* Password */}
       <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-        <label style={labelStyle}>{t("passwordFieldLabel")}</label>
-        <input
-          {...register("password")}
-          type="password"
-          autoComplete="current-password"
-          placeholder="••••••••"
-          style={inputStyle(Boolean(errors.password))}
-          onFocus={(e) => { e.currentTarget.style.borderColor = errors.password ? "#EF4444" : "#2D7DD2"; }}
-          onBlur={(e)  => { e.currentTarget.style.borderColor = errors.password ? "#EF4444" : "#2A3347"; }}
-        />
+        <label htmlFor={passwordId} style={labelStyle}>{t("passwordFieldLabel")}</label>
+        <div style={{ position: "relative" }}>
+          <input
+            {...register("password")}
+            id={passwordId}
+            type={showPassword ? "text" : "password"}
+            autoComplete="current-password"
+            placeholder="••••••••"
+            style={{ ...inputStyle(Boolean(errors.password)), width: "100%", paddingRight: 48 }}
+            onFocus={(e) => { e.currentTarget.style.borderColor = errors.password ? "#EF4444" : "#2D7DD2"; }}
+            onBlur={(e)  => { e.currentTarget.style.borderColor = errors.password ? "#EF4444" : "#2A3347"; }}
+          />
+          <button type="button" onClick={() => setShowPassword(value => !value)}
+            aria-label={showPassword ? t("hidePassword") : t("showPassword")}
+            title={showPassword ? t("hidePassword") : t("showPassword")}
+            aria-pressed={showPassword} aria-controls={passwordId}
+            style={{ position: "absolute", right: 5, top: "50%", transform: "translateY(-50%)",
+              width: 32, height: 32, display: "flex", alignItems: "center", justifyContent: "center",
+              background: "#1C2333", border: "1px solid #374151", borderRadius: 4,
+              color: "hsl(var(--foreground))", cursor: "pointer", padding: 0 }}>
+            {showPassword ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
+          </button>
+        </div>
         {errors.password && (
           <span style={{ fontSize: 11, color: "#EF4444", fontFamily: '"Inter", sans-serif' }}>
             {errors.password.message}

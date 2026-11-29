@@ -241,7 +241,7 @@ export default function SupplierProfilePage() {
                 {t("reasonLabel", { reason: agreement.rejectionReason })}
               </div>
             )}
-          <div style={{ color: "#6B7280", fontSize: 13, marginBottom: 10 }}>
+          <div style={{ color: "var(--text-secondary)", fontSize: 13, marginBottom: 10 }}>
             {supplier.region}
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
@@ -252,7 +252,7 @@ export default function SupplierProfilePage() {
                 : t("noRating")}
             </span>
             {reviewCount != null && (
-              <span style={{ color: "#4B5563", fontSize: 13 }}>
+              <span style={{ color: "hsl(var(--muted-foreground))", fontSize: 13 }}>
                 · {tMarketplace("reviewCount", { count: reviewCount })}
               </span>
             )}
@@ -270,7 +270,7 @@ export default function SupplierProfilePage() {
             >
               {supplier.website && (
                 <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-                  <span style={{ color: "#4B5563", fontSize: 12 }}>{t("websiteLabel")}</span>
+                  <span style={{ color: "hsl(var(--muted-foreground))", fontSize: 12 }}>{t("websiteLabel")}</span>
                   <a
                     href={supplier.website}
                     target="_blank"
@@ -283,13 +283,13 @@ export default function SupplierProfilePage() {
               )}
               {supplier.workingHours && (
                 <div style={{ display: "flex", gap: 8 }}>
-                  <span style={{ color: "#4B5563", fontSize: 12 }}>{t("scheduleLabel")}</span>
+                  <span style={{ color: "hsl(var(--muted-foreground))", fontSize: 12 }}>{t("scheduleLabel")}</span>
                   <span style={{ color: "#9CA3AF", fontSize: 13 }}>{supplier.workingHours}</span>
                 </div>
               )}
               {supplier.paymentTerms && (
                 <div style={{ display: "flex", gap: 8 }}>
-                  <span style={{ color: "#4B5563", fontSize: 12 }}>{t("paymentLabel")}</span>
+                  <span style={{ color: "hsl(var(--muted-foreground))", fontSize: 12 }}>{t("paymentLabel")}</span>
                   <span style={{ color: "#9CA3AF", fontSize: 13 }}>{supplier.paymentTerms}</span>
                 </div>
               )}

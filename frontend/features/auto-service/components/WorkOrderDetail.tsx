@@ -31,7 +31,7 @@ export function WorkOrderDetail({ id }: Props) {
 
   if (isLoading) {
     return (
-      <div style={{ padding: "48px 32px", color: "#6B7280", fontSize: 14 }}>
+      <div style={{ padding: "48px 32px", color: "var(--text-secondary)", fontSize: 14 }}>
         {tCommon("loading")}
       </div>
     );
@@ -102,7 +102,7 @@ export function WorkOrderDetail({ id }: Props) {
           <button
             onClick={() => removeLineQuery.mutate(line.id)}
             disabled={removeLineQuery.isPending}
-            style={{ background: "transparent", border: "none", color: "#6B7280", cursor: "pointer", padding: "4px 8px" }}
+            style={{ background: "transparent", border: "none", color: "var(--text-secondary)", cursor: "pointer", padding: "4px 8px" }}
             title={t("removeLineTitle")}
           >
             <Trash2 size={14} />

@@ -73,7 +73,7 @@ export function NotificationSettingsTable() {
 
   if (isLoading) {
     return (
-      <div style={{ padding: 32, textAlign: "center", color: "#4B5563", fontSize: 14 }}>
+      <div style={{ padding: 32, textAlign: "center", color: "hsl(var(--muted-foreground))", fontSize: 14 }}>
         {t("loading")}
       </div>
     );
@@ -92,7 +92,7 @@ export function NotificationSettingsTable() {
           <span
             style={{
               display: "block",
-              color: "#4B5563",
+              color: "hsl(var(--muted-foreground))",
               fontSize: 11,
               marginTop: 2,
             }}
@@ -127,7 +127,7 @@ export function NotificationSettingsTable() {
 
   return (
     <div>
-      <p style={{ color: "#6B7280", fontSize: 13, marginBottom: 20 }}>
+      <p style={{ color: "var(--text-secondary)", fontSize: 13, marginBottom: 20 }}>
         {t("description")}
       </p>
       <Table columns={columns} rows={ALL_EVENTS} rowKey={(eventType) => eventType} minWidth={500} />

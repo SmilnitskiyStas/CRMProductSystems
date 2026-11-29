@@ -96,7 +96,7 @@ function SessionRow({
           <span
             style={{
               fontSize: 10,
-              color: session.status === "open" ? "#4ADE80" : "#4B5563",
+              color: session.status === "open" ? "#4ADE80" : "hsl(var(--muted-foreground))",
               background: session.status === "open" ? "rgba(74,222,128,0.1)" : "#1F2937",
               borderRadius: 4,
               padding: "1px 6px",
@@ -120,7 +120,7 @@ function SessionRow({
               {session.unreadCount}
             </span>
           )}
-          <span style={{ display: "flex", alignItems: "center", gap: 3, color: "#4B5563", fontSize: 11 }}>
+          <span style={{ display: "flex", alignItems: "center", gap: 3, color: "hsl(var(--muted-foreground))", fontSize: 11 }}>
             <Clock size={10} />
             {formatDate(session.updatedAt, intlLocale)}
           </span>
@@ -136,7 +136,7 @@ function SessionRow({
       {session.lastMessage && (
         <div
           style={{
-            color: "#6B7280",
+            color: "var(--text-secondary)",
             fontSize: 12,
             overflow: "hidden",
             textOverflow: "ellipsis",
@@ -232,7 +232,7 @@ function ChatPanel({
             <span
               style={{
                 fontSize: 10,
-                color: session.status === "open" ? "#4ADE80" : "#4B5563",
+                color: session.status === "open" ? "#4ADE80" : "hsl(var(--muted-foreground))",
               }}
             >
               • {session.status === "open" ? t("statusOpen") : t("statusClosed")}
@@ -242,7 +242,7 @@ function ChatPanel({
             {session.subject}
           </div>
           {session.assignedAgentName && (
-            <div style={{ color: "#6B7280", fontSize: 11, marginTop: 2 }}>
+            <div style={{ color: "var(--text-secondary)", fontSize: 11, marginTop: 2 }}>
               {t("assignedAgentPrefix")} <span style={{ color: "#93C5FD" }}>{session.assignedAgentName}</span>
             </div>
           )}
@@ -261,7 +261,7 @@ function ChatPanel({
           )}
           <button
             onClick={onClose}
-            style={{ background: "none", border: "none", color: "#6B7280", cursor: "pointer", padding: 4 }}
+            style={{ background: "none", border: "none", color: "var(--text-secondary)", cursor: "pointer", padding: 4 }}
           >
             <X size={16} />
           </button>
@@ -280,7 +280,7 @@ function ChatPanel({
         }}
       >
         {!messages?.length && (
-          <div style={{ color: "#4B5563", fontSize: 13, textAlign: "center", padding: "20px 0" }}>
+          <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 13, textAlign: "center", padding: "20px 0" }}>
             {t("noMessagesYet")}
           </div>
         )}
@@ -312,7 +312,7 @@ function ChatPanel({
               }}
             >
               {!isMe && (
-                <div style={{ color: "#6B7280", fontSize: 11, marginBottom: 3, paddingLeft: 4 }}>
+                <div style={{ color: "var(--text-secondary)", fontSize: 11, marginBottom: 3, paddingLeft: 4 }}>
                   {msg.senderName}
                 </div>
               )}
@@ -434,7 +434,7 @@ export function ChatSupportTab() {
             {t("title")}
           </h2>
           {sessions && (
-            <span style={{ color: "#4B5563", fontSize: 12 }}>({sessions.length})</span>
+            <span style={{ color: "hsl(var(--muted-foreground))", fontSize: 12 }}>({sessions.length})</span>
           )}
           {totalUnread > 0 && (
             <span
@@ -471,7 +471,7 @@ export function ChatSupportTab() {
                 cursor: "pointer",
                 background: statusFilter === value ? "#1D3461" : "transparent",
                 border: `1px solid ${statusFilter === value ? "#3B82F6" : "transparent"}`,
-                color: statusFilter === value ? "#93C5FD" : "#6B7280",
+                color: statusFilter === value ? "#93C5FD" : "var(--text-secondary)",
               }}
             >
               {label}
@@ -493,11 +493,11 @@ export function ChatSupportTab() {
         {/* Left: session list */}
         <div style={{ display: "flex", flexDirection: "column", gap: 8, overflowY: "auto", minHeight: 0 }}>
           {isLoading ? (
-            <div style={{ color: "#4B5563", fontSize: 14, padding: "20px 0" }}>{t("loading")}</div>
+            <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 14, padding: "20px 0" }}>{t("loading")}</div>
           ) : !filteredSessions.length ? (
             <div
               style={{
-                color: "#4B5563",
+                color: "hsl(var(--muted-foreground))",
                 fontSize: 13,
                 padding: "40px 0",
                 textAlign: "center",

@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Logging;
+using ShelfGuard.Application.Features.Loyalty;
 using ShelfGuard.Application.Features.Pricing;
 using System.Text.Json;
 using System.Security.Cryptography;
@@ -47,6 +48,8 @@ public sealed class PosService : IPosService
     private readonly IPosLoyaltySnapshots? _loyaltySnapshots;
     private readonly IPosBasePriceResolver? _basePrices;
     private readonly IPosScopedPrices? _scopedPrices;
+    private readonly IPhysicalLoyaltyCards? _physicalCards;
+    private readonly IPosBenefitProofs? _benefitProofs;
 
     // Offline-sale attribution window (batch sync).
     public static readonly TimeSpan MaxFutureSkew = TimeSpan.FromMinutes(5);
@@ -71,8 +74,12 @@ public sealed class PosService : IPosService
         IPosPromotionSnapshots? promotionSnapshots = null,
         IPosLoyaltySnapshots? loyaltySnapshots = null,
         IPosBasePriceResolver? basePrices = null,
-        IPosScopedPrices? scopedPrices = null)
+        IPosScopedPrices? scopedPrices = null,
+        IPhysicalLoyaltyCards? physicalCards = null,
+        IPosBenefitProofs? benefitProofs = null)
     {
+        _benefitProofs = benefitProofs;
+        _physicalCards = physicalCards;
         _scopedPrices = scopedPrices;
         _basePrices = basePrices;
         _locations = locations;
@@ -385,6 +392,9 @@ public sealed class PosService : IPosService
     {
         const string conflict = "ClientTransactionId was already used for a different sale.";
 
+        if (stored.BenefitProofHash != BenefitReceiptHash(request, stored.BenefitDiscountAmount.HasValue))
+            return (null, conflict, 409);
+
         if (stored.TenderedAmount is decimal tendered && tendered != request.PaymentAmount)
             return (null, conflict, 409);
 
@@ -402,7 +412,7 @@ public sealed class PosService : IPosService
         if (stored.ShiftId != request.ShiftId
             || !string.Equals(stored.PaymentType, request.PaymentType, StringComparison.OrdinalIgnoreCase)
             || request.Items is null
-            || (!storedHasPromoSubLines && request.Items.Count != stored.Items.Count))
+            || (!storedHasPromoSubLines && !stored.BenefitDiscountAmount.HasValue && request.Items.Count != stored.Items.Count))
             return (null, conflict, 409);
 
         if (request.ExpectedTotal is decimal expectedTotal && stored.TotalAmount != expectedTotal)
@@ -499,6 +509,17 @@ public sealed class PosService : IPosService
             if (_registers is null || !await _registers.HadSessionAtAsync(registerId.Value, cashierId, occurred, SessionEndTolerance, ct))
                 return (null, "Offline sale has no matching cashier session on this register.", 403);
         }
+        PosBenefitIdentity? benefit = null;
+        if (request.BenefitProof is { } benefitProof)
+        {
+            if (registerId is null) return (null, "A register is required for a benefit code.", 400);
+            benefit = _benefitProofs?.Read(benefitProof, tenantId, storeId, registerId.Value, pricingAt);
+            if (benefit is null) return (null, "The benefit code proof is invalid or expired.", 409);
+            if (!benefit.AllowBonusRedemption && request.RedeemAmount > 0)
+                return (null, "This benefit code does not allow bonus redemption.", 400);
+        }
+        var benefitTerms = BasketBenefit.From(benefit);
+
         PosPromotionSnapshot? promotionSnapshot = null;
         if (request.PromotionSnapshot is not null || request.ExpectedPriceSegments is not null)
         {
@@ -577,6 +598,26 @@ public sealed class PosService : IPosService
                 || membership.Balance - request.RedeemAmount.Value < loyaltySettings.MinRedemptionBalance))
                 return (null, "Live loyalty balance cannot authorize this redemption.", 400);
         }
+        if (benefit is not null && request.RedeemAmount > 0 && loyaltySettings?.IsEnabled != true)
+            return (null, "An enabled loyalty program is required for bonus redemption.", 400);
+
+        // The online checkout can provide the same proof without opting into frozen pricing.
+        var identificationProof = loyaltySnapshot;
+        if (identificationProof is null && request.LoyaltyIdentificationProof is { } proof
+            && registerId is Guid register && membership is not null)
+            identificationProof = _loyaltySnapshots?.Read(proof, tenantId, storeId, register, membership.Id, pricingAt);
+        var loyaltyIdentification = identificationProof is not null && identificationProof.CustomerId == membership?.CustomerId
+            && (request.CustomerId is null || request.CustomerId == identificationProof.CustomerId)
+            ? identificationProof.Identification : null;
+        if (request.LoyaltyIdentificationProof is { } cardProof && cardProof.StartsWith("pc1.", StringComparison.Ordinal))
+        {
+            if (membership is not null || customer is null || registerId is not Guid cardRegister
+                || _physicalCards is null
+                || !await _physicalCards.VerifyAsync(cardProof, tenantId, storeId, cardRegister, customer.Id, pricingAt, ct))
+                return (null, "The physical card link is invalid, expired or revoked. Re-identify the customer.", 409);
+            loyaltyIdentification = PosLoyaltyIdentification.PhysicalCard;
+        }
+
         var pricingTierId = loyaltySnapshot is null ? membership?.CurrentTierId : loyaltySnapshot.Terms.TierId;
         var pricingCashbackPercent = loyaltySnapshot?.Terms.CashbackPercent
             ?? membership?.CurrentTier?.AccrualMultiplier ?? loyaltySettings?.AccrualRatePercent ?? 0;
@@ -595,12 +636,13 @@ public sealed class PosService : IPosService
         var today = DateOnly.FromDateTime(DateTime.UtcNow);
         var resolvedItems = new List<ResolvedSaleItem>();
         var archive = new PosPricingCapture(pricingAt, inlineFiscalization ? "pos-online" :
-            promotionSnapshot is not null ? "pos-offline-pr1" : "pos-offline-legacy", hasSnapshots, promotionSnapshot is not null);
+            promotionSnapshot is not null ? "pos-offline-pr1" : "pos-offline-legacy", hasSnapshots, promotionSnapshot is not null)
+            { Benefit = benefitTerms };
         PricingShadowCapture? shadowCapture = null;
         try
         {
             if (_pricingShadow?.IsEnabled(tenantId, storeId) == true)
-                shadowCapture = new(tenantId, storeId, new DateTimeOffset(pricingAt, TimeSpan.Zero), hasSnapshots, null);
+                shadowCapture = new(tenantId, storeId, new DateTimeOffset(pricingAt, TimeSpan.Zero), hasSnapshots, null, benefitTerms);
         }
         catch { /* A broken observer cannot interrupt checkout. */ }
 
@@ -780,12 +822,30 @@ public sealed class PosService : IPosService
                 : null,
             ct, shadowCapture, promotionSnapshot, archive);
 
+        var pricedLines = new List<IReadOnlyList<PromotionSegment>>(resolvedItems.Count);
+        decimal? benefitDiscountAmount = benefit is null ? null : 0m;
+        for (var i = 0; i < resolvedItems.Count; i++)
+        {
+            var item = resolvedItems[i];
+            var segments = promo?.Segments[i] ?? [new PromotionSegment(item.Quantity, Math.Max(0m, item.PriceRetail - item.DiscountAmount))];
+            if (benefitTerms is not null)
+            {
+                var winners = new List<PromotionSegment>(segments.Count);
+                foreach (var segment in segments)
+                {
+                    winners.Add(benefitTerms.Apply(segment, item.PriceRetail, item.StockDiscount, tierDiscountPercent, out var amount));
+                    benefitDiscountAmount += amount;
+                }
+                segments = winners;
+            }
+            pricedLines.Add(segments);
+        }
+
         if (promotionSnapshot is not null)
         {
-            var verified = resolvedItems.SelectMany((r, i) => promo?.Segments[i] is { } segments
-                ? segments.Select(s => new ExpectedPriceSegment(i, s.Quantity, s.UnitPrice, s.RuleId,
-                    s.RuleId is Guid id ? promo!.Rules[id].VersionId : null))
-                : new[] { new ExpectedPriceSegment(i, r.Quantity, Math.Max(0m, r.PriceRetail - r.DiscountAmount)) })
+            var verified = pricedLines.SelectMany((segments, i) =>
+                segments.Select(s => new ExpectedPriceSegment(i, s.Quantity, s.UnitPrice, s.RuleId,
+                    s.RuleId is Guid id ? promo!.Rules[id].VersionId : null)))
                 .ToArray();
             if (!verified.SequenceEqual(request.ExpectedPriceSegments!))
                 return (null, "Offline receipt segments or promotion versions differ. Reconcile the original receipt.", 409);
@@ -795,9 +855,7 @@ public sealed class PosService : IPosService
         // silently re-price an already-paid offline receipt, even if the customer tendered enough.
         if (request.ExpectedTotal is decimal originalTotal)
         {
-            var pricedTotal = resolvedItems.Select((r, i) => promo?.Segments[i] is { } segments
-                ? segments.Sum(s => RoundMoney(s.UnitPrice * s.Quantity))
-                : RoundMoney(Math.Max(0m, r.PriceRetail - r.DiscountAmount) * r.Quantity)).Sum();
+            var pricedTotal = pricedLines.Sum(segments => segments.Sum(s => RoundMoney(s.UnitPrice * s.Quantity)));
             var redemption = request.RedeemAmount is > 0
                 ? Math.Round(request.RedeemAmount.Value / (loyaltySettings?.BonusUnitsPerCurrencyUnit ?? 1m),
                     2, MidpointRounding.AwayFromZero) : 0m;
@@ -821,6 +879,12 @@ public sealed class PosService : IPosService
             CreatedAt = DateTime.UtcNow,
             CustomerId = customer?.Id,
             LoyaltyMembershipId = request.LoyaltyMembershipId,
+            LoyaltyIdentification = loyaltyIdentification,
+            BenefitCodeId = benefit?.Id,
+            BenefitCode = benefit?.Code,
+            BenefitName = benefit?.Name,
+            BenefitDiscountAmount = benefitDiscountAmount,
+            BenefitProofHash = BenefitReceiptHash(request, benefitDiscountAmount.HasValue),
             CashRegisterId = registerId ?? shift.RegisterId,
             TenderedAmount = request.PaymentAmount,
             ClientTransactionId = request.ClientTransactionId is { } cid && cid != Guid.Empty ? cid : null,
@@ -833,7 +897,6 @@ public sealed class PosService : IPosService
         for (var lineIndex = 0; lineIndex < resolvedItems.Count; lineIndex++)
         {
             var resolved = resolvedItems[lineIndex];
-            var priceFinal = Math.Max(0, resolved.PriceRetail - resolved.DiscountAmount);
             decimal remaining = resolved.Quantity;
 
             // FEFO write-down: consume batches in order (nearest expiry first) for the WHOLE line
@@ -872,18 +935,10 @@ public sealed class PosService : IPosService
                 remaining -= consume;
             }
 
-            var segments = promo?.Segments[lineIndex];
-            if (segments is null)
-            {
-                AddSubLine(resolved, primaryBatchId, resolved.Quantity,
-                    resolved.DiscountAmount, priceFinal, null, null);
-                continue;
-            }
-
             // Promo-priced line: one sub-line per segment (e.g. 2 @ regular + 1 @ 0.01), each
             // pointing at the FEFO batch its first unit was taken from.
             var offset = 0m;
-            foreach (var seg in segments)
+            foreach (var seg in pricedLines[lineIndex])
             {
                 AddSubLine(resolved, BatchAt(consumption, offset) ?? primaryBatchId, seg.Quantity,
                     resolved.PriceRetail - seg.UnitPrice, seg.UnitPrice, seg.RuleId, seg.Label);
@@ -933,7 +988,7 @@ public sealed class PosService : IPosService
         // Execution log: one row per rule that priced at least one unit (committed with the sale).
         var applications = promo is null
             ? []
-            : BuildApplications(promo, tenantId, tx.Id, storeId, tx.CashRegisterId, pricingAt);
+            : BuildApplications(promo, pricedLines, tenantId, tx.Id, storeId, tx.CashRegisterId, pricingAt);
 
         var excludedProductIds = loyaltySettings?.BonusExclusionsEnabled == true
             ? JsonSerializer.Deserialize<HashSet<Guid>>(loyaltySettings.ExcludedProductIdsJson) ?? [] : [];
@@ -974,7 +1029,7 @@ public sealed class PosService : IPosService
 
         if (membership is not null && loyaltySettings is { IsEnabled: true })
         {
-            var qualifiesForFirstPurchaseReward = loyaltySettings.FirstPurchaseRewardEnabled
+            var qualifiesForFirstPurchaseReward = benefit?.AllowBonusAccrual != false && loyaltySettings.FirstPurchaseRewardEnabled
                 && loyaltySettings.FirstPurchaseRewardAmount > 0m
                 && !await _loyalty.HasPurchaseAccrualAsync(tenantId, membership.Id, ct)
                 && (loyaltySnapshot is null || !await _loyalty.HasFirstPurchaseRewardAsync(tenantId, membership.Id, ct));
@@ -1031,7 +1086,7 @@ public sealed class PosService : IPosService
                 accrualBase * cashbackPercent / 100m * loyaltySettings.BonusUnitsPerCurrencyUnit,
                 2,
                 MidpointRounding.AwayFromZero);
-            if (accrual > 0m)
+            if (benefit?.AllowBonusAccrual != false && accrual > 0m)
             {
                 membership.Balance += accrual;
                 loyaltyAccrued = accrual;
@@ -1101,7 +1156,7 @@ public sealed class PosService : IPosService
                 var gross = observed.Sum(i => i.Gross);
                 _pricingShadow!.Observe(shadowCapture.Input, new(observed, applications.Select(a => new BasketRuleApplication(
                     a.RuleId, a.VersionId, a.Units, a.DiscountAmount)).ToArray(), gross, loyaltyRedeemed ?? 0,
-                    gross - tx.TotalAmount, tx.TotalAmount, tx.TaxAmount, loyaltyAccrued ?? 0));
+                    gross - tx.TotalAmount, tx.TotalAmount, tx.TaxAmount, loyaltyAccrued ?? 0, benefitDiscountAmount));
             }
             catch { /* Resolver/telemetry failures cannot modify or reject an authoritative sale. */ }
         }
@@ -1222,7 +1277,9 @@ public sealed class PosService : IPosService
             LoyaltyRedeemed: loyaltyRedeemed,
             LoyaltyBalance: membership?.Balance,
             CustomerId: customer?.Id,
-            CustomerName: customer?.Name);
+            CustomerName: customer?.Name,
+            Benefit: benefit is null ? null : new(benefit.Id, benefit.Code, benefit.Name),
+            BenefitDiscountAmount: benefitDiscountAmount);
 
         return (dto, null, null);
     }
@@ -1431,7 +1488,10 @@ public sealed class PosService : IPosService
             LoyaltyRedeemed: loyaltyRedeemed,
             LoyaltyBalance: loyaltyBalance,
             CustomerId: t.CustomerId,
-            CustomerName: t.Customer?.Name);
+            CustomerName: t.Customer?.Name,
+            Benefit: t.BenefitCodeId is Guid benefitId && t.BenefitCode is { } code && t.BenefitName is { } name
+                ? new(benefitId, code, name) : null,
+            BenefitDiscountAmount: t.BenefitDiscountAmount);
     }
 
     private async Task<FiscalShiftResult> PollShiftStatusAsync(
@@ -1494,7 +1554,12 @@ public sealed class PosService : IPosService
 
     // Domain-separated binding uses existing immutable per-line proof hashes. Legacy hashes stay byte-identical.
     // New replay also binds the original segments, membership and sale instant; it never needs a live lease.
-    private static string SaleSnapshotHash(string token, CreateSaleRequest request) => request.LoyaltySnapshot is not null
+    private static string SaleSnapshotHash(string token, CreateSaleRequest request) =>
+        request.LoyaltyIdentificationProof?.StartsWith("pc1.", StringComparison.Ordinal) == true
+        ? CompatibilityBasket.Fingerprint(new { Protocol = "pos.physical-card.v1", Price = token,
+            request.PromotionSnapshot, request.ExpectedPriceSegments, request.LoyaltyIdentificationProof, request.LoyaltySnapshot,
+            request.LoyaltyMembershipId, request.CustomerId, request.RedeemAmount, request.OccurredAt })
+        : request.LoyaltySnapshot is not null
         ? CompatibilityBasket.Fingerprint(new { Protocol = "pos.offline.loyalty.v1", Price = token,
             request.PromotionSnapshot, request.ExpectedPriceSegments, request.LoyaltySnapshot, request.LoyaltyMembershipId,
             request.CustomerId, request.RedeemAmount, request.OccurredAt })
@@ -1505,6 +1570,22 @@ public sealed class PosService : IPosService
             request.CustomerId, request.RedeemAmount, request.OccurredAt });
 
     private static string SnapshotHash(string token) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(token)));
+
+    private static string? BenefitReceiptHash(CreateSaleRequest request, bool hasPricing)
+    {
+        if (request.BenefitProof is not { } proof) return null;
+        // Receipts recorded before benefit pricing stored only the proof hash.
+        if (!hasPricing) return SnapshotHash(proof);
+        return CompatibilityBasket.Fingerprint(new
+        {
+            Protocol = "pos.benefit.v1",
+            Proof = proof,
+            request.CustomerId,
+            request.LoyaltyMembershipId,
+            RedeemAmount = request.RedeemAmount ?? 0m
+        });
+    }
+
     private static decimal RoundMoney(decimal value) => Math.Round(value, 2, MidpointRounding.AwayFromZero);
 
     /// <summary>One persisted pos_transaction_items row (a whole line, or a promo sub-line).</summary>
@@ -1575,13 +1656,13 @@ public sealed class PosService : IPosService
     }
 
     private static List<PromotionRuleApplication> BuildApplications(
-        PromotionOutcome promo, Guid tenantId, Guid transactionId, Guid storeId, Guid? registerId, DateTime appliedAt)
+        PromotionOutcome promo, IReadOnlyList<IReadOnlyList<PromotionSegment>> pricedLines,
+        Guid tenantId, Guid transactionId, Guid storeId, Guid? registerId, DateTime appliedAt)
     {
         var totals = new Dictionary<Guid, (decimal Units, decimal Discount)>();
-        for (var i = 0; i < promo.Segments.Count; i++)
+        for (var i = 0; i < pricedLines.Count; i++)
         {
-            if (promo.Segments[i] is not { } segs) continue;
-            foreach (var seg in segs)
+            foreach (var seg in pricedLines[i])
             {
                 if (seg.RuleId is not Guid ruleId) continue;
                 var (units, discount) = totals.GetValueOrDefault(ruleId);

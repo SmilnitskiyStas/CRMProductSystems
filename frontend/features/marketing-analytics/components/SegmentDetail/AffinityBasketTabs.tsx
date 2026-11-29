@@ -26,7 +26,7 @@ function tabBtnStyle(active: boolean): React.CSSProperties {
     border: "1px solid #1F2937",
     cursor: "pointer",
     background: active ? "#1D3461" : "#0D1117",
-    color: active ? "#93C5FD" : "#6B7280",
+    color: active ? "#93C5FD" : "var(--text-secondary)",
     transition: "background 0.1s, color 0.1s",
   };
 }
@@ -91,7 +91,7 @@ export function AffinityBasketTabs({ segmentKey, productName, filters, exportBas
             justifyContent: "center",
             gap: 10,
             padding: "40px 20px",
-            color: "#4B5563",
+            color: "hsl(var(--muted-foreground))",
             textAlign: "center",
             minHeight: 200,
           }}
@@ -101,15 +101,15 @@ export function AffinityBasketTabs({ segmentKey, productName, filters, exportBas
         </div>
       ) : (
         <div style={{ padding: "10px 16px 4px" }}>
-          <div style={{ color: "#6B7280", fontSize: 12, marginBottom: 8 }}>
+          <div style={{ color: "var(--text-secondary)", fontSize: 12, marginBottom: 8 }}>
             {t("anchorPrefix")} <strong style={{ color: "#9CA3AF" }}>{productName}</strong>
           </div>
 
           {tab === "affinity" ? (
             affinityLoading ? (
-              <div style={{ color: "#4B5563", fontSize: 13, padding: "16px 0" }}>{t("loading")}</div>
+              <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 13, padding: "16px 0" }}>{t("loading")}</div>
             ) : !affinity || affinity.items.length === 0 ? (
-              <div style={{ color: "#4B5563", fontSize: 13, padding: "16px 0", textAlign: "center" }}>{t("empty")}</div>
+              <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 13, padding: "16px 0", textAlign: "center" }}>{t("empty")}</div>
             ) : (
               <div style={{ maxHeight: 340, overflowY: "auto", paddingBottom: 8 }}>
                 {affinity.items.map((item) => (
@@ -128,7 +128,7 @@ export function AffinityBasketTabs({ segmentKey, productName, filters, exportBas
                       <div style={{ color: "#D1D5DB", fontSize: 13, fontWeight: 500, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                         {item.productName}
                       </div>
-                      <div style={{ color: "#4B5563", fontSize: 11, marginTop: 2 }}>
+                      <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 11, marginTop: 2 }}>
                         {t("affinityDetail", {
                           both: item.bothBuyersCount.toLocaleString(intlLocale),
                           anchorShare: item.shareAmongAnchorBuyersPercent.toLocaleString(intlLocale, { maximumFractionDigits: 1 }),
@@ -140,7 +140,7 @@ export function AffinityBasketTabs({ segmentKey, productName, filters, exportBas
                       <div style={{ color: "#A78BFA", fontSize: 14, fontWeight: 700, fontFamily: "monospace" }}>
                         ×{item.lift.toLocaleString(intlLocale, { maximumFractionDigits: 1 })}
                       </div>
-                      <div style={{ color: "#4B5563", fontSize: 10 }}>{t("liftLabel")}</div>
+                      <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 10 }}>{t("liftLabel")}</div>
                     </div>
                     <ExportProductPairBuyersButton {...exportBase} productName={productName} pairedProductName={item.productName} />
                   </div>
@@ -148,9 +148,9 @@ export function AffinityBasketTabs({ segmentKey, productName, filters, exportBas
               </div>
             )
           ) : basketLoading ? (
-            <div style={{ color: "#4B5563", fontSize: 13, padding: "16px 0" }}>{t("loading")}</div>
+            <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 13, padding: "16px 0" }}>{t("loading")}</div>
           ) : !basket || basket.items.length === 0 ? (
-            <div style={{ color: "#4B5563", fontSize: 13, padding: "16px 0", textAlign: "center" }}>{t("empty")}</div>
+            <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 13, padding: "16px 0", textAlign: "center" }}>{t("empty")}</div>
           ) : (
             <div style={{ maxHeight: 340, overflowY: "auto", paddingBottom: 8 }}>
               {basket.items.map((item) => (
@@ -169,7 +169,7 @@ export function AffinityBasketTabs({ segmentKey, productName, filters, exportBas
                     <div style={{ color: "#D1D5DB", fontSize: 13, fontWeight: 500, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                       {item.productName}
                     </div>
-                    <div style={{ color: "#4B5563", fontSize: 11, marginTop: 2 }}>
+                    <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 11, marginTop: 2 }}>
                       {t("basketDetail", { receipts: item.bothReceiptsCount.toLocaleString(intlLocale) })}
                       {" · "}
                       {item.barcode ?? t("noBarcode")}
@@ -179,7 +179,7 @@ export function AffinityBasketTabs({ segmentKey, productName, filters, exportBas
                     <div style={{ color: "#60A5FA", fontSize: 14, fontWeight: 700, fontFamily: "monospace" }}>
                       {item.togetherSharePercent.toLocaleString(intlLocale, { maximumFractionDigits: 1 })}%
                     </div>
-                    <div style={{ color: "#4B5563", fontSize: 10 }}>{t("togetherShareLabel")}</div>
+                    <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 10 }}>{t("togetherShareLabel")}</div>
                   </div>
                   <ExportProductPairBuyersButton {...exportBase} productName={productName} pairedProductName={item.productName} />
                 </div>

@@ -62,6 +62,7 @@ export default function CreateWriteOffScreen() {
 
   const [items, setItems] = useState<DraftItem[]>([]);
   const [reason, setReason] = useState<WriteOffReason>('expired');
+  const [notes, setNotes] = useState('');
   const [scanOpen, setScanOpen] = useState(false);
   const [scanLoading, setScanLoading] = useState(false);
   const [scanned, setScanned] = useState(false);
@@ -73,7 +74,7 @@ export default function CreateWriteOffScreen() {
     kind: 'write-off' as const,
     locationId: locationId ?? '',
     reason,
-    notes: '',
+    notes,
     items: items.map(({ unitPriceInput: _unitPriceInput, reimbursementValueInput: _reimbursementValueInput, ...item }) => item),
   };
 
@@ -81,6 +82,7 @@ export default function CreateWriteOffScreen() {
     if (draft.restored?.payload.kind !== 'write-off') return;
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setReason(draft.restored.payload.reason as WriteOffReason);
+    setNotes(draft.restored.payload.notes ?? '');
     setItems(draft.restored.payload.items.map((item) => ({
       productId: item.productId,
       productName: item.productName,
@@ -98,7 +100,7 @@ export default function CreateWriteOffScreen() {
   useEffect(() => {
     if (!draft.hydrated || items.length === 0) return;
     void draft.persist(draftPayload);
-  }, [items, reason, draft.hydrated]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [items, reason, notes, draft.hydrated]); // eslint-disable-line react-hooks/exhaustive-deps
 
   function openScanner() {
     if (!permission?.granted) {
@@ -174,12 +176,17 @@ export default function CreateWriteOffScreen() {
       Alert.alert('Перевірте дані', `Заповніть коректну ціну та відшкодування для «${invalid.productName}».`);
       return;
     }
+    if (reason !== 'expired' && (notes.trim().length < 15 || notes.trim().length > 100)) {
+      Alert.alert('Поясніть списання', 'Пояснення має містити від 15 до 100 символів.');
+      return;
+    }
     if (!owner || isSubmitting) return;
     setIsSubmitting(true);
     try {
       const payload = {
         locationId,
         reason,
+        notes: reason === 'expired' ? undefined : notes.trim(),
         items: items.map((i) => ({
           productId: i.productId,
           quantity: i.quantity,
@@ -265,6 +272,16 @@ export default function CreateWriteOffScreen() {
           </View>
           <Ionicons name="chevron-down" size={18} color="#9ca3af" />
         </TouchableOpacity>
+
+        {reason !== 'expired' && (
+          <View className="mx-4 mt-3">
+            <Text className="text-sm font-semibold text-gray-700 mb-2">Пояснення списання *</Text>
+            <TextInput value={notes} onChangeText={setNotes} multiline maxLength={100}
+              accessibilityLabel="Пояснення списання" placeholder="Опишіть причину списання (15–100 символів)"
+              className="bg-white border border-gray-200 rounded-xl px-4 py-3 min-h-20" textAlignVertical="top" />
+            <Text className="text-xs text-gray-500 mt-1">{notes.trim().length}/100 · мінімум 15 символів</Text>
+          </View>
+        )}
 
         {/* Items list */}
         <FlatList

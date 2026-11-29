@@ -56,3 +56,11 @@ cashier/release/
 
 # User-uploaded files (floor plans, scans, item photos) must not be committed
 backend/ShelfGuard.Api/wwwroot/uploads/
+private-uploads/
+
+# ERP Desktop build and local acceptance artifacts
+desktop/node_modules/
+desktop/out/
+desktop/release/
+desktop/test-results/
+desktop/playwright-report/

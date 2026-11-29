@@ -28,7 +28,7 @@ export function RolesSection({ standalone = false }: Props) {
   const content = (
     <>
       {isLoading && (
-        <div style={{ color: "#4B5563", fontSize: 13 }}>{t("loading")}</div>
+        <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 13 }}>{t("loading")}</div>
       )}
 
       {!isLoading && (
@@ -72,9 +72,9 @@ export function RolesSection({ standalone = false }: Props) {
                   <button
                     onClick={() => setEditRole(role)}
                     title={t("editTitle")}
-                    style={{ background: "none", border: "none", color: "#4B5563", cursor: "pointer", padding: 5 }}
+                    style={{ background: "none", border: "none", color: "hsl(var(--muted-foreground))", cursor: "pointer", padding: 5 }}
                     onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.color = "#60A5FA"; }}
-                    onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.color = "#4B5563"; }}
+                    onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.color = "hsl(var(--muted-foreground))"; }}
                   >
                     <Pencil size={14} />
                   </button>
@@ -85,9 +85,9 @@ export function RolesSection({ standalone = false }: Props) {
                       }
                     }}
                     title={t("deleteTitle")}
-                    style={{ background: "none", border: "none", color: "#4B5563", cursor: "pointer", padding: 5 }}
+                    style={{ background: "none", border: "none", color: "hsl(var(--muted-foreground))", cursor: "pointer", padding: 5 }}
                     onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.color = "#F87171"; }}
-                    onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.color = "#4B5563"; }}
+                    onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.color = "hsl(var(--muted-foreground))"; }}
                   >
                     <Trash2 size={14} />
                   </button>
@@ -97,7 +97,7 @@ export function RolesSection({ standalone = false }: Props) {
           ))}
 
           {(!roles || roles.length === 0) && !isLoading && (
-            <div style={{ color: "#4B5563", fontSize: 13 }}>{t("noRoles")}</div>
+            <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 13 }}>{t("noRoles")}</div>
           )}
         </div>
       )}
@@ -199,7 +199,7 @@ function RoleFormModal({ role, onClose }: RoleFormModalProps) {
           />
 
           <div>
-            <div style={{ color: "#6B7280", fontSize: 12, marginBottom: 6 }}>
+            <div style={{ color: "var(--text-secondary)", fontSize: 12, marginBottom: 6 }}>
               {t("baseRoleLabel")}
             </div>
             <select
@@ -213,7 +213,7 @@ function RoleFormModal({ role, onClose }: RoleFormModalProps) {
           </div>
 
           <div>
-            <div style={{ color: "#6B7280", fontSize: 12, marginBottom: 8 }}>{t("permissionsLabel")}</div>
+            <div style={{ color: "var(--text-secondary)", fontSize: 12, marginBottom: 8 }}>{t("permissionsLabel")}</div>
             <div
               style={{
                 background: "#0D1117", border: "1px solid #1F2937",
@@ -229,7 +229,7 @@ function RoleFormModal({ role, onClose }: RoleFormModalProps) {
                     onChange={() => togglePerm(p)}
                     style={{ width: 14, height: 14, cursor: "pointer", accentColor: "#3B82F6" }}
                   />
-                  <span style={{ color: permissions.has(p) ? "#E8EDF5" : "#4B5563", fontSize: 13 }}>
+                  <span style={{ color: permissions.has(p) ? "#E8EDF5" : "hsl(var(--muted-foreground))", fontSize: 13 }}>
                     {tPermissions(p)}
                   </span>
                 </label>

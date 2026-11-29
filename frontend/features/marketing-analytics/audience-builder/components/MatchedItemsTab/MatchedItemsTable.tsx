@@ -66,7 +66,7 @@ export function MatchedItemsTable({ data, isLoading, sortBy, sortDescending, onS
             textOverflow: "ellipsis",
             whiteSpace: "nowrap",
             fontWeight: 500,
-            color: r.isExcluded ? "#4B5563" : "#E8EDF5",
+            color: r.isExcluded ? "hsl(var(--muted-foreground))" : "#E8EDF5",
             textDecoration: r.isExcluded ? "line-through" : "none",
           }}
         >
@@ -77,7 +77,7 @@ export function MatchedItemsTable({ data, isLoading, sortBy, sortDescending, onS
     {
       key: "barcode",
       header: t("headerBarcode"),
-      cellStyle: { color: "#6B7280", fontSize: 12, whiteSpace: "nowrap" },
+      cellStyle: { color: "var(--text-secondary)", fontSize: 12, whiteSpace: "nowrap" },
       render: (r) => r.barcodesJoined ?? "—",
     },
     {
@@ -108,16 +108,16 @@ export function MatchedItemsTable({ data, isLoading, sortBy, sortDescending, onS
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: 12 }}>
         <div>
           <div style={{ color: "#E8EDF5", fontSize: 15, fontWeight: 700 }}>{t("title")}</div>
-          <div style={{ color: "#6B7280", fontSize: 12, marginTop: 3, maxWidth: 420 }}>{t("hint")}</div>
+          <div style={{ color: "var(--text-secondary)", fontSize: 12, marginTop: 3, maxWidth: 420 }}>{t("hint")}</div>
           {data && selectedCount != null && (
-            <div style={{ color: "#6B7280", fontSize: 12, marginTop: 3 }}>{t("selectedCount", { selected: selectedCount, total: data.totalCount })}</div>
+            <div style={{ color: "var(--text-secondary)", fontSize: 12, marginTop: 3 }}>{t("selectedCount", { selected: selectedCount, total: data.totalCount })}</div>
           )}
         </div>
         {data && data.totalCount > 0 && <BulkSelectionActions currentPageItemIds={currentPageItemIds} />}
       </div>
 
       {isLoading || !data ? (
-        <div style={{ color: "#4B5563", fontSize: 13, padding: "24px 0", textAlign: "center" }}>{t("loading")}</div>
+        <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 13, padding: "24px 0", textAlign: "center" }}>{t("loading")}</div>
       ) : data.rows.length === 0 ? (
         <div
           style={{
@@ -127,7 +127,7 @@ export function MatchedItemsTable({ data, isLoading, sortBy, sortDescending, onS
             justifyContent: "center",
             gap: 10,
             padding: "36px 20px",
-            color: "#4B5563",
+            color: "hsl(var(--muted-foreground))",
             textAlign: "center",
           }}
         >

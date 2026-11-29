@@ -44,12 +44,12 @@ export function NoPurchasePanel({ storeIds, totalCount, enabled, onClose }: Prop
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 12, marginBottom: 14 }}>
         <div>
           <h2 style={{ color: "#E8EDF5", fontSize: 16, fontWeight: 700, margin: 0 }}>{t("title")}</h2>
-          <p style={{ color: "#6B7280", fontSize: 12, margin: "4px 0 0", maxWidth: 640 }}>{t("description")}</p>
+          <p style={{ color: "var(--text-secondary)", fontSize: 12, margin: "4px 0 0", maxWidth: 640 }}>{t("description")}</p>
         </div>
         <button
           onClick={onClose}
           aria-label={t("close")}
-          style={{ background: "transparent", border: "1px solid #1F2937", borderRadius: 6, color: "#6B7280", cursor: "pointer", padding: 6, display: "flex" }}
+          style={{ background: "transparent", border: "1px solid #1F2937", borderRadius: 6, color: "var(--text-secondary)", cursor: "pointer", padding: 6, display: "flex" }}
         >
           <X size={14} />
         </button>
@@ -66,7 +66,7 @@ export function NoPurchasePanel({ storeIds, totalCount, enabled, onClose }: Prop
       />
 
       {!isLoading && totalCount > rows.length && rows.length > 0 && (
-        <p style={{ color: "#4B5563", fontSize: 11, margin: "10px 0 0" }}>
+        <p style={{ color: "hsl(var(--muted-foreground))", fontSize: 11, margin: "10px 0 0" }}>
           {t("limitNote", { shown: rows.length.toLocaleString(intlLocale), total: totalCount.toLocaleString(intlLocale) })}
         </p>
       )}

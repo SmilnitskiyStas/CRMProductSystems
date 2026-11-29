@@ -29,10 +29,15 @@ export interface StoreZone {
   id: string;
   name: string;
   type: string;
-  status: ItemStatus;
+  status: ItemStatus | "empty";
   safe: number;
   warning: number;
   critical: number;
+  expired: number;
+  unplaced?: number;
+  locationId?: string;
+  locationName?: string;
+  isUnassigned?: boolean;
 }
 
 // ── Period comparison (ADR-016) ─────────────────────────────────────────────

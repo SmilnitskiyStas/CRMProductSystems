@@ -88,7 +88,7 @@ export function SupplierChatPanel({ supplierId, supplierName, onClose }: Props) 
           </div>
           <button
             onClick={onClose}
-            style={{ background: "none", border: "none", cursor: "pointer", color: "#4B5563", padding: 4 }}
+            style={{ background: "none", border: "none", cursor: "pointer", color: "hsl(var(--muted-foreground))", padding: 4 }}
           >
             <X size={18} />
           </button>
@@ -97,7 +97,7 @@ export function SupplierChatPanel({ supplierId, supplierName, onClose }: Props) 
         {/* Messages */}
         <div style={{ flex: 1, overflowY: "auto", padding: 16, display: "flex", flexDirection: "column", gap: 10 }}>
           {messages.length === 0 && (
-            <div style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", color: "#4B5563", fontSize: 13 }}>
+            <div style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", color: "hsl(var(--muted-foreground))", fontSize: 13 }}>
               {t("emptyMessages")}
             </div>
           )}
@@ -159,7 +159,7 @@ export function SupplierChatPanel({ supplierId, supplierName, onClose }: Props) 
                           border: "none",
                           padding: 2,
                           cursor: "pointer",
-                          color: "#4B5563",
+                          color: "hsl(var(--muted-foreground))",
                         }}
                       >
                         <Star size={12} />
@@ -179,7 +179,7 @@ export function SupplierChatPanel({ supplierId, supplierName, onClose }: Props) 
                   <p style={{ color: "#E8EDF5", fontSize: 13, margin: 0, whiteSpace: "pre-wrap", wordBreak: "break-word" }}>
                     {m.body}
                   </p>
-                  <p style={{ color: "#4B5563", fontSize: 10, margin: "4px 0 0", textAlign: "right" }}>
+                  <p style={{ color: "hsl(var(--muted-foreground))", fontSize: 10, margin: "4px 0 0", textAlign: "right" }}>
                     {new Date(m.createdAt).toLocaleTimeString(intlLocale, { hour: "2-digit", minute: "2-digit" })}
                   </p>
                 </div>
