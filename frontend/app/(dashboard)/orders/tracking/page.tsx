@@ -117,10 +117,10 @@ export default function OrderTrackingPage() {
                 }}>
                   {done ? <Check size={14} color={c} /> : null}
                 </div>
-                <div style={{ color: done ? "#E8EDF5" : "#4B5563", fontSize: 12, fontWeight: 600, marginTop: 6, textAlign: "center" }}>
+                <div style={{ color: done ? "#E8EDF5" : "hsl(var(--muted-foreground))", fontSize: 12, fontWeight: 600, marginTop: 6, textAlign: "center" }}>
                   {t(`timeline.${s.key}`)}
                 </div>
-                <div style={{ color: "#6B7280", fontSize: 11, textAlign: "center", minHeight: 30 }}>
+                <div style={{ color: "var(--text-secondary)", fontSize: 11, textAlign: "center", minHeight: 30 }}>
                   {s.at ? dateTime(s.at) : t("timeline.pending")}
                   {s.by && <div>{s.by}</div>}
                 </div>
@@ -175,7 +175,7 @@ export default function OrderTrackingPage() {
       render: (o) => (
         <div>
           <div style={{ color: "#9CA3AF", fontSize: 12 }}>{t(`source.${o.source}`)}</div>
-          {o.number && <div style={{ color: "#4B5563", fontFamily: "monospace", fontSize: 11 }}>{o.number}</div>}
+          {o.number && <div style={{ color: "hsl(var(--muted-foreground))", fontFamily: "monospace", fontSize: 11 }}>{o.number}</div>}
         </div>
       ),
     },
@@ -195,7 +195,7 @@ export default function OrderTrackingPage() {
             )}
           </span>
         ) : (
-          <span style={{ color: "#4B5563" }}>—</span>
+          <span style={{ color: "hsl(var(--muted-foreground))" }}>—</span>
         ),
     },
     {
@@ -232,7 +232,7 @@ export default function OrderTrackingPage() {
       {/* KPI / quick status filters */}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: 12 }}>
         <div style={card}>
-          <div style={{ color: "#6B7280", fontSize: 11, textTransform: "uppercase" }}>{t("kpi.open")}</div>
+          <div style={{ color: "var(--text-secondary)", fontSize: 11, textTransform: "uppercase" }}>{t("kpi.open")}</div>
           <div style={{ color: "#E8EDF5", fontSize: 22, fontWeight: 700 }}>{summary?.open ?? "—"}</div>
         </div>
         {STATUSES.map((s) => (
@@ -245,7 +245,7 @@ export default function OrderTrackingPage() {
               background: statuses.includes(s) ? `${STATUS_COLOR[s]}12` : "#0D1117",
             }}
           >
-            <div style={{ color: "#6B7280", fontSize: 11, textTransform: "uppercase" }}>{t(`status.${s}`)}</div>
+            <div style={{ color: "var(--text-secondary)", fontSize: 11, textTransform: "uppercase" }}>{t(`status.${s}`)}</div>
             <div style={{ color: STATUS_COLOR[s], fontSize: 22, fontWeight: 700 }}>
               {summary ? ({ new: summary.new, confirmed: summary.confirmed, in_transit: summary.inTransit, delivered: summary.delivered, cancelled: summary.cancelled })[s] : "—"}
             </div>
@@ -259,7 +259,7 @@ export default function OrderTrackingPage() {
             background: overdueOnly ? "#F8717112" : "#0D1117",
           }}
         >
-          <div style={{ color: "#6B7280", fontSize: 11, textTransform: "uppercase" }}>{t("kpi.overdue")}</div>
+          <div style={{ color: "var(--text-secondary)", fontSize: 11, textTransform: "uppercase" }}>{t("kpi.overdue")}</div>
           <div style={{ color: summary && summary.overdue > 0 ? "#F87171" : "#E8EDF5", fontSize: 22, fontWeight: 700 }}>
             {summary?.overdue ?? "—"}
           </div>
@@ -326,7 +326,7 @@ export default function OrderTrackingPage() {
                 </Btn>
               </div>
             ) : o.isOverdue && o.source === "marketplace" ? (
-              <div style={{ color: "#6B7280", fontSize: 12, marginBottom: 12 }}>{t("supplierDateHint")}</div>
+              <div style={{ color: "var(--text-secondary)", fontSize: 12, marginBottom: 12 }}>{t("supplierDateHint")}</div>
             ) : null}
             <Table columns={lineColumns} rows={o.lines.map((l, i) => ({ ...l, _i: i }))} rowKey={(l) => String(l._i)} />
           </div>

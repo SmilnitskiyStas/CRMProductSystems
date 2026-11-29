@@ -137,7 +137,7 @@ export function TasksBoard() {
             </select>
           </div>
 
-          {isLoading && <div style={{ color: "#4B5563", fontSize: 13 }}>{t("loading")}</div>}
+          {isLoading && <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 13 }}>{t("loading")}</div>}
           {isError && <div style={{ color: "#F87171", fontSize: 13 }}>{t("errorLoad")}</div>}
 
           {!isLoading && !isError && (
@@ -158,9 +158,9 @@ export function TasksBoard() {
                       <StatusBadge status={task.status} />
                     </div>
                     {task.description && (
-                      <div style={{ color: "#6B7280", fontSize: 12, marginBottom: 6 }}>{task.description}</div>
+                      <div style={{ color: "var(--text-secondary)", fontSize: 12, marginBottom: 6 }}>{task.description}</div>
                     )}
-                    <div style={{ display: "flex", gap: 14, flexWrap: "wrap", color: "#4B5563", fontSize: 11 }}>
+                    <div style={{ display: "flex", gap: 14, flexWrap: "wrap", color: "hsl(var(--muted-foreground))", fontSize: 11 }}>
                       {task.clientTenantName && <span>{t("clientLabel", { name: task.clientTenantName })}</span>}
                       {task.assignedToUserName && <span>{t("assigneeLabel", { name: task.assignedToUserName })}</span>}
                       {task.dueDate && <span>{t("dueDateLabel", { date: new Date(task.dueDate).toLocaleDateString(intlLocale) })}</span>}
@@ -183,7 +183,7 @@ export function TasksBoard() {
               ))}
 
               {(!tasks || tasks.length === 0) && (
-                <div style={{ color: "#4B5563", fontSize: 13, textAlign: "center", padding: "24px 0" }}>
+                <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 13, textAlign: "center", padding: "24px 0" }}>
                   {t("empty")}
                 </div>
               )}
@@ -194,7 +194,7 @@ export function TasksBoard() {
 
       {view === "calendar" && (
         <>
-          {isLoading && <div style={{ color: "#4B5563", fontSize: 13 }}>{t("loading")}</div>}
+          {isLoading && <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 13 }}>{t("loading")}</div>}
           {isError && <div style={{ color: "#F87171", fontSize: 13 }}>{t("errorLoad")}</div>}
           {!isLoading && !isError && (
             <TasksCalendar tasks={tasks ?? []} onAddTask={handleAddTaskForDay} />
@@ -276,7 +276,7 @@ function TaskFormModal({ task, defaultDueDate, onClose }: TaskFormModalProps) {
           />
 
           <div>
-            <div style={{ color: "#6B7280", fontSize: 12, marginBottom: 6 }}>{t("clientLabel")}</div>
+            <div style={{ color: "var(--text-secondary)", fontSize: 12, marginBottom: 6 }}>{t("clientLabel")}</div>
             <input
               type="text"
               placeholder={t("clientPlaceholder")}
@@ -287,7 +287,7 @@ function TaskFormModal({ task, defaultDueDate, onClose }: TaskFormModalProps) {
           </div>
 
           <div>
-            <div style={{ color: "#6B7280", fontSize: 12, marginBottom: 6 }}>{t("assigneeLabel")}</div>
+            <div style={{ color: "var(--text-secondary)", fontSize: 12, marginBottom: 6 }}>{t("assigneeLabel")}</div>
             <select
               value={assignedToUserId}
               onChange={(e) => setAssignedToUserId(e.target.value)}
@@ -301,7 +301,7 @@ function TaskFormModal({ task, defaultDueDate, onClose }: TaskFormModalProps) {
           </div>
 
           <div>
-            <div style={{ color: "#6B7280", fontSize: 12, marginBottom: 6 }}>{t("dueDateLabel")}</div>
+            <div style={{ color: "var(--text-secondary)", fontSize: 12, marginBottom: 6 }}>{t("dueDateLabel")}</div>
             <input
               type="date"
               value={dueDate}

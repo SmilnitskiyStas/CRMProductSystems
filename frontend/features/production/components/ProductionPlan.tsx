@@ -175,7 +175,7 @@ export function ProductionPlan() {
         render: (p) => {
           const v = p.toProduce ?? 0;
           return (
-            <span style={{ fontWeight: 700, color: v > 0 ? "#60A5FA" : "#6B7280", background: v > 0 ? "#0c1f3a" : "transparent", padding: "2px 8px", borderRadius: 6 }}>
+            <span style={{ fontWeight: 700, color: v > 0 ? "#60A5FA" : "var(--text-secondary)", background: v > 0 ? "#0c1f3a" : "transparent", padding: "2px 8px", borderRadius: 6 }}>
               {fmtQty(v, intl)} {p.unit ?? ""}
             </span>
           );

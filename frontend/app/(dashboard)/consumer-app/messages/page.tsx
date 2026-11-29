@@ -28,7 +28,7 @@ export default function ConsumerAppMessagesPage() {
         <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 20, flexWrap: "wrap" }}>
           <div>
             <h2 style={{ color: "#E8EDF5", fontSize: 17, margin: 0 }}>{t("cardTitle")}</h2>
-            <p style={{ color: "#64748B", fontSize: 13, margin: "7px 0 16px" }}>{t("cardDescription")}</p>
+            <p style={{ color: "hsl(var(--muted-foreground))", fontSize: 13, margin: "7px 0 16px" }}>{t("cardDescription")}</p>
             <div style={{ display: "flex", gap: 9, flexWrap: "wrap" }}>
               {[[Bell, "Push"], [MessageCircle, "Messenger"], [Send, "SMS"]].map(([Icon, label]) => {
                 const ChannelIcon = Icon as typeof Bell;
@@ -38,7 +38,7 @@ export default function ConsumerAppMessagesPage() {
           </div>
           <Btn icon={<Plus size={16}/>} onClick={() => router.push("/consumer-app/messages/new")}>{t("createButton")}</Btn>
         </div>
-        <p style={{ color: "#64748B", background: "#111827", borderRadius: 8, padding: "10px 12px", fontSize: 12, margin: "22px 0 0" }}>{t("integrationHint")}</p>
+        <p style={{ color: "hsl(var(--muted-foreground))", background: "#111827", borderRadius: 8, padding: "10px 12px", fontSize: 12, margin: "22px 0 0" }}>{t("integrationHint")}</p>
       </section>
 
       <CustomerMessageHistory />

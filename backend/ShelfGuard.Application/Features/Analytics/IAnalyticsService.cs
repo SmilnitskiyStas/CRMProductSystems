@@ -23,6 +23,8 @@ public interface IAnalyticsService
     Task<LossesTrendDto> GetLossesTrendAsync(Guid? tenantId, Guid[]? storeIds, DateOnly from, DateOnly to, string groupBy, CancellationToken ct = default);
 
     // POS analytics
+    Task<IReadOnlyList<PosCustomerCoverageRowDto>> GetPosCustomerCoverageAsync(Guid? tenantId, Guid[]? storeIds, DateOnly from, DateOnly to, CancellationToken ct = default);
+    Task<IReadOnlyList<PosLoyaltySalesRowDto>> GetPosLoyaltySalesAsync(Guid? tenantId, Guid[]? storeIds, DateOnly from, DateOnly to, CancellationToken ct = default);
     Task<PosAnalyticsSummaryDto> GetPosSummaryAsync(Guid? tenantId, Guid? storeId, DateOnly from, DateOnly to, CancellationToken ct = default);
     Task<PosRevenueTrendDto> GetPosRevenueTrendAsync(Guid? tenantId, Guid? storeId, DateOnly from, DateOnly to, string groupBy, CancellationToken ct = default);
     Task<PosTopProductsDto> GetPosTopProductsAsync(Guid? tenantId, Guid? storeId, DateOnly from, DateOnly to, int limit, CancellationToken ct = default);

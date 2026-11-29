@@ -5,7 +5,8 @@ import { OutboxService, toEntry, type BatchResponse, type OutboxPayload, type Ou
 import { MemoryOutboxRepo } from './outboxMemory';
 import { mergeServerSale, OutboxSalesGateway } from './salesGateway';
 
-const milk: CatalogItem = { id: 'i1', name: 'Milk', barcodes: ['111'], price: 32.5, vatRate: 20, unit: 'pcs' };
+const milk: CatalogItem = { id: 'i1', name: 'Milk', barcodes: ['111'], price: 32.5, vatRate: 20, unit: 'pcs',
+  priceSnapshot: 'server-proof', priceSnapshotExpiresAt: '2099-01-01T00:00:00Z' };
 const catalog = { findByBarcode: (b: string) => (b === '111' ? milk : null) } as unknown as CatalogStore;
 
 function setup(cashierId = 'cashier-A', cashierName = 'Anna') {
@@ -38,12 +39,35 @@ const req = (id: string) => ({
 });
 
 describe('OutboxSalesGateway', () => {
+  it('retains the original paid receipt when an incompatible server returns a different total', async () => {
+    const { gw, outbox, repo, setRespond } = setup();
+    await gw.submit(req('amount-conflict'));
+    setRespond(p => ({ kind: 'ok', results: [{ clientTransactionId: p[0].clientTransactionId,
+      status: 'created', sale: { receiptNumber: 'server-conflict', subtotal: 99 }, error: null, errorStatusCode: null }] }));
+    await outbox.syncNow(true);
+    const row = repo.get('amount-conflict')!;
+    expect(row.status).toBe('rejected'); expect(row.receipt.subtotal).toBe(65);
+    expect(row.receipt.local).toBe(true); expect(row.serverReceiptNo).toBe('server-conflict');
+  });
+
+  it('requires a fresh server price proof before creating a new receipt', async () => {
+    const { gw, repo } = setup();
+    const original = milk.priceSnapshot;
+    try {
+      milk.priceSnapshot = null;
+      const result = await gw.submit(req('missing-proof'));
+      expect(result.ok).toBe(false); expect(repo.get('missing-proof')).toBeNull();
+    } finally { milk.priceSnapshot = original; }
+  });
+
   it('stores cashierId and occurredAt in the payload and sends them in the batch', async () => {
     const { gw, outbox, sent } = setup();
     const r = await gw.submit(req('a'));
     expect(r.ok && r.sale.local).toBe(true);
     await outbox.syncNow(true);
-    expect(sent[0][0]).toMatchObject({ clientTransactionId: 'a', cashierId: 'cashier-A', occurredAt: '2026-10-18T10:00:00.000Z' });
+    expect(sent[0][0]).toMatchObject({ clientTransactionId: 'a', cashierId: 'cashier-A', occurredAt: '2026-10-18T10:00:00.000Z',
+      expectedTotal: 65, items: [{ barcode: '111', quantity: 2, priceSnapshot: 'server-proof' }] });
+    expect(r.ok && r.sale.items[0].vatRate).toBe(20);
   });
 
   it('keeps the original cashier when another cashier flushes the queue (no blocking)', async () => {

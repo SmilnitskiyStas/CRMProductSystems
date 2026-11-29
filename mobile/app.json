@@ -65,7 +65,7 @@
         "expo-image-picker",
         {
           "photosPermission": "ShelfGuard потребує доступ до фото, щоб додати знімок полиці.",
-          "cameraPermission": false,
+          "cameraPermission": "ShelfGuard потребує доступ до камери для фото полиць.",
           "microphonePermission": false
         }
       ],

@@ -11,6 +11,8 @@ import { resolveEventWindowForYear } from "../utils";
 interface Props {
   productId: string;
   productName: string;
+  promoPrice?: number | null;
+  future?: boolean;
   referenceDateIso: string;
   event: DemandEvent;
   storeId?: string;
@@ -25,7 +27,7 @@ function daysBetween(fromStr: string, dateStr: string): number {
 }
 
 /**
- * One compact card per event-linked product inside EventDetailPanel's "Sales Comparison"
+ * One compact card per event-linked product inside EventDetailPanel's performance
  * section — its own component instance (not inlined in a `.map()`) specifically so it can
  * call useProductSalesTrendCompare per-product without violating the rules of hooks.
  *
@@ -34,7 +36,7 @@ function daysBetween(fromStr: string, dateStr: string): number {
  * are intentionally omitted from the query so the server applies its own auto-baseline (an
  * equal-length period immediately preceding from/to).
  */
-export function LinkedProductSalesCard({ productId, productName, referenceDateIso, event, storeId }: Props) {
+export function LinkedProductSalesCard({ productId, productName, promoPrice, future, referenceDateIso, event, storeId }: Props) {
   const t = useTranslations("Dashboard.events.dayDetail");
   const locale = useLocale();
   const intlLocale = locale === "en" ? "en-US" : "uk-UA";
@@ -44,7 +46,9 @@ export function LinkedProductSalesCard({ productId, productName, referenceDateIs
     [event, referenceDateIso],
   );
 
-  const { data, isLoading, isError } = useProductSalesTrendCompare(productId, { from, to, store_id: storeId });
+  const { data, isLoading, isError, canReadProductTrend } = useProductSalesTrendCompare(
+    productId, { from, to, store_id: storeId }, !future,
+  );
 
   const chartData = useMemo(() => {
     if (!data) return [];
@@ -65,7 +69,11 @@ export function LinkedProductSalesCard({ productId, productName, referenceDateIs
       .map(([offset, v]) => ({ x: offset + 1, revenue: v.revenue, comparisonRevenue: v.comparisonRevenue }));
   }, [data]);
 
-  const hasAnySales = !!data && (data.currentTotalRevenue > 0 || data.comparisonTotalRevenue > 0);
+  if (!canReadProductTrend) return null;
+
+  const hasAnySales = !future && !!data && (data.current.length > 0 || data.comparison.length > 0);
+  const currency = new Intl.NumberFormat(intlLocale, { style: "currency", currency: "UAH", currencyDisplay: "narrowSymbol" });
+  const quantity = new Intl.NumberFormat(intlLocale, { maximumFractionDigits: 3 });
   // SVG gradient ids must be unique per document — several cards can render at once.
   const gradientId = `eventProductRevenue-${productId}`;
 
@@ -84,7 +92,7 @@ export function LinkedProductSalesCard({ productId, productName, referenceDateIs
         >
           {productName}
         </span>
-        {data && (
+        {!future && data && (
           <TrendIndicator
             current={data.currentTotalRevenue}
             previous={data.comparisonTotalRevenue}
@@ -94,10 +102,43 @@ export function LinkedProductSalesCard({ productId, productName, referenceDateIs
         )}
       </div>
 
-      {isLoading && <p style={{ color: "#4B5563", fontSize: 11, margin: 0 }}>{t("salesComparisonLoading")}</p>}
-      {isError && <p style={{ color: "#F87171", fontSize: 11, margin: 0 }}>{t("salesComparisonError")}</p>}
-      {!isLoading && !isError && data && !hasAnySales && (
-        <p style={{ color: "#4B5563", fontSize: 11, margin: 0 }}>{t("salesComparisonNoSales")}</p>
+      {promoPrice != null && (
+        <p className="mb-1 text-xs text-muted-foreground">
+          {t("promoPriceLabel")} · <strong className="tabular-nums text-foreground">{currency.format(promoPrice)}</strong>
+        </p>
+      )}
+      {!future && isLoading && <p style={{ color: "hsl(var(--muted-foreground))", fontSize: 11, margin: 0 }}>{t("salesComparisonLoading")}</p>}
+      {!future && isError && <p style={{ color: "#F87171", fontSize: 11, margin: 0 }}>{t("salesComparisonError")}</p>}
+      {!future && !isLoading && !isError && data && !hasAnySales && (
+        <p style={{ color: "hsl(var(--muted-foreground))", fontSize: 11, margin: 0 }}>{t("salesComparisonNoSales")}</p>
+      )}
+
+      {data && hasAnySales && (
+        <dl className="my-2 grid gap-2 text-xs sm:grid-cols-2">
+          <div>
+            <dt className="text-muted-foreground">{t("performanceRevenue")}</dt>
+            <dd>{t("performanceValues", {
+              current: currency.format(data.currentTotalRevenue),
+              previous: currency.format(data.comparisonTotalRevenue),
+            })}</dd>
+          </div>
+          <div>
+            <dt className="text-muted-foreground">{t("performanceQuantity")}</dt>
+            <dd>{t("performanceValues", {
+              current: quantity.format(data.currentTotalQuantity),
+              previous: quantity.format(data.comparisonTotalQuantity),
+            })}</dd>
+          </div>
+          <div className="text-muted-foreground sm:col-span-2">
+            <dt className="sr-only">{t("datesLabel")}</dt>
+            <dd>{t("performancePeriods", {
+              from: data.from,
+              to: data.to,
+              compareFrom: data.compareFrom,
+              compareTo: data.compareTo,
+            })}</dd>
+          </div>
+        </dl>
       )}
 
       {!isLoading && !isError && data && hasAnySales && (
@@ -130,7 +171,7 @@ export function LinkedProductSalesCard({ productId, productName, referenceDateIs
               stroke="#3B82F6"
               strokeWidth={1.5}
               fill={`url(#${gradientId})`}
-              dot={false}
+              dot={chartData.length === 1}
               connectNulls
             />
             <Line
@@ -139,7 +180,7 @@ export function LinkedProductSalesCard({ productId, productName, referenceDateIs
               stroke="#A78BFA"
               strokeWidth={1.5}
               strokeDasharray="4 3"
-              dot={false}
+              dot={chartData.length === 1}
               connectNulls
             />
           </AreaChart>

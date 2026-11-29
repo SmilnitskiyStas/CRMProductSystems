@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { StatusPill } from "@/components/ui/StatusPill";
-import { PLAN_COLORS } from "../types";
+import { PLAN_COLORS, BUSINESS_TYPE_ICONS } from "../types";
 import type { TenantSummaryDto } from "../types";
 
 interface Props {
@@ -14,11 +14,20 @@ export function TenantCard({ tenant, onClick }: Props) {
   const t = useTranslations("Dashboard.provider.tenantCard");
   const tPlans = useTranslations("Dashboard.provider.plans");
   const tModules = useTranslations("Dashboard.provider.modules");
+  const tBusinessTypes = useTranslations("Dashboard.provider.businessTypes");
   const plan = PLAN_COLORS[tenant.plan] ?? PLAN_COLORS.basic;
 
   return (
     <div
+      role="button"
+      tabIndex={0}
       onClick={onClick}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          onClick();
+        }
+      }}
       style={{
         background: "#0D1117",
         border: "1px solid #1F2937",
@@ -50,16 +59,19 @@ export function TenantCard({ tenant, onClick }: Props) {
         <div style={{ color: "#E8EDF5", fontSize: 15, fontWeight: 600, lineHeight: 1.3 }}>
           {tenant.name}
         </div>
-        <div style={{ color: "#4B5563", fontSize: 12, marginTop: 2 }}>
+        <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 12, marginTop: 2 }}>
           {tenant.slug}
         </div>
       </div>
 
       {/* Plan badge */}
-      <div style={{ marginBottom: 14 }}>
+      <div style={{ marginBottom: 14, display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8 }}>
         <StatusPill bg={plan.bg} text={plan.text}>
           {tPlans(tenant.plan)}
         </StatusPill>
+        <span style={{ color: "hsl(var(--muted-foreground))", fontSize: 12 }}>
+          <span aria-hidden="true">{BUSINESS_TYPE_ICONS[tenant.businessType]}</span> {tBusinessTypes(tenant.businessType)}
+        </span>
       </div>
 
       {/* Stats row */}
@@ -73,7 +85,7 @@ export function TenantCard({ tenant, onClick }: Props) {
             <div style={{ color: stat.warn ? "#F87171" : "#E8EDF5", fontSize: 16, fontWeight: 700 }}>
               {stat.value}
             </div>
-            <div style={{ color: "#4B5563", fontSize: 11 }}>{stat.label}</div>
+            <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 11 }}>{stat.label}</div>
           </div>
         ))}
       </div>
@@ -87,7 +99,7 @@ export function TenantCard({ tenant, onClick }: Props) {
             </StatusPill>
           ))}
           {tenant.modules.length > 4 && (
-            <span style={{ fontSize: 10, color: "#4B5563", padding: "2px 4px" }}>
+            <span style={{ fontSize: 10, color: "hsl(var(--muted-foreground))", padding: "2px 4px" }}>
               +{tenant.modules.length - 4}
             </span>
           )}

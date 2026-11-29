@@ -31,9 +31,9 @@ export function TopProductsPanel({ products, isLoading, selectedProductName, onS
       </div>
 
       {isLoading ? (
-        <div style={{ padding: "20px 16px", color: "#4B5563", fontSize: 13 }}>{t("loading")}</div>
+        <div style={{ padding: "20px 16px", color: "hsl(var(--muted-foreground))", fontSize: 13 }}>{t("loading")}</div>
       ) : products.length === 0 ? (
-        <div style={{ padding: "20px 16px", color: "#4B5563", fontSize: 13, textAlign: "center" }}>{t("empty")}</div>
+        <div style={{ padding: "20px 16px", color: "hsl(var(--muted-foreground))", fontSize: 13, textAlign: "center" }}>{t("empty")}</div>
       ) : (
         <div style={{ maxHeight: 420, overflowY: "auto" }}>
           {products.map((p) => {
@@ -67,7 +67,7 @@ export function TopProductsPanel({ products, isLoading, selectedProductName, onS
                     borderRadius: 6,
                     flexShrink: 0,
                     background: "#161B26",
-                    color: "#6B7280",
+                    color: "var(--text-secondary)",
                     fontSize: 11,
                     fontWeight: 700,
                     display: "flex",
@@ -91,7 +91,7 @@ export function TopProductsPanel({ products, isLoading, selectedProductName, onS
                   >
                     {p.productName}
                   </div>
-                  <div style={{ color: "#4B5563", fontSize: 11, marginTop: 2 }}>
+                  <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 11, marginTop: 2 }}>
                     {t("buyersAndReceipts", {
                       buyers: p.uniqueCustomerCount.toLocaleString(intlLocale),
                       receipts: p.receiptCount.toLocaleString(intlLocale),
@@ -105,7 +105,7 @@ export function TopProductsPanel({ products, isLoading, selectedProductName, onS
                   <div style={{ color: "#2DD4BF", fontSize: 15, fontWeight: 700, fontFamily: "monospace" }}>
                     {p.coveragePercent.toLocaleString(intlLocale, { maximumFractionDigits: 1 })}%
                   </div>
-                  <div style={{ color: "#4B5563", fontSize: 10 }}>{t("coverageLabel")}</div>
+                  <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 10 }}>{t("coverageLabel")}</div>
                 </div>
 
                 <ExportProductBuyersButton {...exportBase} productName={p.productName} />

@@ -30,6 +30,7 @@ public sealed class TenantRole
     /// for the full rationale and the fixed catalog.
     /// </summary>
     public List<string> AllowedTabs { get; private set; } = [];
+    public List<string>? AnalyticsDirections { get; private set; }
     public bool IsActive { get; private set; } = true;
 
     /// <summary>User who created this template. Nullable/SetNull — deleting the creator must not orphan the template.</summary>
@@ -60,6 +61,9 @@ public sealed class TenantRole
         AllowedTabs = (allowedTabs ?? []).ToList();
         UpdatedAt = DateTime.UtcNow;
     }
+
+    public void SetAnalyticsDirections(IEnumerable<string>? directions) =>
+        AnalyticsDirections = directions?.Distinct().ToList();
 
     /// <summary>Soft-delete: archived templates keep existing assignees' rows valid (User.TenantRoleId is untouched by this) but should be excluded from "assign a role" pickers.</summary>
     public void Deactivate()

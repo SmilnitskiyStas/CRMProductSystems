@@ -42,7 +42,7 @@ export function parseDateInputValue(s: string): Date {
 }
 
 const labelStyle: React.CSSProperties = {
-  color: "#4B5563",
+  color: "hsl(var(--muted-foreground))",
   fontSize: 12,
   marginBottom: 4,
   display: "block",

@@ -42,7 +42,7 @@ export function BulkResultNotice({ result, userNames, onClose }: Props) {
         <button
           onClick={onClose}
           aria-label={t("bulkClose")}
-          style={{ background: "transparent", border: "none", color: "#6B7280", cursor: "pointer", fontSize: 14 }}
+          style={{ background: "transparent", border: "none", color: "var(--text-secondary)", cursor: "pointer", fontSize: 14 }}
         >
           ✕
         </button>

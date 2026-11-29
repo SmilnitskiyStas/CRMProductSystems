@@ -12,6 +12,7 @@ export interface ZoneTypeMeta {
 export const ZONE_PALETTE_TYPES = [
   "shelf",
   "fridge",
+  "freezer",
   "checkout",
   "entrance_exit",
   "department",

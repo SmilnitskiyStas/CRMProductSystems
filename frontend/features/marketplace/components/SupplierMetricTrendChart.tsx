@@ -68,7 +68,7 @@ export function SupplierMetricTrendChart({ points, unit, label, color = "#3B82F6
           border: "1px solid #1F2937",
           borderRadius: 10,
           padding: "20px 16px",
-          color: "#4B5563",
+          color: "hsl(var(--muted-foreground))",
           fontSize: 13,
           textAlign: "center",
         }}
@@ -127,12 +127,12 @@ export function SupplierMetricTrendChart({ points, unit, label, color = "#3B82F6
           <CartesianGrid strokeDasharray="3 3" stroke="#1F2937" vertical={false} />
           <XAxis
             dataKey="x"
-            tick={{ fill: "#6B7280", fontSize: 11 }}
+            tick={{ fill: "var(--text-secondary)", fontSize: 11 }}
             axisLine={false}
             tickLine={false}
           />
           <YAxis
-            tick={{ fill: "#4B5563", fontSize: 11 }}
+            tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 11 }}
             axisLine={false}
             tickLine={false}
             domain={yDomain}

@@ -76,7 +76,7 @@ export default function MarketplacePage() {
         <h2 style={{ color: "#E8EDF5", fontSize: 20, fontWeight: 700, margin: 0 }}>
           {tGate("title")}
         </h2>
-        <p style={{ color: "#4B5563", fontSize: 14, maxWidth: 440 }}>
+        <p style={{ color: "hsl(var(--muted-foreground))", fontSize: 14, maxWidth: 440 }}>
           {tGate("body")}
         </p>
       </div>
@@ -103,7 +103,7 @@ export default function MarketplacePage() {
               left: 12,
               top: "50%",
               transform: "translateY(-50%)",
-              color: "#4B5563",
+              color: "hsl(var(--muted-foreground))",
               pointerEvents: "none",
             }}
           />
@@ -192,14 +192,14 @@ export default function MarketplacePage() {
           <div style={{ color: "#E8EDF5", fontSize: 16, fontWeight: 600 }}>
             {isSearchMode ? t("emptySearchTitle") : t("emptyBrowseTitle")}
           </div>
-          <div style={{ color: "#4B5563", fontSize: 13 }}>
+          <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 13 }}>
             {isSearchMode ? t("emptySearchBody") : t("emptyBrowseBody")}
           </div>
         </div>
       ) : (
         <>
           {isSearchMode && (
-            <div style={{ color: "#4B5563", fontSize: 13, marginBottom: 16 }}>
+            <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 13, marginBottom: 16 }}>
               {t("resultsFound", { count: displayItems.length, query: searchQuery })}
             </div>
           )}

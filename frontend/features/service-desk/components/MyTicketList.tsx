@@ -16,7 +16,7 @@ export function MyTicketList({ selectedId, onSelect }: Props) {
 
   if (isLoading) {
     return (
-      <div style={{ color: "#4B5563", fontSize: 13, padding: "20px 0" }}>
+      <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 13, padding: "20px 0" }}>
         {t("loading")}
       </div>
     );
@@ -26,7 +26,7 @@ export function MyTicketList({ selectedId, onSelect }: Props) {
     return (
       <div
         style={{
-          color: "#4B5563",
+          color: "hsl(var(--muted-foreground))",
           fontSize: 13,
           padding: "40px 0",
           textAlign: "center",
@@ -39,7 +39,7 @@ export function MyTicketList({ selectedId, onSelect }: Props) {
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-      <div style={{ color: "#4B5563", fontSize: 12, marginBottom: 4 }}>
+      <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 12, marginBottom: 4 }}>
         {t("countLabel", { count: tickets.length })}
       </div>
       {tickets.map((ticket) => (

@@ -2,6 +2,12 @@ import { createMockMobileConfig } from '@/features/mobile-config/mock';
 import { personalRouteAllowed, resolveRetailNavigation } from '../policy';
 
 describe('retail navigation policy', () => {
+  test('allows Home banner details independently of the disabled News listing', () => {
+    const config = createMockMobileConfig('tenant-a');
+    const features = { ...config.features, news: false };
+    expect(personalRouteAllowed('news', features, true)).toBe(false);
+    expect(personalRouteAllowed('news/[id]', features, true)).toBe(true);
+  });
   test('maps validated route and icon identifiers to local application values', () => {
     const config = createMockMobileConfig('tenant-a');
     const result = resolveRetailNavigation(config.navigation, config.features, true);

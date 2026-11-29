@@ -90,7 +90,7 @@ function Simulator({ state, ruleId }: { state: WizardState; ruleId: string | nul
   return (
     <div style={cardStyle}>
       <div style={{ color: "#E8EDF5", fontWeight: 700, fontSize: 14, marginBottom: 4 }}>{t("review.simTitle")}</div>
-      <div style={{ color: "#6B7280", fontSize: 12, marginBottom: 12 }}>{t("review.simHelp")}</div>
+      <div style={{ color: "var(--text-secondary)", fontSize: 12, marginBottom: 12 }}>{t("review.simHelp")}</div>
       <ItemPicker
         excludeIds={lines.map((l) => l.item.id)}
         onPick={(i) => {
@@ -121,7 +121,7 @@ function Simulator({ state, ruleId }: { state: WizardState; ruleId: string | nul
                   setLines(lines.filter((_, i) => i !== idx));
                   setResult(null);
                 }}
-                style={{ background: "none", border: "none", color: "#6B7280", cursor: "pointer" }}
+                style={{ background: "none", border: "none", color: "var(--text-secondary)", cursor: "pointer" }}
               >
                 <Trash2 size={14} />
               </button>
@@ -143,7 +143,7 @@ function Simulator({ state, ruleId }: { state: WizardState; ruleId: string | nul
               <div style={{ color: "#9CA3AF" }}>
                 {segmentsText(l.segments)} = <b style={{ color: "#E8EDF5" }}>{formatMoney(l.lineTotal)}</b>
                 {l.lineTotal < l.regularLineTotal && (
-                  <span style={{ color: "#6B7280" }}> ({t("review.was", { amount: formatMoney(l.regularLineTotal) })})</span>
+                  <span style={{ color: "var(--text-secondary)" }}> ({t("review.was", { amount: formatMoney(l.regularLineTotal) })})</span>
                 )}
               </div>
             </div>
@@ -185,7 +185,7 @@ export function ReviewStep({
         <div style={{ color: "#93C5FD", fontSize: 13, marginTop: 4 }}>
           {state.type ? t(`types.${state.type}.title`) : ""} - {summarizeDefinition(def, t)}
         </div>
-        <div style={{ color: "#6B7280", fontSize: 12, marginTop: 6 }}>
+        <div style={{ color: "var(--text-secondary)", fontSize: 12, marginTop: 6 }}>
           {t("review.targetsLine", { items: state.items.length, categories: state.categories.length })}
         </div>
       </div>
@@ -194,8 +194,8 @@ export function ReviewStep({
         <div style={{ color: "#9CA3AF", fontSize: 12, fontWeight: 600, marginBottom: 8, textTransform: "uppercase" }}>
           {t("review.check")}
         </div>
-        {validating && <div style={{ color: "#6B7280", fontSize: 13 }}>{t("review.validating")}</div>}
-        {!validating && !validation && <div style={{ color: "#6B7280", fontSize: 13 }}>{t("review.notChecked")}</div>}
+        {validating && <div style={{ color: "var(--text-secondary)", fontSize: 13 }}>{t("review.validating")}</div>}
+        {!validating && !validation && <div style={{ color: "var(--text-secondary)", fontSize: 13 }}>{t("review.notChecked")}</div>}
         {validation && (
           <>
             <IssueList issues={validation.errors} tone="error" onGoToStep={onGoToStep} />

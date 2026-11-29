@@ -1,6 +1,6 @@
 import type { CatalogItem } from './types';
 import { fromKop, toKop } from './money';
-import { applyPromotions, type PromotionContext, type PromotionRule, type PromotionSegment } from './promotions/engine';
+import { priceCheckout, priceSegmentTotalKop, type BenefitPricing, type PromotionContext, type PromotionRule, type PromotionSegment } from './promotions/engine';
 
 export interface CartLine {
   itemId: string;
@@ -62,10 +62,10 @@ export function setQuantity(cart: CartLine[], itemId: string, qty: number): Cart
 export const removeLine = (cart: CartLine[], itemId: string): CartLine[] =>
   cart.filter((l) => l.itemId !== itemId);
 
-export const lineTotal = (l: CartLine): number => fromKop(Math.round(toKop(l.price) * l.quantity));
+export const lineTotal = (l: CartLine): number => fromKop(priceSegmentTotalKop(l.price, l.quantity));
 
 export const cartTotal = (cart: CartLine[]): number =>
-  fromKop(cart.reduce((sum, l) => sum + Math.round(toKop(l.price) * l.quantity), 0));
+  fromKop(cart.reduce((sum, l) => sum + priceSegmentTotalKop(l.price, l.quantity), 0));
 
 export interface ChangeResult {
   enough: boolean;
@@ -100,6 +100,7 @@ export interface PricedLine {
   regularTotal: number;
   /** Distinct rule labels applied to this line. */
   labels: string[];
+  benefitDiscountAmount: number;
 }
 
 export interface PricedCart {
@@ -108,30 +109,35 @@ export interface PricedCart {
   regularTotal: number;
   /** regularTotal - total (>= 0). */
   savings: number;
+  benefitDiscountAmount: number;
 }
 
-const segKop = (s: PromotionSegment): number => Math.round(toKop(s.unitPrice) * s.quantity);
-
 /** Prices the cart through the same promotion engine the server uses (server stays authoritative). */
-export function priceCart(cart: CartLine[], rules: readonly PromotionRule[], ctx: PromotionContext): PricedCart {
-  const segs = applyPromotions(
+export function priceCart(
+  cart: CartLine[], rules: readonly PromotionRule[], ctx: PromotionContext, benefit?: BenefitPricing | null,
+): PricedCart {
+  const segs = priceCheckout(
     cart.map((l) => ({ itemId: l.itemId, categoryId: l.categoryId ?? null, unitPrice: l.price, quantity: l.quantity })),
     rules,
-    ctx,
+    ctx, benefit,
   );
   let totalKop = 0;
   let regularKop = 0;
+  let benefitDiscountKop = 0;
   const lines = cart.map((l, i) => {
-    const lineKop = segs[i].reduce((a, s) => a + segKop(s), 0);
-    const regKop = Math.round(toKop(l.price) * l.quantity);
+    const lineKop = segs[i].reduce((a, s) => a + s.totalKop, 0);
+    const lineBenefitKop = segs[i].reduce((a, s) => a + s.benefitDiscountKop, 0);
+    const regKop = priceSegmentTotalKop(l.price, l.quantity);
     totalKop += lineKop;
     regularKop += regKop;
+    benefitDiscountKop += lineBenefitKop;
     return {
       itemId: l.itemId,
-      segments: segs[i],
+      segments: segs[i].map(({ quantity, unitPrice, ruleId, label }) => ({ quantity, unitPrice, ruleId, label })),
       total: fromKop(lineKop),
       regularTotal: fromKop(regKop),
       labels: [...new Set(segs[i].flatMap((s) => (s.label ? [s.label] : [])))],
+      benefitDiscountAmount: fromKop(lineBenefitKop),
     };
   });
   return {
@@ -139,5 +145,6 @@ export function priceCart(cart: CartLine[], rules: readonly PromotionRule[], ctx
     total: fromKop(totalKop),
     regularTotal: fromKop(regularKop),
     savings: fromKop(Math.max(0, regularKop - totalKop)),
+    benefitDiscountAmount: fromKop(benefitDiscountKop),
   };
 }

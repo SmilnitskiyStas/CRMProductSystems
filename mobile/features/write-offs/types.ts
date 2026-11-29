@@ -26,6 +26,7 @@ export interface WriteOff {
   locationName: string;
   status: WriteOffStatus;
   reason: WriteOffReason | null;
+  notes?: string | null;
   totalLossAmount: number | null;
   totalLossAmountPurchase: number | null;
   totalReimbursementAmount: number | null;

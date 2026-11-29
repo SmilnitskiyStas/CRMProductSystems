@@ -159,7 +159,7 @@ export function CategorySelect({
               type="button"
               aria-label={isOpen ? "Згорнути" : "Розгорнути"}
               onClick={() => toggleExpand(category.id)}
-              style={{ display: "flex", padding: 2, border: 0, background: "transparent", color: "#6B7280", cursor: "pointer" }}
+              style={{ display: "flex", padding: 2, border: 0, background: "transparent", color: "var(--text-secondary)", cursor: "pointer" }}
             >
               {isOpen ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
             </button>
@@ -168,7 +168,7 @@ export function CategorySelect({
           )}
           <button type="button" onClick={() => pick(category.id)} style={rowStyle(value === category.id)}>
             <span style={{ flex: 1 }}>{category.name}</span>
-            {kids.length > 0 && <span style={{ color: "#4B5563", fontSize: 10 }}>{kids.length}</span>}
+            {kids.length > 0 && <span style={{ color: "hsl(var(--muted-foreground))", fontSize: 10 }}>{kids.length}</span>}
           </button>
         </div>
         {isOpen && kids.map((child) => renderNode(child, depth + 1))}
@@ -194,7 +194,7 @@ export function CategorySelect({
           background: "#111827",
           border: "1px solid #1F2937",
           borderRadius: 8,
-          color: selectedLabel ? "#E8EDF5" : "#6B7280",
+          color: selectedLabel ? "#E8EDF5" : "var(--text-secondary)",
           fontSize: 13,
           padding: "8px 12px",
           cursor: "pointer",
@@ -213,12 +213,12 @@ export function CategorySelect({
                 e.stopPropagation();
                 onChange("");
               }}
-              style={{ display: "flex", color: "#6B7280" }}
+              style={{ display: "flex", color: "var(--text-secondary)" }}
             >
               <X size={13} />
             </span>
           )}
-          <ChevronDown size={15} style={{ color: "#6B7280" }} />
+          <ChevronDown size={15} style={{ color: "var(--text-secondary)" }} />
         </span>
       </button>
 
@@ -242,7 +242,7 @@ export function CategorySelect({
             }}
           >
             <div style={{ position: "relative", marginBottom: 6 }}>
-              <Search size={13} style={{ position: "absolute", left: 9, top: "50%", transform: "translateY(-50%)", color: "#6B7280" }} />
+              <Search size={13} style={{ position: "absolute", left: 9, top: "50%", transform: "translateY(-50%)", color: "var(--text-secondary)" }} />
               <input
                 ref={searchRef}
                 value={query}
@@ -282,18 +282,18 @@ export function CategorySelect({
                       <button key={c.id} type="button" onClick={() => pick(c.id)} style={rowStyle(value === c.id)}>
                         <span style={{ flex: 1, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                           {c.name}
-                          {path && <span style={{ color: "#4B5563", fontSize: 10 }}>{"  ·  " + path}</span>}
+                          {path && <span style={{ color: "hsl(var(--muted-foreground))", fontSize: 10 }}>{"  ·  " + path}</span>}
                         </span>
                       </button>
                     );
                   })
                 ) : (
-                  <p style={{ color: "#6B7280", fontSize: 12, padding: "8px 6px", margin: 0 }}>{emptyText}</p>
+                  <p style={{ color: "var(--text-secondary)", fontSize: 12, padding: "8px 6px", margin: 0 }}>{emptyText}</p>
                 )
               ) : roots.length > 0 ? (
                 roots.map((root) => renderNode(root, 0))
               ) : (
-                <p style={{ color: "#6B7280", fontSize: 12, padding: "8px 6px", margin: 0 }}>{emptyText}</p>
+                <p style={{ color: "var(--text-secondary)", fontSize: 12, padding: "8px 6px", margin: 0 }}>{emptyText}</p>
               )}
             </div>
           </div>,

@@ -8,7 +8,8 @@ namespace ShelfGuard.Infrastructure.Services;
 public sealed class PosLoyaltyQuoteIssuer(ICashRegisterRepository registers, ILoyaltyRepository loyalty,
     IPosLoyaltySnapshots snapshots, TimeProvider clock) : IPosLoyaltyQuoteIssuer
 {
-    public async Task<PosLoyaltyGrant?> ForResolvedAsync(Guid tenant, Guid register, Guid member, CancellationToken ct)
+    public async Task<PosLoyaltyGrant?> ForResolvedAsync(Guid tenant, Guid register, Guid member, CancellationToken ct,
+        PosLoyaltyIdentification? identification = null)
     {
         var r = await registers.GetByIdAsync(register, ct);
         if (r is null || r.TenantId != tenant || r.Status != CashRegister.StatusActive) return null;
@@ -19,7 +20,8 @@ public sealed class PosLoyaltyQuoteIssuer(ICashRegisterRepository registers, ILo
         try
         {
             var terms = PosLoyaltyTerms.From(m, settings ?? new LoyaltyProgramSettings { TenantId = tenant }, settings is null);
-            var issued = snapshots.Issue(tenant, r.StoreId, register, member, m.CustomerId, terms, clock.GetUtcNow().UtcDateTime);
+            var issued = snapshots.Issue(tenant, r.StoreId, register, member, m.CustomerId, terms, clock.GetUtcNow().UtcDateTime,
+                identification);
             return issued is null ? null : new(issued.Token, issued.ExpiresAt, terms.TierId, m.CurrentTier?.Name,
                 terms.Enabled ? terms.TierDiscountPercent : 0, terms.Enabled, m.CustomerId);
         }

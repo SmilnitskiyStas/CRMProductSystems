@@ -39,6 +39,7 @@ public sealed class RegistersController : ControllerBase
 
     /// <summary>Turnover / receipts / payment split per register and per operator for [from, to).</summary>
     [HttpGet("stats")]
+    [RequireAnalyticsReport(AnalyticsReport.RegisterStats)]
     [Authorize(Policy = AppPolicies.AtLeastStoreManager)]
     [RequireModule("pos")]
     [ProducesResponseType(typeof(IReadOnlyList<RegisterStatsDto>), StatusCodes.Status200OK)]

@@ -192,15 +192,15 @@ export function ProductImagesSection({ productId, canEdit = true }: Props) {
   }
 
   if (isLoading) {
-    return <p style={{ color: "#4B5563", fontSize: 12, margin: 0 }}>{t("loading")}</p>;
+    return <p style={{ color: "hsl(var(--muted-foreground))", fontSize: 12, margin: 0 }}>{t("loading")}</p>;
   }
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-      {canEdit && <p style={{ color: "#4B5563", fontSize: 11, margin: 0, lineHeight: 1.5 }}>{t("hint")}</p>}
+      {canEdit && <p style={{ color: "hsl(var(--muted-foreground))", fontSize: 11, margin: 0, lineHeight: 1.5 }}>{t("hint")}</p>}
 
       {images.length === 0 ? (
-        <p style={{ color: "#4B5563", fontSize: 12, margin: 0 }}>{t("empty")}</p>
+        <p style={{ color: "hsl(var(--muted-foreground))", fontSize: 12, margin: 0 }}>{t("empty")}</p>
       ) : (
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(120px, 1fr))", gap: 8 }}>
           {images.map((img) => (
@@ -241,7 +241,7 @@ export function ProductImagesSection({ productId, canEdit = true }: Props) {
                 padding: "8px 14px", borderRadius: 8, fontSize: 12,
                 cursor: full || uploading ? "default" : "pointer",
                 background: "#111827", border: "1px solid #374151",
-                color: full || uploading ? "#4B5563" : "#9CA3AF",
+                color: full || uploading ? "hsl(var(--muted-foreground))" : "#9CA3AF",
               }}
             >
               {uploading ? t("adding") : t("add")}
@@ -257,7 +257,7 @@ export function ProductImagesSection({ productId, canEdit = true }: Props) {
                 }}
               />
             </label>
-            <span style={{ color: full ? "#F59E0B" : "#6B7280", fontSize: 12 }}>
+            <span style={{ color: full ? "#F59E0B" : "var(--text-secondary)", fontSize: 12 }}>
               {t("counter", { count: images.length, max: MAX_IMAGES })}
               {full ? ` — ${t("maxReached")}` : ""}
             </span>

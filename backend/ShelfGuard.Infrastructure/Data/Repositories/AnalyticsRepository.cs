@@ -607,6 +607,83 @@ public sealed class AnalyticsRepository : IAnalyticsRepository
 
     // ── POS analytics ─────────────────────────────────────────────────────
 
+    public async Task<IReadOnlyList<PosCustomerCoverageRowDto>> GetPosCustomerCoverageAsync(
+        Guid? tenantId, Guid[]? storeIds, DateOnly from, DateOnly to, CancellationToken ct = default)
+    {
+        if (storeIds is { Length: 0 }) return [];
+
+        return await _db.Database.SqlQuery<PosCustomerCoverageRowDto>($"""
+            SELECT date_trunc('month', t."CreatedAt" AT TIME ZONE 'Europe/Kyiv')::date AS "Month",
+                   t."LocationId" AS "StoreId", l."Name" AS "StoreName",
+                   COUNT(*)::int AS "ReceiptCount",
+                   COUNT(t."CustomerId")::int AS "CustomerReceiptCount",
+                   (COUNT(*) FILTER (WHERE t."CustomerId" IS NULL AND t."LoyaltyMembershipId" IS NOT NULL))::int
+                       AS "MembershipOnlyReceiptCount"
+            FROM pos_transactions t
+            LEFT JOIN locations l ON l."Id" = t."LocationId" AND l."TenantId" = t."TenantId"
+            WHERE (CAST({tenantId} AS uuid) IS NULL OR t."TenantId" = {tenantId})
+              AND (CAST({storeIds} AS uuid[]) IS NULL OR t."LocationId" = ANY({storeIds}))
+              AND t."CreatedAt" >= (CAST({from} AS timestamp) AT TIME ZONE 'Europe/Kyiv')
+              AND t."CreatedAt" < ((CAST({to} AS date) + 1)::timestamp AT TIME ZONE 'Europe/Kyiv')
+              AND t."Status" NOT IN ('cancelled', 'fiscalization_failed')
+            GROUP BY 1, 2, 3
+            ORDER BY 1 DESC, 3, 2
+            """).ToListAsync(ct);
+    }
+
+    public async Task<IReadOnlyList<PosLoyaltySalesRowDto>> GetPosLoyaltySalesAsync(
+        Guid? tenantId, Guid[]? storeIds, DateOnly from, DateOnly to, CancellationToken ct = default)
+    {
+        if (storeIds is { Length: 0 }) return [];
+
+        return await _db.Database.SqlQuery<PosLoyaltySalesRowDto>($"""
+            WITH sales AS (
+                SELECT t."Id", t."TenantId", t."LoyaltyIdentification",
+                       (t."LoyaltyIdentification" IS NOT NULL
+                        OR t."CustomerId" IS NOT NULL OR t."LoyaltyMembershipId" IS NOT NULL) AS linked,
+                       t."TotalAmount"
+                FROM pos_transactions t
+                WHERE (CAST({tenantId} AS uuid) IS NULL OR t."TenantId" = {tenantId})
+                  AND (CAST({storeIds} AS uuid[]) IS NULL OR t."LocationId" = ANY({storeIds}))
+                  AND t."CreatedAt" >= (CAST({from} AS timestamp) AT TIME ZONE 'Europe/Kyiv')
+                  AND t."CreatedAt" < ((CAST({to} AS date) + 1)::timestamp AT TIME ZONE 'Europe/Kyiv')
+                  AND t."Status" NOT IN ('cancelled', 'fiscalization_failed')
+            ),
+            discounts AS (
+                SELECT i."TransactionId", SUM(GREATEST(i."DiscountAmount", 0) * i."Quantity") AS amount
+                FROM pos_transaction_items i JOIN sales s ON s."Id" = i."TransactionId"
+                GROUP BY i."TransactionId"
+            ),
+            promotions AS (
+                SELECT a."TransactionId", SUM(a."DiscountAmount") AS amount
+                FROM promotion_rule_applications a JOIN sales s
+                  ON s."Id" = a."TransactionId" AND s."TenantId" = a."TenantId"
+                GROUP BY a."TransactionId"
+            ),
+            points AS (
+                SELECT l."PosTransactionId",
+                       SUM(l."Amount") FILTER (
+                           WHERE l."EntryType" IN ({LoyaltyEntryType.Accrual}, {LoyaltyEntryType.Reward})) AS accrued,
+                       -SUM(l."Amount") FILTER (WHERE l."EntryType" = {LoyaltyEntryType.Redemption}) AS redeemed
+                FROM loyalty_ledger_entries l JOIN sales s
+                  ON s."Id" = l."PosTransactionId" AND s."TenantId" = l."TenantId"
+                GROUP BY l."PosTransactionId"
+            )
+            SELECT s."LoyaltyIdentification" AS "Identification", s.linked AS "HasCustomerLink",
+                   COUNT(*)::int AS "ReceiptCount", SUM(s."TotalAmount") AS "Sales",
+                   COALESCE(SUM(d.amount), 0) AS "ItemDiscounts",
+                   COALESCE(SUM(a.amount), 0) AS "PromotionRuleDiscounts",
+                   COALESCE(SUM(p.accrued), 0) AS "PointsAccrued",
+                   COALESCE(SUM(p.redeemed), 0) AS "PointsRedeemed"
+            FROM sales s
+            LEFT JOIN discounts d ON d."TransactionId" = s."Id"
+            LEFT JOIN promotions a ON a."TransactionId" = s."Id"
+            LEFT JOIN points p ON p."PosTransactionId" = s."Id"
+            GROUP BY 1, 2
+            ORDER BY 1 NULLS LAST, 2 DESC
+            """).ToListAsync(ct);
+    }
+
     public async Task<PosAnalyticsSummaryDto> GetPosSummaryAsync(
         Guid? tenantId, Guid[]? storeIds, DateOnly from, DateOnly to, CancellationToken ct = default)
     {

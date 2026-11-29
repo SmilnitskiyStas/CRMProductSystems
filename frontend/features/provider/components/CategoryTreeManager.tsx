@@ -69,7 +69,7 @@ export function CategoryTreeManager({ categories, onEdit, onAddSub }: Props) {
               type="button"
               onClick={() => toggle(category.id)}
               aria-label={isExpanded ? t("collapse") : t("expand")}
-              style={{ display: "flex", padding: 2, border: 0, background: "transparent", color: "#6B7280", cursor: "pointer" }}
+              style={{ display: "flex", padding: 2, border: 0, background: "transparent", color: "var(--text-secondary)", cursor: "pointer" }}
             >
               {isExpanded ? <ChevronDown size={15} /> : <ChevronRight size={15} />}
             </button>
@@ -77,11 +77,11 @@ export function CategoryTreeManager({ categories, onEdit, onAddSub }: Props) {
             <span style={{ width: 19, flexShrink: 0 }} />
           )}
 
-          <span style={{ color: category.isActive ? "#E8EDF5" : "#6B7280", fontSize: 13, fontWeight: 500 }}>
+          <span style={{ color: category.isActive ? "#E8EDF5" : "var(--text-secondary)", fontSize: 13, fontWeight: 500 }}>
             {category.name}
           </span>
 
-          <span style={{ color: "#4B5563", fontSize: 11 }}>
+          <span style={{ color: "hsl(var(--muted-foreground))", fontSize: 11 }}>
             {t("itemCountBadge", { count: category.itemCount })}
           </span>
 
@@ -98,7 +98,7 @@ export function CategoryTreeManager({ categories, onEdit, onAddSub }: Props) {
               </StatusPill>
             ))}
             {category.businessTypes.length === 0 && (
-              <span style={{ color: "#4B5563", fontSize: 10 }}>{t("allBusinessTypes")}</span>
+              <span style={{ color: "hsl(var(--muted-foreground))", fontSize: 10 }}>{t("allBusinessTypes")}</span>
             )}
           </div>
 
@@ -131,7 +131,7 @@ export function CategoryTreeManager({ categories, onEdit, onAddSub }: Props) {
         }}
       >
         {roots.length === 0 ? (
-          <div style={{ padding: "32px 20px", color: "#4B5563", fontSize: 13, textAlign: "center" }}>
+          <div style={{ padding: "32px 20px", color: "hsl(var(--muted-foreground))", fontSize: 13, textAlign: "center" }}>
             {t("empty")}
           </div>
         ) : (
@@ -142,7 +142,7 @@ export function CategoryTreeManager({ categories, onEdit, onAddSub }: Props) {
       {pendingDelete && (
         <>
           <Modal title={t("deleteDialog.title")} onClose={() => setPendingDelete(null)} width={420}>
-            <p style={{ color: "#6B7280", fontSize: 13, margin: "0 0 20px" }}>
+            <p style={{ color: "var(--text-secondary)", fontSize: 13, margin: "0 0 20px" }}>
               {t("deleteDialog.body", { name: pendingDelete.name })}
             </p>
             <div style={{ display: "flex", gap: 10, justifyContent: "flex-end" }}>
@@ -185,7 +185,7 @@ function IconButton({
         borderRadius: 7,
         background: "transparent",
         border: "1px solid #1F2937",
-        color: danger ? "#F87171" : "#6B7280",
+        color: danger ? "#F87171" : "var(--text-secondary)",
         cursor: "pointer",
       }}
     >

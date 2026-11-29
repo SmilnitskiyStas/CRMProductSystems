@@ -151,6 +151,8 @@ file sealed class RetryFakeCatalogRepo : IItemRepository
     public Task<(List<Item> Items, int Total)> GetPagedAsync(Guid? categoryId, Guid? segmentId, string? managementType, string? search, IReadOnlyList<Guid>? ids, string? sortBy, bool? sortDescending, int page, int pageSize, decimal? minPrice = null, decimal? maxPrice = null, bool? uncategorized = null, CancellationToken ct = default) =>
         Task.FromResult((new List<Item>(), 0));
     public Task<List<Item>> SearchByBarcodeFragmentAsync(Guid tenantId, string digits, int take, CancellationToken ct = default) => Task.FromResult(new List<Item>());
+    public Task<(List<Item> Items, int Total)> GetCompetitorPricePageAsync(Guid tenantId, string? search, IReadOnlyList<Guid>? ids, int page, int pageSize, CancellationToken ct = default) =>
+        throw new NotSupportedException();
     public Task<Item?> GetByIdAsync(Guid id, CancellationToken ct = default) => Task.FromResult<Item?>(null);
     public Task<Item?> GetForBarcodeMergeAsync(Guid id, CancellationToken ct = default) => Task.FromResult<Item?>(null);
     public Task<IReadOnlyDictionary<Guid, ItemPromoInfo>> GetPromoStatesAsync(IReadOnlyList<Guid> productIds, int upcomingWithinDays, CancellationToken ct = default) =>

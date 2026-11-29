@@ -111,7 +111,7 @@ export function SupplierReviewsTab({ supplierId }: Props) {
           style={{
             textAlign: "center",
             padding: "40px 0",
-            color: "#4B5563",
+            color: "hsl(var(--muted-foreground))",
             fontSize: 14,
           }}
         >
@@ -140,7 +140,7 @@ export function SupplierReviewsTab({ supplierId }: Props) {
                 <span style={{ color: "#9CA3AF", fontSize: 12 }}>
                   {review.reviewerName}
                 </span>
-                <span style={{ color: "#4B5563", fontSize: 12, marginLeft: "auto" }}>
+                <span style={{ color: "hsl(var(--muted-foreground))", fontSize: 12, marginLeft: "auto" }}>
                   {new Date(review.createdAt).toLocaleDateString(intlLocale)}
                 </span>
               </div>
@@ -171,7 +171,7 @@ export function SupplierReviewsTab({ supplierId }: Props) {
                       {t("repliedLabel")}
                     </span>
                     {review.repliedAt && (
-                      <span style={{ color: "#4B5563", fontSize: 11 }}>
+                      <span style={{ color: "hsl(var(--muted-foreground))", fontSize: 11 }}>
                         {new Date(review.repliedAt).toLocaleDateString(intlLocale)}
                       </span>
                     )}

@@ -76,7 +76,7 @@ export function BarcodeCell({ barcodes }: Props) {
     [],
   );
 
-  if (list.length === 0) return <span style={{ color: "#4B5563" }}>—</span>;
+  if (list.length === 0) return <span style={{ color: "hsl(var(--muted-foreground))" }}>—</span>;
 
   return (
     <span
@@ -136,7 +136,7 @@ export function BarcodeCell({ barcodes }: Props) {
           >
             <div
               style={{
-                color: "#4B5563",
+                color: "hsl(var(--muted-foreground))",
                 fontSize: 10,
                 fontWeight: 600,
                 textTransform: "uppercase",
@@ -164,7 +164,7 @@ export function BarcodeCell({ barcodes }: Props) {
                   </span>
                   <span>{b}</span>
                   {i === 0 && (
-                    <span style={{ fontFamily: "inherit", fontSize: 9, color: "#6B7280" }}>
+                    <span style={{ fontFamily: "inherit", fontSize: 9, color: "var(--text-secondary)" }}>
                       {t("barcodePrimary")}
                     </span>
                   )}

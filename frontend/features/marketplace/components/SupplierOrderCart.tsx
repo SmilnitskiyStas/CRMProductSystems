@@ -82,7 +82,7 @@ export function SupplierOrderCart({ supplierId, cart, onUpdateQty, onRemove, onC
         <>
           {line.item.customName ?? line.item.itemName ?? "—"}
           {line.item.unit && (
-            <span style={{ color: "#4B5563", fontSize: 11 }}> · {line.item.unit}</span>
+            <span style={{ color: "hsl(var(--muted-foreground))", fontSize: 11 }}> · {line.item.unit}</span>
           )}
         </>
       ),
@@ -253,7 +253,7 @@ export function SupplierOrderCart({ supplierId, cart, onUpdateQty, onRemove, onC
         <button
           onClick={onClear}
           title={t("clearCartTitle")}
-          style={{ background: "none", border: "none", cursor: "pointer", color: "#4B5563", padding: 4, display: "flex" }}
+          style={{ background: "none", border: "none", cursor: "pointer", color: "hsl(var(--muted-foreground))", padding: 4, display: "flex" }}
         >
           <X size={16} />
         </button>
@@ -292,7 +292,7 @@ export function SupplierOrderCart({ supplierId, cart, onUpdateQty, onRemove, onC
                         {line?.item.customName ?? line?.item.itemName ?? "—"}
                       </div>
 
-                      <div style={{ color: "#4B5563", fontSize: 12, fontWeight: 600, marginBottom: 6 }}>
+                      <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 12, fontWeight: 600, marginBottom: 6 }}>
                         {t("conflictExistingLabel")}
                       </div>
                       <div style={{ display: "flex", gap: 12, marginBottom: 12 }}>
@@ -318,14 +318,14 @@ export function SupplierOrderCart({ supplierId, cart, onUpdateQty, onRemove, onC
                               style={{ width: "100%", height: "100%", objectFit: "cover" }}
                             />
                           ) : (
-                            <ImageOff size={18} color="#4B5563" />
+                            <ImageOff size={18} color="hsl(var(--muted-foreground))" />
                           )}
                         </div>
                         <div style={{ flex: 1, minWidth: 0 }}>
                           <div style={{ color: "#E8EDF5", fontSize: 13, fontWeight: 600, marginBottom: 4 }}>
                             {conflict.existingItem.name}
                           </div>
-                          <div style={{ color: "#4B5563", fontSize: 11, fontFamily: "monospace" }}>
+                          <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 11, fontFamily: "monospace" }}>
                             {conflict.existingItem.barcodes.length > 0
                               ? conflict.existingItem.barcodes.join(", ")
                               : t("conflictNoBarcodes")}
@@ -377,7 +377,7 @@ export function SupplierOrderCart({ supplierId, cart, onUpdateQty, onRemove, onC
                   {t("destinationStoreLabel")}
                 </label>
                 {storesLoading ? (
-                  <div style={{ color: "#4B5563", fontSize: 13 }}>{t("loadingStores")}</div>
+                  <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 13 }}>{t("loadingStores")}</div>
                 ) : (
                   <select
                     value={storeId}

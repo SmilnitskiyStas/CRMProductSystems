@@ -18,7 +18,11 @@ public sealed class ErpSchemaPostgresTests(ErpSchemaFixture fixture)
     {
         await using var db = fixture.Context();
         Assert.Equal(fixture.LegacyFingerprint, await fixture.FingerprintAsync(db));
-        Assert.Equal(4.25m, (await db.ProductStocks.SingleAsync(s => s.Id == fixture.LegacyBatchId)).Quantity);
+        var batch = await db.ProductStocks.SingleAsync(s => s.Id == fixture.LegacyBatchId);
+        Assert.Equal(4.25m, batch.Quantity);
+        var item = await db.Items.SingleAsync(i => i.Id == batch.ProductId);
+        Assert.False(item.CanUseInProduction);
+        Assert.False(item.IsOwnProduction);
         var count = await db.Database.SqlQueryRaw<int>("""
             SELECT COUNT(*)::int AS "Value" FROM pg_class
             WHERE relnamespace='public'::regnamespace AND relname IN

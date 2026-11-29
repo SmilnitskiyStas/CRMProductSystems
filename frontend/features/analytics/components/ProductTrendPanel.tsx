@@ -119,7 +119,7 @@ export function ProductTrendPanel({ productId, productName, storeId, onClose }: 
             {t("title", { product: productName })}
           </div>
           {canViewMargin && (
-            <div style={{ color: "#6B7280", fontSize: 11.5, marginTop: 4, fontStyle: "italic", maxWidth: 620 }}>
+            <div style={{ color: "var(--text-secondary)", fontSize: 11.5, marginTop: 4, fontStyle: "italic", maxWidth: 620 }}>
               {t("marginDisclaimer")}
             </div>
           )}

@@ -147,11 +147,11 @@ export function CategoryTypeahead({ value, onChange, placeholder, disabled, inpu
         <span style={{ display: "flex", flexDirection: "column", gap: 2, minWidth: 0 }}>
           <span style={{ color: "#E8EDF5", fontSize: 13, fontWeight: 500 }}>{r.name}</span>
           {r.parentName && (
-            <span style={{ color: "#4B5563", fontSize: 11 }}>{r.parentName}</span>
+            <span style={{ color: "hsl(var(--muted-foreground))", fontSize: 11 }}>{r.parentName}</span>
           )}
         </span>
         {r.itemCount > 0 && (
-          <span style={{ color: "#4B5563", fontSize: 11, flexShrink: 0 }}>{r.itemCount}</span>
+          <span style={{ color: "hsl(var(--muted-foreground))", fontSize: 11, flexShrink: 0 }}>{r.itemCount}</span>
         )}
       </button>
     ));
@@ -187,7 +187,7 @@ export function CategoryTypeahead({ value, onChange, placeholder, disabled, inpu
   return (
     <div ref={wrapRef} style={{ position: "relative" }}>
       <div style={{ ...inputWrapStyle, opacity: disabled ? 0.6 : 1 }}>
-        <Search size={14} color="#4B5563" style={{ flexShrink: 0 }} />
+        <Search size={14} color="hsl(var(--muted-foreground))" style={{ flexShrink: 0 }} />
         <input
           id={inputId}
           ref={inputRef}
@@ -220,7 +220,7 @@ export function CategoryTypeahead({ value, onChange, placeholder, disabled, inpu
               alignItems: "center",
               background: "transparent",
               border: "none",
-              color: "#6B7280",
+              color: "var(--text-secondary)",
               cursor: "pointer",
               padding: 0,
               flexShrink: 0,
@@ -237,7 +237,7 @@ export function CategoryTypeahead({ value, onChange, placeholder, disabled, inpu
 
 const hintStyle: React.CSSProperties = {
   padding: "10px 12px",
-  color: "#4B5563",
+  color: "hsl(var(--muted-foreground))",
   fontSize: 12,
 };
 

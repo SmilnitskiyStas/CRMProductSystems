@@ -5,6 +5,10 @@ describe('tenant query isolation', () => {
   test('identifies only tenant-owned personal query families', () => {
     expect(consumerQueryBelongsToTenant(['consumer-content', 'catalog', 'a', 'store'], 'a')).toBe(true);
     expect(consumerQueryBelongsToTenant(['loyalty', 'history', 'a', 1, 50], 'a')).toBe(true);
+    expect(consumerQueryBelongsToTenant(['loyalty', 'purchases', 'a', 'store', 1], 'a')).toBe(true);
+    expect(consumerQueryBelongsToTenant(['loyalty', 'receipt', 'a', 'purchase'], 'a')).toBe(true);
+    expect(consumerQueryBelongsToTenant(['loyalty', 'receipt', 'b', 'purchase'], 'a')).toBe(false);
+    expect(consumerQueryBelongsToTenant(['loyalty', 'purchases', 'b', 'store', 1], 'a')).toBe(false);
     expect(consumerQueryBelongsToTenant(['loyalty', 'consumer-code', 'a'], 'a')).toBe(true);
     expect(consumerQueryBelongsToTenant(['loyalty', 'memberships'], 'a')).toBe(false);
     expect(consumerQueryBelongsToTenant(['consumer-content', 'catalog', 'b'], 'a')).toBe(false);

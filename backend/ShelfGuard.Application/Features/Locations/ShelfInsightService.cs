@@ -7,7 +7,7 @@ namespace ShelfGuard.Application.Features.Locations;
 /// <summary>
 /// Product data for the planogram: stock on the shelf zone / in the store / in tenant warehouses
 /// (location type "warehouse" or "central_warehouse"), nearest expiry (FEFO), sales windows and cover.
-/// Exactly three bulk queries (stock, sales, ADU) however many items; everything runs through the
+/// Bulk queries (stock, sales, ADU, catalog photos) however many items; everything runs through the
 /// request's RLS-scoped DbContext, so scoped users only see stock they are allowed to see.
 /// </summary>
 public sealed class ShelfInsightService : IShelfInsightService
@@ -51,6 +51,11 @@ public sealed class ShelfInsightService : IShelfInsightService
         var sales = (await _repo.GetSalesAggregatesAsync(locationId, ids, today, ct)).ToDictionary(s => s.ItemId);
         var adu = await _repo.GetAduAsync(locationId, ids, ct);
         var stockByItem = stock.ToLookup(s => s.ItemId);
+        var images = (await _repo.GetItemImagesAsync(ids, ct))
+            .Where(i => !string.IsNullOrWhiteSpace(i.ImageUrl))
+            .GroupBy(i => i.ItemId)
+            .ToDictionary(g => g.Key, g => g.OrderByDescending(i => i.IsPrimary)
+                .ThenBy(i => i.SortOrder).ThenBy(i => i.CreatedAt).First().ImageUrl);
 
         return distinct.Select(d =>
         {
@@ -72,7 +77,8 @@ public sealed class ShelfInsightService : IShelfInsightService
             decimal? trend = prev > 0 ? Math.Round((s7 - prev) / prev * 100m, 1) : null;
 
             return new ShelfItemInsightDto(
-                id, d.Row.Item?.Name ?? string.Empty, d.Row.Item?.Barcodes.FirstOrDefault(), d.Row.Item?.ImageUrl,
+                id, d.Row.Item?.Name ?? string.Empty, d.Row.Item?.Barcodes.FirstOrDefault(),
+                images.GetValueOrDefault(id) ?? d.Row.Item?.ImageUrl,
                 d.Facings, onShelf, store, warehouse, expiry, s7, s30, aduValue, cover, trend);
         }).ToList();
     }

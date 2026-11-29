@@ -75,7 +75,7 @@ export function ImpersonationBanner({ tenantName, tenantId, onExit }: Props) {
         <span style={{ color: "#93C5FD", fontSize: 13, fontWeight: 700 }}>
           {tenantName}
         </span>
-        <span style={{ color: "#4B5563", fontSize: 12 }}>
+        <span style={{ color: "hsl(var(--muted-foreground))", fontSize: 12 }}>
           {t("roleDurationLabel")}
         </span>
       </div>

@@ -58,7 +58,7 @@ public sealed partial class PromotionRuleService : IPromotionRuleService
             .ToDictionary(v => v.Id);
 
         var result = new List<RuleListItemDto>();
-        foreach (var r in rules.Where(r => r.TenantId == caller.TenantId))
+        foreach (var r in rules.Where(r => r.TenantId == caller.TenantId && r.DemandEventId is null))
         {
             var cur = r.CurrentVersionId is { } cid && versions.TryGetValue(cid, out var cv) ? cv : null;
             var pub = r.PublishedVersionId is { } pid && versions.TryGetValue(pid, out var pv) ? pv : null;
@@ -378,7 +378,11 @@ public sealed partial class PromotionRuleService : IPromotionRuleService
     private static string? Clean(string? s) => string.IsNullOrWhiteSpace(s) ? null : s.Trim();
 
     /// <summary>null = unrestricted (enterprise_admin / provider); otherwise the stores a manager may touch.</summary>
-    private async Task<HashSet<Guid>?> ScopeAsync(PromotionRuleCaller caller, CancellationToken ct)
+    private Task<HashSet<Guid>?> ScopeAsync(PromotionRuleCaller caller, CancellationToken ct) =>
+        ResolveStoreScopeAsync(caller, _userLocations, ct);
+
+    internal static async Task<HashSet<Guid>?> ResolveStoreScopeAsync(
+        PromotionRuleCaller caller, IUserLocationRepository userLocations, CancellationToken ct)
     {
         switch (caller.Role)
         {
@@ -387,7 +391,7 @@ public sealed partial class PromotionRuleService : IPromotionRuleService
                 return null;
             case AppRoles.StoreManager:
             case AppRoles.NetworkManager:
-                var ids = (await _userLocations.GetLocationIdsForUserAsync(caller.TenantId, caller.UserId, ct)).ToHashSet();
+                var ids = (await userLocations.GetLocationIdsForUserAsync(caller.TenantId, caller.UserId, ct)).ToHashSet();
                 if (caller.StoreId is { } own) ids.Add(own);
                 return ids;
             default:
@@ -411,7 +415,7 @@ public sealed partial class PromotionRuleService : IPromotionRuleService
     {
         var scope = await ScopeAsync(caller, ct);
         var rule = await _rules.GetByIdAsync(id, ct);
-        if (rule is null || rule.TenantId != caller.TenantId) return (null, [], scope);
+        if (rule is null || rule.TenantId != caller.TenantId || rule.DemandEventId is not null) return (null, [], scope);
         var versions = await _rules.GetVersionsAsync(rule.Id, ct);
         var cur = PromotionDefinitionJson.TryParse(versions.FirstOrDefault(v => v.Id == rule.CurrentVersionId)?.DefinitionJson);
         var pub = PromotionDefinitionJson.TryParse(versions.FirstOrDefault(v => v.Id == rule.PublishedVersionId)?.DefinitionJson);

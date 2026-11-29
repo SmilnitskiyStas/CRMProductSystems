@@ -45,7 +45,7 @@ export function CooperationRequestModal({ supplierId, supplierName, onClose }: P
 
   return (
     <Modal title={t("title")} onClose={onClose} width={480}>
-        <p style={{ color: "#6B7280", fontSize: 13, margin: "0 0 14px" }}>
+        <p style={{ color: "var(--text-secondary)", fontSize: 13, margin: "0 0 14px" }}>
           {t("supplierLabel")} <span style={{ color: "#9CA3AF" }}>{supplierName}</span>
         </p>
 
@@ -83,7 +83,7 @@ export function CooperationRequestModal({ supplierId, supplierName, onClose }: P
             </select>
           </div>
         ) : (
-          <p style={{ color: "#4B5563", fontSize: 11.5, margin: "10px 0 0" }}>
+          <p style={{ color: "hsl(var(--muted-foreground))", fontSize: 11.5, margin: "10px 0 0" }}>
             {t("noLegalEntitiesHint")}
           </p>
         )}

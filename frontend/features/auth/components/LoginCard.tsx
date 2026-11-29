@@ -12,7 +12,7 @@ import { SessionExpiredNotice } from "./SessionExpiredNotice";
  * Server Component to keep its `export const metadata` — Next.js doesn't allow `metadata`
  * exports in a "use client" file, and the tagline text below needs `useTranslations`.
  */
-export function LoginCard() {
+export function LoginCard({ demoEmail }: { demoEmail?: string }) {
   const t = useTranslations("Dashboard.auth");
 
   return (
@@ -55,7 +55,15 @@ export function LoginCard() {
           <SessionExpiredNotice />
         </Suspense>
 
-        <LoginForm />
+        {demoEmail && (
+          <div className="mb-4 rounded border border-blue-400/30 bg-blue-400/10 p-3 text-sm text-blue-100">
+            <p>{t("localDemoAccount", { email: demoEmail })}</p>
+            <a className="mt-1 inline-block underline" href="http://localhost:3002/login">
+              {t("localDemoBusinessLogin")}
+            </a>
+          </div>
+        )}
+        <LoginForm defaultEmail={demoEmail} />
       </div>
 
       {/* Footer */}

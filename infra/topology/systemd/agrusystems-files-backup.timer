@@ -1,0 +1,8 @@
+[Unit]
+Description=Back up APP files every five minutes
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=5min
+Unit=agrusystems-files-backup.service
+[Install]
+WantedBy=timers.target

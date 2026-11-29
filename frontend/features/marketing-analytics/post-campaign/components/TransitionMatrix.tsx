@@ -41,10 +41,10 @@ export function TransitionMatrix({ matrix, isLoading }: Props) {
   return (
     <div style={{ background: "#0D1117", border: "1px solid #1F2937", borderRadius: 10, padding: "16px 16px" }}>
       <div style={{ color: "#E8EDF5", fontSize: 14, fontWeight: 600, marginBottom: 4 }}>{t("title")}</div>
-      <div style={{ color: "#6B7280", fontSize: 11.5, marginBottom: 12 }}>{t("subtitle")}</div>
+      <div style={{ color: "var(--text-secondary)", fontSize: 11.5, marginBottom: 12 }}>{t("subtitle")}</div>
 
       {isLoading ? (
-        <div style={{ color: "#4B5563", fontSize: 13, padding: "20px 0", textAlign: "center" }}>{tCommon("loading")}</div>
+        <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 13, padding: "20px 0", textAlign: "center" }}>{tCommon("loading")}</div>
       ) : (
         <>
           <div style={{ overflowX: "auto", border: "1px solid #1F2937", borderRadius: 8 }}>
@@ -60,7 +60,7 @@ export function TransitionMatrix({ matrix, isLoading }: Props) {
                       padding: "6px 10px",
                       borderBottom: "1px solid #1F2937",
                       borderRight: "1px solid #1F2937",
-                      color: "#4B5563",
+                      color: "hsl(var(--muted-foreground))",
                       fontWeight: 600,
                       textAlign: "left",
                       minWidth: 140,
@@ -74,7 +74,7 @@ export function TransitionMatrix({ matrix, isLoading }: Props) {
                       style={{
                         padding: "6px 6px",
                         borderBottom: "1px solid #1F2937",
-                        color: "#6B7280",
+                        color: "var(--text-secondary)",
                         fontWeight: 600,
                         textAlign: "center",
                         minWidth: 50,
@@ -100,7 +100,7 @@ export function TransitionMatrix({ matrix, isLoading }: Props) {
                         padding: "6px 10px",
                         borderRight: "1px solid #1F2937",
                         borderBottom: "1px solid #0F1924",
-                        color: before === null ? "#6B7280" : "#9CA3AF",
+                        color: before === null ? "var(--text-secondary)" : "#9CA3AF",
                         fontWeight: 600,
                         whiteSpace: "nowrap",
                       }}
@@ -157,7 +157,7 @@ export function TransitionMatrix({ matrix, isLoading }: Props) {
             <LegendItem swatch="#111827" border="#374151" label={t("legendStable")} />
             <LegendItem swatch="rgba(74,222,128,0.25)" border="#4ADE80" label={t("legendUp")} />
             <LegendItem swatch="rgba(248,113,113,0.25)" border="#F87171" label={t("legendDown")} />
-            <span style={{ display: "flex", alignItems: "center", gap: 6, color: "#4B5563", fontSize: 11.5 }}>
+            <span style={{ display: "flex", alignItems: "center", gap: 6, color: "hsl(var(--muted-foreground))", fontSize: 11.5 }}>
               <span style={{ fontFamily: "monospace" }}>·</span> {t("legendEmpty")}
             </span>
           </div>

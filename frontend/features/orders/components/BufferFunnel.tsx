@@ -10,7 +10,7 @@ import type { OrderLine } from "../types";
 export function BufferFunnel({ line }: { line: OrderLine }) {
   const t = useTranslations("Dashboard.orders.bufferFunnel");
   const total = line.bufferTotal;
-  if (total <= 0) return <span style={{ color: "#4B5563", fontSize: 12 }}>—</span>;
+  if (total <= 0) return <span style={{ color: "hsl(var(--muted-foreground))", fontSize: 12 }}>—</span>;
 
   const pct = (v: number) => Math.max(0, Math.min(100, (v / total) * 100));
   const position = line.stockOnHand + line.inTransit;
@@ -46,7 +46,7 @@ export function BufferFunnel({ line }: { line: OrderLine }) {
         <span style={{ color: positionColor, fontSize: 10, fontFamily: "monospace" }}>
           {position}
         </span>
-        <span style={{ color: "#4B5563", fontSize: 10, fontFamily: "monospace" }}>
+        <span style={{ color: "hsl(var(--muted-foreground))", fontSize: 10, fontFamily: "monospace" }}>
           {total}
         </span>
       </div>

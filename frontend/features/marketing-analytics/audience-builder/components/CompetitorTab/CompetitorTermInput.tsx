@@ -32,7 +32,7 @@ export function CompetitorTermInput() {
       <div>
         <label style={labelStyle}>{t("label")}</label>
         <div style={{ position: "relative", maxWidth: 420 }}>
-          <Search size={14} color="#4B5563" style={{ position: "absolute", left: 10, top: "50%", transform: "translateY(-50%)" }} />
+          <Search size={14} color="hsl(var(--muted-foreground))" style={{ position: "absolute", left: 10, top: "50%", transform: "translateY(-50%)" }} />
           <input
             value={value}
             onChange={(e) => setValue(e.target.value)}

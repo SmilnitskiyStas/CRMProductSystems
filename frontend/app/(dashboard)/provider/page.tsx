@@ -15,11 +15,13 @@ import { TenantCard } from "@/features/provider/components/TenantCard";
 import { TenantDetailPanel } from "@/features/provider/components/TenantDetailPanel";
 import { ProviderLogsPanel } from "@/features/provider/components/ProviderLogsPanel";
 import { CreateTenantWizard } from "@/features/provider/components/CreateTenantWizard";
+import { ALL_BUSINESS_TYPES, BUSINESS_TYPE_ICONS, type BusinessType } from "@/features/provider/types";
 
 const PROVIDER_ROLES = ["provider", "provider_admin", "provider_agent"];
 
 export default function ProviderPage() {
   const t = useTranslations("Dashboard.provider.page");
+  const tBusinessTypes = useTranslations("Dashboard.provider.businessTypes");
   const router = useRouter();
   const { data: me, isLoading: meLoading } = useMe();
 
@@ -27,6 +29,7 @@ export default function ProviderPage() {
   const { data: health }  = useProviderHealth();
 
   const [search,         setSearch]         = useState("");
+  const [businessType, setBusinessType] = useState<BusinessType | "all">("all");
   const [activeTab,      setActiveTab]      = useState<"clients" | "suppliers" | "logs">("clients");
   const [selectedId,     setSelectedId]     = useState<string | null>(null);
   const [logsForTenant,  setLogsForTenant]  = useState<string | undefined>(undefined);
@@ -42,7 +45,7 @@ export default function ProviderPage() {
   if (meLoading) {
     return (
       <div style={{ display: "flex", alignItems: "center", justifyContent: "center", height: "60vh" }}>
-        <div style={{ color: "#4B5563", fontSize: 14 }}>{t("loading")}</div>
+        <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 14 }}>{t("loading")}</div>
       </div>
     );
   }
@@ -60,7 +63,7 @@ export default function ProviderPage() {
     activeTab === "suppliers"
       ? supplierTenants.filter(bySearch)
       : activeTab === "clients"
-        ? clientTenants.filter(bySearch)
+        ? clientTenants.filter((tn) => (businessType === "all" || tn.businessType === businessType) && bySearch(tn))
         : [];
 
   const stats = [
@@ -102,10 +105,7 @@ export default function ProviderPage() {
         />
       )}
 
-      {/* Flex row: main content + inline detail panel */}
-      <div style={{ display: "flex", alignItems: "flex-start", minHeight: "100vh" }}>
-
-      <PageContainer style={{ flex: 1, minWidth: 0 }}>
+      <PageContainer>
         <PageHeader
           title={
             <span style={{ display: "inline-flex", alignItems: "center", gap: 10 }}>
@@ -159,7 +159,7 @@ export default function ProviderPage() {
                 <div style={{ color: stat.color, fontSize: 22, fontWeight: 700, lineHeight: 1 }}>
                   {stat.value}
                 </div>
-                <div style={{ color: "#4B5563", fontSize: 12, marginTop: 4 }}>{stat.label}</div>
+                <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 12, marginTop: 4 }}>{stat.label}</div>
               </div>
             </div>
           ))}
@@ -178,26 +178,56 @@ export default function ProviderPage() {
         {/* Clients / Suppliers tabs (share the same tenant grid) */}
         {(activeTab === "clients" || activeTab === "suppliers") && (
           <>
+            {activeTab === "clients" && (
+              <div role="group" aria-label={t("businessTypeFilter")} style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 16 }}>
+                {(["all", ...ALL_BUSINESS_TYPES.filter((bt) => bt !== "supplier")] as const).map((bt) => {
+                  const active = businessType === bt;
+                  const count = bt === "all" ? clientTenants.length : clientTenants.filter((tn) => tn.businessType === bt).length;
+                  return (
+                    <button
+                      key={bt}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => setBusinessType(bt)}
+                      style={{
+                        display: "inline-flex", alignItems: "center", gap: 6,
+                        padding: "8px 12px", borderRadius: 8, cursor: "pointer", fontSize: 12,
+                        border: `1px solid ${active ? "#3B82F6" : "#374151"}`,
+                        background: active ? "#1D3461" : "#0D1117",
+                        color: active ? "#DBEAFE" : "hsl(var(--foreground))",
+                      }}
+                    >
+                      {bt !== "all" && <span aria-hidden="true">{BUSINESS_TYPE_ICONS[bt]}</span>}
+                      {bt === "all" ? t("allBusinessTypes") : tBusinessTypes(bt)}
+                      <span style={{ color: active ? "#93C5FD" : "hsl(var(--muted-foreground))" }}>{count}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
             {/* Search */}
             <div style={{ marginBottom: 20 }}>
               <input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder={t("searchPlaceholder")}
+                aria-label={t("searchPlaceholder")}
                 style={{ ...inputStyle, maxWidth: 380 }}
               />
             </div>
 
             {/* Grid */}
             {tenantsLoading ? (
-              <div style={{ color: "#4B5563", fontSize: 14 }}>{t("loadingClients")}</div>
+              <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 14 }}>{t("loadingClients")}</div>
             ) : filtered.length === 0 ? (
-              <div style={{ color: "#4B5563", fontSize: 14 }}>
+              <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 14 }}>
                 {search
                   ? t("noResults")
                   : activeTab === "suppliers"
                     ? t("noSuppliers")
-                    : t("noClients")}
+                    : businessType !== "all"
+                      ? t("noClientsOfType")
+                      : t("noClients")}
               </div>
             ) : (
               <div
@@ -233,11 +263,11 @@ export default function ProviderPage() {
           </div>
         )}
 
-      </PageContainer>{/* end main content */}
+      </PageContainer>
 
-      {/* Inline detail panel — takes its own column in the flex row */}
       {selectedId && (
         <TenantDetailPanel
+          key={selectedId}
           tenantId={selectedId}
           onClose={() => setSelectedId(null)}
           onImpersonated={() => setSelectedId(null)}
@@ -248,8 +278,6 @@ export default function ProviderPage() {
           }}
         />
       )}
-
-      </div>{/* end flex row */}
     </>
   );
 }

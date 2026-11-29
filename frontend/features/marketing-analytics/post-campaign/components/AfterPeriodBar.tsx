@@ -98,7 +98,7 @@ export function AfterPeriodBar({
       </div>
 
       <div style={{ display: "flex", flexWrap: "wrap", gap: 6, alignItems: "center" }}>
-        <span style={{ color: "#4B5563", fontSize: 11.5 }}>{t("presetsLabel")}</span>
+        <span style={{ color: "hsl(var(--muted-foreground))", fontSize: 11.5 }}>{t("presetsLabel")}</span>
         {presets.map((p) => (
           <button
             key={p.key}
@@ -107,7 +107,7 @@ export function AfterPeriodBar({
               const [s, e] = p.range();
               onRangeChange(s, e);
             }}
-            style={{ padding: "4px 10px", fontSize: 11.5, fontWeight: 600, borderRadius: 6, border: "1px solid #1F2937", cursor: "pointer", background: "#0D1117", color: "#6B7280" }}
+            style={{ padding: "4px 10px", fontSize: 11.5, fontWeight: 600, borderRadius: 6, border: "1px solid #1F2937", cursor: "pointer", background: "#0D1117", color: "var(--text-secondary)" }}
           >
             {t(`preset.${p.key}`)}
           </button>
@@ -115,9 +115,9 @@ export function AfterPeriodBar({
       </div>
 
       {beforeWindow && (
-        <div style={{ color: "#6B7280", fontSize: 12 }}>
+        <div style={{ color: "var(--text-secondary)", fontSize: 12 }}>
           {t("beforeWindowLabel")} <span style={{ color: "#9CA3AF", fontFamily: "monospace" }}>{beforeWindow.start} — {beforeWindow.end}</span>
-          <span style={{ color: "#4B5563" }}> · {t("beforeWindowHint")}</span>
+          <span style={{ color: "hsl(var(--muted-foreground))" }}> · {t("beforeWindowHint")}</span>
         </div>
       )}
     </div>

@@ -19,7 +19,7 @@ const cardStyle: React.CSSProperties = {
   gap: 6,
 };
 const labelStyle: React.CSSProperties = {
-  color: "#4B5563",
+  color: "hsl(var(--muted-foreground))",
   fontSize: 11.5,
   fontWeight: 500,
   textTransform: "uppercase",
@@ -43,7 +43,7 @@ function DeltaBadge({ value, lowerIsBetter, notAvailable }: { value: number | nu
   const intlLocale = locale === "en" ? "en-US" : "uk-UA";
 
   if (value === null) {
-    return <span style={{ color: "#4B5563", fontSize: 12.5, fontWeight: 600 }}>{notAvailable}</span>;
+    return <span style={{ color: "hsl(var(--muted-foreground))", fontSize: 12.5, fontWeight: 600 }}>{notAvailable}</span>;
   }
   const isGood = lowerIsBetter ? value < 0 : value > 0;
   const isBad = lowerIsBetter ? value > 0 : value < 0;
@@ -71,7 +71,7 @@ export function RfmActivityCards({ data, isLoading }: Props) {
   const notAvailable = t("notAvailable");
 
   if (isLoading || !data) {
-    return <div style={{ color: "#4B5563", fontSize: 13 }}>{tCommon("loading")}</div>;
+    return <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 13 }}>{tCommon("loading")}</div>;
   }
 
   return (
@@ -111,7 +111,7 @@ export function RfmActivityCards({ data, isLoading }: Props) {
       {/* Transparency footnote (source doc §22.1: "показувати знаменник і правило для клієнтів
           без історії") — how many segment members actually had a purchase in each window at all,
           since customers with none are excluded from the recency average rather than defaulted. */}
-      <p style={{ color: "#4B5563", fontSize: 11, margin: 0 }}>
+      <p style={{ color: "hsl(var(--muted-foreground))", fontSize: 11, margin: 0 }}>
         {t("recencyDenominatorFootnote", { before: data.recencyDenominatorBefore, after: data.recencyDenominatorAfter })}
       </p>
     </div>

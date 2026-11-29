@@ -176,6 +176,13 @@ public sealed class LocationService : ILocationService
         return zones.Select(ToZoneDto).ToList();
     }
 
+    public async Task<List<ZoneStockStatusDto>?> GetZoneStockStatusAsync(Guid locationId, CancellationToken ct = default)
+    {
+        if (await _repo.GetByIdAsync(locationId, ct) is null) return null;
+        var rows = await _repo.GetZoneStockStatusAsync(locationId, DateOnly.FromDateTime(DateTime.UtcNow), ct);
+        return rows.Select(r => new ZoneStockStatusDto(r.ZoneId, r.Safe, r.Warning, r.Critical, r.Expired, r.Unplaced)).ToList();
+    }
+
     public async Task<(LocationZoneDto? Zone, string? Error)> CreateZoneAsync(
         Guid locationId, CreateZoneRequest request, CancellationToken ct = default)
     {
@@ -192,13 +199,23 @@ public sealed class LocationService : ILocationService
         if (request.ShelvesCount < 1)
             return (null, "ShelvesCount must be at least 1.");
 
+        var position = request.Position;
+        var sections = request.ShelvesCount;
+        if (request.Equipment is not null)
+        {
+            var generated = ZoneEquipmentPlanner.Build(request.Equipment);
+            if (generated.Error is not null) return (null, generated.Error);
+            position = generated.Position;
+            sections = generated.Sections;
+        }
+
         var zone = new LocationZone
         {
             LocationId = locationId,
             Name = request.Name.Trim(),
             Type = request.Type,
-            Position = request.Position,
-            ShelvesCount = request.ShelvesCount,
+            Position = position,
+            ShelvesCount = sections,
             TempMin = request.TempMin,
             TempMax = request.TempMax,
         };

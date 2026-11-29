@@ -78,6 +78,21 @@ export interface ShelfItemPlacement {
    * until explicitly placed, so "Add section" no longer keeps stacking new boxes below the
    * last one and forcing a long scroll. */
   placed?: boolean;
+  equipmentCell?: { basketNumber: number; compartmentNumber: number; widthCm: number; depthCm: number };
+}
+
+export interface ZoneEquipment {
+  widthCm: number;
+  depthCm: number;
+  wallCm: number;
+  rows: number;
+  columns: number;
+  dividerCm: number;
+  compartmentRows: number;
+  compartmentColumns: number;
+  basketWidthCm?: number | null;
+  basketDepthCm?: number | null;
+  pixelsPerCm?: number;
 }
 
 export interface ShelfPlanLayout {
@@ -86,6 +101,7 @@ export interface ShelfPlanLayout {
   canvasW: number;
   canvasH: number;
   items: ShelfItemPlacement[];
+  equipment?: ZoneEquipment;
 }
 
 export type ZoneStatus = "safe" | "warning" | "critical" | "expired";
@@ -95,6 +111,8 @@ export interface ZoneStatusCounts {
   warning: number;
   critical: number;
   expired: number;
+  /** Store batches for planned products whose physical zone is not recorded yet. */
+  unplaced?: number;
 }
 
 /**

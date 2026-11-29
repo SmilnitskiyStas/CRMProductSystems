@@ -6,6 +6,7 @@ import { formatMoney } from '@shared/money';
 
 interface Props {
   total: number;
+  benefitDiscountAmount?: number | null;
   initialType: PaymentType;
   submission: SubmissionState;
   onCancel: () => void;
@@ -18,7 +19,7 @@ function parseAmount(raw: string): number {
   return Number.isFinite(n) ? n : 0;
 }
 
-export function PaymentDialog({ total, initialType, submission, onCancel, onConfirm }: Props) {
+export function PaymentDialog({ total, benefitDiscountAmount, initialType, submission, onCancel, onConfirm }: Props) {
   const [type, setType] = useState<PaymentType>(initialType);
   const [tendered, setTendered] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
@@ -54,6 +55,9 @@ export function PaymentDialog({ total, initialType, submission, onCancel, onConf
         <div className="text-center">
           <p className="text-slate-400">До сплати</p>
           <p className="text-5xl font-extrabold text-brand-400">{formatMoney(total)}</p>
+          {benefitDiscountAmount && benefitDiscountAmount > 0 ? (
+            <p className="mt-2 text-emerald-200">Пільгова знижка: −{formatMoney(benefitDiscountAmount)}</p>
+          ) : null}
         </div>
 
         <div className="grid grid-cols-2 gap-3">

@@ -29,7 +29,7 @@ const h3Style: CSSProperties = {
 };
 
 const subStyle: CSSProperties = {
-  color: "#4B5563",
+  color: "hsl(var(--muted-foreground))",
   fontSize: 12,
   margin: "0 0 14px",
   lineHeight: 1.5,
@@ -63,7 +63,7 @@ export function OverviewTab() {
 
   if (!me) {
     return (
-      <div style={{ color: "#4B5563", fontSize: 13, padding: "16px 0" }}>{t("loading")}</div>
+      <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 13, padding: "16px 0" }}>{t("loading")}</div>
     );
   }
 
@@ -94,14 +94,14 @@ export function OverviewTab() {
           gap: "6px 28px",
         }}
       >
-        <div style={{ fontSize: 13, color: "#6B7280" }}>
+        <div style={{ fontSize: 13, color: "var(--text-secondary)" }}>
           {t("roleLabel")}:{" "}
           <strong style={{ color: "#E8EDF5", fontWeight: 600 }}>
             {getRoleLabel(tRoles, me.role)}
           </strong>
         </div>
         {me.tenantName && (
-          <div style={{ fontSize: 13, color: "#6B7280" }}>
+          <div style={{ fontSize: 13, color: "var(--text-secondary)" }}>
             {t("companyLabel")}:{" "}
             <strong style={{ color: "#E8EDF5", fontWeight: 600 }}>{me.tenantName}</strong>
           </div>
@@ -119,7 +119,7 @@ export function OverviewTab() {
             {t("modulesHint")}
           </p>
           {activeModuleKeys.length === 0 ? (
-            <div style={{ color: "#4B5563", fontSize: 12 }}>{t("modulesNone")}</div>
+            <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 12 }}>{t("modulesNone")}</div>
           ) : (
             <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
               {activeModuleKeys.map((key) => (
@@ -194,7 +194,7 @@ export function OverviewTab() {
               }}
             >
               <div style={{ color: "#60A5FA", fontSize: 20, fontWeight: 700 }}>{activeUsers}</div>
-              <div style={{ color: "#4B5563", fontSize: 12, marginTop: 2 }}>{t("teamActive")}</div>
+              <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 12, marginTop: 2 }}>{t("teamActive")}</div>
             </div>
             {needsLocation > 0 && (
               <div
@@ -207,7 +207,7 @@ export function OverviewTab() {
                 }}
               >
                 <div style={{ color: "#FBBF24", fontSize: 20, fontWeight: 700 }}>{needsLocation}</div>
-                <div style={{ color: "#4B5563", fontSize: 12, marginTop: 2 }}>
+                <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 12, marginTop: 2 }}>
                   {t("teamNeedsLocation")}
                 </div>
               </div>

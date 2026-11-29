@@ -196,7 +196,7 @@ export function CooperationRequestsTab() {
         <>
           {a.clientName}
           {a.contractNumber && (
-            <div style={{ color: "#4B5563", fontSize: 11, fontWeight: 400, marginTop: 4 }}>
+            <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 11, fontWeight: 400, marginTop: 4 }}>
               {a.contractNumber}
               {a.vchasnoDocumentId && t("vchasnoSuffix")}
             </div>

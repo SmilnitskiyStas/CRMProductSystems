@@ -113,7 +113,7 @@ function DeleteDialog({
   const tCommon = useTranslations("Common");
   return (
     <Modal title={t("title")} onClose={onCancel} width={420}>
-      <p style={{ color: "#6B7280", fontSize: 13, margin: "0 0 20px" }}>
+      <p style={{ color: "var(--text-secondary)", fontSize: 13, margin: "0 0 20px" }}>
         {t("body", { name: product.name })}
       </p>
       <div style={{ display: "flex", gap: 10, justifyContent: "flex-end" }}>
@@ -204,7 +204,7 @@ function ProductDetail({ p }: { p: Product }) {
                   padding: "2px 8px",
                   borderRadius: 20,
                   background: p.isActive ? "#052e16" : "#111827",
-                  color: p.isActive ? "#4ADE80" : "#6B7280",
+                  color: p.isActive ? "#4ADE80" : "var(--text-secondary)",
                   fontSize: 11,
                   fontWeight: 600,
                 }}
@@ -289,7 +289,7 @@ function ProductDetail({ p }: { p: Product }) {
         <DrawerField
           label={t("id")}
           value={
-            <span style={{ fontFamily: "monospace", fontSize: 11, color: "#4B5563" }}>
+            <span style={{ fontFamily: "monospace", fontSize: 11, color: "hsl(var(--muted-foreground))" }}>
               {p.id}
             </span>
           }
@@ -359,7 +359,7 @@ export function ProductsTable({ products, onEdit, onDelete, isDeleting, sortBy, 
       key: "barcode",
       header: tFields("barcode"),
       sortKey: "barcode",
-      cellStyle: { fontFamily: "monospace", fontSize: 12, color: "#4B5563" },
+      cellStyle: { fontFamily: "monospace", fontSize: 12, color: "hsl(var(--muted-foreground))" },
       render: (product) => <BarcodeCell barcodes={product.barcodes} />,
     },
     {
@@ -431,17 +431,17 @@ export function ProductsTable({ products, onEdit, onDelete, isDeleting, sortBy, 
       key: "purchase",
       header: t("headers.purchase"),
       sortKey: "purchaseprice",
-      cellStyle: { fontFamily: "monospace" },
+      cellStyle: { fontFamily: "monospace", whiteSpace: "nowrap" },
       render: (product) =>
-        product.pricePurchase != null ? product.pricePurchase.toLocaleString(intlLocale) + " ₴" : "—",
+        product.pricePurchase?.toLocaleString(intlLocale) ?? "—",
     },
     {
       key: "retail",
       header: t("headers.retail"),
       sortKey: "retailprice",
-      cellStyle: { fontFamily: "monospace" },
+      cellStyle: { fontFamily: "monospace", whiteSpace: "nowrap" },
       render: (product) =>
-        product.priceRetail != null ? product.priceRetail.toLocaleString(intlLocale) + " ₴" : "—",
+        product.priceRetail?.toLocaleString(intlLocale) ?? "—",
     },
     {
       key: "min",
@@ -467,7 +467,7 @@ export function ProductsTable({ products, onEdit, onDelete, isDeleting, sortBy, 
             padding: "3px 8px",
             borderRadius: 20,
             background: product.isActive ? "#052e16" : "#111827",
-            color: product.isActive ? "#4ADE80" : "#6B7280",
+            color: product.isActive ? "#4ADE80" : "var(--text-secondary)",
             fontSize: 11,
             fontWeight: 600,
           }}
@@ -559,7 +559,7 @@ export function ProductsTable({ products, onEdit, onDelete, isDeleting, sortBy, 
                 background: "transparent",
                 border: "1px solid #1F2937",
                 borderRadius: 7,
-                color: "#6B7280",
+                color: "var(--text-secondary)",
                 padding: "4px 8px",
                 cursor: "pointer",
                 display: "flex",
@@ -571,7 +571,7 @@ export function ProductsTable({ products, onEdit, onDelete, isDeleting, sortBy, 
                 (e.currentTarget as HTMLElement).style.borderColor = "#374151";
               }}
               onMouseLeave={(e) => {
-                (e.currentTarget as HTMLElement).style.color = "#6B7280";
+                (e.currentTarget as HTMLElement).style.color = "var(--text-secondary)";
                 (e.currentTarget as HTMLElement).style.borderColor = "#1F2937";
               }}
             >

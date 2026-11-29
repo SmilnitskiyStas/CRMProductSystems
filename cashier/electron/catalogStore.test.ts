@@ -10,10 +10,23 @@ const wire = (id: string, name: string, barcodes: string[], over: Partial<SyncCa
   unit: 'pcs',
   isActive: true,
   updatedAt: '2026-10-18T10:00:00Z',
+  priceSnapshot: 'server-proof',
+  priceSnapshotExpiresAt: new Date(Date.now() + 14 * 86400000).toISOString(),
   ...over,
 });
 
 describe('MemoryCatalogStore', () => {
+  it('renews unchanged price proofs with a full catalog sync before their lease expires', async () => {
+    const seen: unknown[] = [];
+    const store = new MemoryCatalogStore(new MemoryCatalogPersistence(), async (cursor) => {
+      seen.push(cursor);
+      return { items: [wire('1', 'Milk', ['111'], { priceSnapshotExpiresAt: new Date(Date.now() + 60_000).toISOString() })],
+        hasMore: false, nextSince: '2026-10-18T10:00:00Z', nextAfterId: '1', serverTime: 't' };
+    });
+    await store.sync(); await store.sync();
+    expect(seen).toEqual([{ since: null, afterId: null }, { since: null, afterId: null }]);
+    expect(store.findByBarcode('111')?.priceSnapshot).toBe('server-proof');
+  });
   it('pages through the delta, indexes barcodes, drops inactive items', async () => {
     const pages: SyncCatalogPageWire[] = [
       { items: [wire('1', 'Milk', ['111', '112'])], hasMore: true, nextSince: '2026-10-18T10:00:00Z', nextAfterId: '1', serverTime: 't' },

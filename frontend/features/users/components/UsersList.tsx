@@ -21,7 +21,7 @@ function RoleBadge({ role }: { role: string }) {
     storekeeper:      { bg: "#0a1628", color: "#60A5FA", border: "#1D4ED8" },
     cashier:          { bg: "#1a1220", color: "#C084FC", border: "#6B21A8" },
   };
-  const style = colors[role] ?? { bg: "#111827", color: "#6B7280", border: "#374151" };
+  const style = colors[role] ?? { bg: "#111827", color: "var(--text-secondary)", border: "#374151" };
   return (
     <span
       style={{
@@ -214,7 +214,7 @@ export function UsersList() {
                 {user.fullName}
               </div>
               <div style={{
-                color: "#4B5563", fontSize: 11,
+                color: "hsl(var(--muted-foreground))", fontSize: 11,
                 whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis",
               }}>
                 {user.email}
@@ -253,7 +253,7 @@ export function UsersList() {
       key: "lastActive",
       header: t("headerLastActive"),
       render: (user) => (
-        <span style={{ color: "#4B5563", fontSize: 12 }}>
+        <span style={{ color: "hsl(var(--muted-foreground))", fontSize: 12 }}>
           {user.lastActiveAt ? formatDatetime(user.lastActiveAt, intlLocale) : "—"}
         </span>
       ),
@@ -262,7 +262,7 @@ export function UsersList() {
       key: "added",
       header: t("headerAdded"),
       render: (user) => (
-        <span style={{ color: "#4B5563", fontSize: 12 }}>
+        <span style={{ color: "hsl(var(--muted-foreground))", fontSize: 12 }}>
           {formatDate(user.createdAt, intlLocale)}
         </span>
       ),
@@ -282,7 +282,7 @@ export function UsersList() {
       render: (user) => (
         <div style={{ display: "inline-flex", alignItems: "center" }}>
           <StatusDot isActive={user.isActive} />
-          <span style={{ color: user.isActive ? "#4ADE80" : "#6B7280", fontSize: 12 }}>
+          <span style={{ color: user.isActive ? "#4ADE80" : "var(--text-secondary)", fontSize: 12 }}>
             {user.isActive ? t("statusActive") : t("statusInactive")}
           </span>
         </div>

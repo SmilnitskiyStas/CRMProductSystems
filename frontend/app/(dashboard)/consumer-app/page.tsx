@@ -43,13 +43,13 @@ export default function ConsumerAppPage() {
       <PageHeader title={t("title")} subtitle={t("subtitle")} />
 
       <SectionTabs items={[
-        { key: "general", label: "Загальні правила", icon: <Gift size={15} /> },
-        { key: "tiers", label: "Рівні й прогресія", icon: <Trophy size={15} /> },
-        { key: "expiration", label: "Строк дії", icon: <Clock3 size={15} /> },
-        { key: "exclusions", label: "Винятки", icon: <ShieldOff size={15} /> },
-        { key: "rewards", label: "Винагороди", icon: <Award size={15} /> },
-        { key: "lifetime", label: "Строк життя", icon: <Hourglass size={15} /> },
-      ]} activeKey={activeSection} onChange={setActiveSection} ariaLabel="Розділи налаштування бонусної програми" marginBottom={0} />
+        { key: "general", label: t("tabs.general"), icon: <Gift size={15} /> },
+        { key: "tiers", label: t("tabs.tiers"), icon: <Trophy size={15} /> },
+        { key: "expiration", label: t("tabs.expiration"), icon: <Clock3 size={15} /> },
+        { key: "exclusions", label: t("tabs.exclusions"), icon: <ShieldOff size={15} /> },
+        { key: "rewards", label: t("tabs.rewards"), icon: <Award size={15} /> },
+        { key: "lifetime", label: t("tabs.lifetime"), icon: <Hourglass size={15} /> },
+      ]} activeKey={activeSection} onChange={setActiveSection} ariaLabel={t("tabs.label")} marginBottom={0} />
 
       <div role="tabpanel" hidden={activeSection === "tiers"}>
         <BonusProgramSection section={activeSection === "tiers" ? "general" : activeSection} />

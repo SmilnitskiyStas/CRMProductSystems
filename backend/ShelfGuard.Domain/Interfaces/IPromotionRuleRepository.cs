@@ -19,6 +19,7 @@ public interface IPromotionRuleRepository
 {
     /// <summary>Rules with Status = published and a PublishedVersionId, with that version's definition.</summary>
     Task<IReadOnlyList<PublishedPromotionRuleRow>> GetPublishedAsync(Guid tenantId, CancellationToken ct = default);
+    Task<IReadOnlyList<PromotionRule>> GetEventRulesAsync(Guid tenantId, Guid eventId, CancellationToken ct = default);
 
     /// <summary>All rules of the tenant (RLS-bound), newest first; optional status filter. Tracking off.</summary>
     Task<IReadOnlyList<PromotionRule>> ListAsync(string? status, CancellationToken ct = default);

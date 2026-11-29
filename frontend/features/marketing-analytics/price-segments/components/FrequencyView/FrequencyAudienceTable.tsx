@@ -114,7 +114,7 @@ export function FrequencyAudienceTable({
     {
       key: "deltaPercent",
       header: t("headerDeltaPercent"),
-      cellStyle: { color: "#6B7280", fontSize: 12, fontFamily: "monospace" },
+      cellStyle: { color: "var(--text-secondary)", fontSize: 12, fontFamily: "monospace" },
       render: (r) =>
         r.frequencyDeltaPercent === null
           ? "—"
@@ -153,7 +153,7 @@ export function FrequencyAudienceTable({
         <div>
           <div style={{ color: "#E8EDF5", fontSize: 15, fontWeight: 700 }}>{data?.labelUa ?? "…"}</div>
           {data && (
-            <div style={{ color: "#6B7280", fontSize: 12, marginTop: 3 }}>
+            <div style={{ color: "var(--text-secondary)", fontSize: 12, marginTop: 3 }}>
               {t("totalCount", { count: data.totalCount })} · {t("withPhoneCount", { count: data.withPhoneCount })}
             </div>
           )}
@@ -177,7 +177,7 @@ export function FrequencyAudienceTable({
       </div>
 
       {isLoading || !data ? (
-        <div style={{ color: "#4B5563", fontSize: 13, padding: "24px 0", textAlign: "center" }}>{t("loading")}</div>
+        <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 13, padding: "24px 0", textAlign: "center" }}>{t("loading")}</div>
       ) : data.rows.length === 0 ? (
         <div
           style={{
@@ -187,7 +187,7 @@ export function FrequencyAudienceTable({
             justifyContent: "center",
             gap: 10,
             padding: "36px 20px",
-            color: "#4B5563",
+            color: "hsl(var(--muted-foreground))",
             textAlign: "center",
           }}
         >

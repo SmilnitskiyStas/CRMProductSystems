@@ -47,7 +47,7 @@ function MetricDelta({
   const eps = kind === "count" ? 0.5 : kind === "rate" ? 0.005 : 0.05;
 
   if (Math.abs(diff) < eps) {
-    return <span style={{ color: "#4B5563", fontSize: 10 }}>—</span>;
+    return <span style={{ color: "hsl(var(--muted-foreground))", fontSize: 10 }}>—</span>;
   }
 
   const up = diff > 0;
@@ -161,13 +161,13 @@ export function TeamPerformanceView() {
         header: t("colBuyerRating"),
         render: (r) =>
           r.avgBuyerRating == null ? (
-            <span style={{ color: "#4B5563" }}>—</span>
+            <span style={{ color: "hsl(var(--muted-foreground))" }}>—</span>
           ) : (
             <StackedCell
               value={
                 <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
                   <StarRating value={r.avgBuyerRating} size={12} />
-                  <span style={{ color: "#6B7280", fontSize: 11 }}>
+                  <span style={{ color: "var(--text-secondary)", fontSize: 11 }}>
                     {r.avgBuyerRating.toFixed(1)} · {r.buyerReviewCount}
                   </span>
                 </span>
@@ -276,9 +276,9 @@ function EmployeeReviewsModal({
       <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
         <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
           {isLoading ? (
-            <div style={{ color: "#4B5563", fontSize: 13 }}>{t("reviewsLoading")}</div>
+            <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 13 }}>{t("reviewsLoading")}</div>
           ) : !reviews || reviews.length === 0 ? (
-            <div style={{ color: "#4B5563", fontSize: 13 }}>{t("reviewsEmpty")}</div>
+            <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 13 }}>{t("reviewsEmpty")}</div>
           ) : (
             reviews.map((r) => (
               <div
@@ -298,7 +298,7 @@ function EmployeeReviewsModal({
                   <StatusPill bg="#1F2937" text="#9CA3AF">
                     {r.source === "order" ? t("sourceOrder") : t("sourceChat")}
                   </StatusPill>
-                  <span style={{ color: "#4B5563", fontSize: 11, marginLeft: "auto" }}>
+                  <span style={{ color: "hsl(var(--muted-foreground))", fontSize: 11, marginLeft: "auto" }}>
                     {new Date(r.createdAt).toLocaleDateString(intlLocale, {
                       day: "2-digit",
                       month: "2-digit",
@@ -312,7 +312,7 @@ function EmployeeReviewsModal({
                   </p>
                 )}
                 {r.ratedByName && (
-                  <span style={{ color: "#6B7280", fontSize: 11 }}>
+                  <span style={{ color: "var(--text-secondary)", fontSize: 11 }}>
                     {t("ratedBy", { name: r.ratedByName })}
                   </span>
                 )}

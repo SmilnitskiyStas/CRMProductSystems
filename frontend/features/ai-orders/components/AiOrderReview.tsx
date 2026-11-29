@@ -15,7 +15,7 @@ const confidenceColor: Record<string, string> = { high: "#4ADE80", medium: "#FBB
 function DeltaBadge({ item, t }: { item: AiOrderItem; t: ReturnType<typeof useTranslations> }) {
   if (item.quantityBase === 0) return null;
   const pct = Math.round(((item.quantitySuggested - item.quantityBase) / item.quantityBase) * 100);
-  if (pct === 0) return <span style={{ color: "#4B5563", fontSize: 11 }}>{t("noChange")}</span>;
+  if (pct === 0) return <span style={{ color: "hsl(var(--muted-foreground))", fontSize: 11 }}>{t("noChange")}</span>;
   const up = pct > 0;
   return (
     <span style={{ color: up ? "#4ADE80" : "#F87171", fontSize: 11, fontWeight: 600 }}>
@@ -58,7 +58,7 @@ export function AiOrderReview({ order }: { order: AiOrder }) {
         <div style={{ minWidth: 0 }}>
           <div>{item.productName}</div>
           {item.barcode && (
-            <div style={{ color: "#4B5563", fontSize: 11, fontFamily: "monospace" }}>{item.barcode}</div>
+            <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 11, fontFamily: "monospace" }}>{item.barcode}</div>
           )}
         </div>
       ),
@@ -117,7 +117,7 @@ export function AiOrderReview({ order }: { order: AiOrder }) {
             )}
           </div>
         ) : (
-          <span style={{ color: "#4B5563", fontSize: 12 }}>{t("formula")}</span>
+          <span style={{ color: "hsl(var(--muted-foreground))", fontSize: 12 }}>{t("formula")}</span>
         ),
     },
     {
@@ -153,7 +153,7 @@ export function AiOrderReview({ order }: { order: AiOrder }) {
               {tStatus.has(order.status) ? tStatus(order.status) : order.status}
             </span>
           </div>
-          <div style={{ color: "#4B5563", fontSize: 12, marginTop: 4 }}>
+          <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 12, marginTop: 4 }}>
             {order.orderDate} · {order.items.length} {t("itemsSuffix")} · {order.aiModel}
             {order.tokensUsed ? ` · ${order.tokensUsed} ${t("tokensSuffix")}` : ""}
           </div>

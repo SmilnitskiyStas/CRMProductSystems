@@ -1,6 +1,8 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { ANALYTICS_ACCESS_KEY } from "@/features/analytics/hooks/useAnalyticsReports";
+import { ME_KEY } from "@/features/auth/hooks/useAuth";
 import { tenantRolesApi } from "../api/tenant-roles";
 import { usersApi } from "@/features/users/api/users";
 import { USERS_KEY } from "@/features/users/hooks/useUsers";
@@ -51,7 +53,11 @@ export function useCreateTenantRole() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (data: CreateTenantRoleRequest) => tenantRolesApi.create(data),
-    onSuccess: () => qc.invalidateQueries({ queryKey: LIST_KEY }),
+    onSuccess: () => Promise.all([
+      qc.invalidateQueries({ queryKey: LIST_KEY }),
+      qc.invalidateQueries({ queryKey: ME_KEY }),
+      qc.invalidateQueries({ queryKey: ANALYTICS_ACCESS_KEY }),
+    ]),
   });
 }
 
@@ -60,7 +66,11 @@ export function useUpdateTenantRole() {
   return useMutation({
     mutationFn: ({ id, data }: { id: string; data: UpdateTenantRoleRequest }) =>
       tenantRolesApi.update(id, data),
-    onSuccess: () => qc.invalidateQueries({ queryKey: LIST_KEY }),
+    onSuccess: () => Promise.all([
+      qc.invalidateQueries({ queryKey: LIST_KEY }),
+      qc.invalidateQueries({ queryKey: ME_KEY }),
+      qc.invalidateQueries({ queryKey: ANALYTICS_ACCESS_KEY }),
+    ]),
   });
 }
 
@@ -69,7 +79,11 @@ export function useArchiveTenantRole() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (id: string) => tenantRolesApi.archive(id),
-    onSuccess: () => qc.invalidateQueries({ queryKey: LIST_KEY }),
+    onSuccess: () => Promise.all([
+      qc.invalidateQueries({ queryKey: LIST_KEY }),
+      qc.invalidateQueries({ queryKey: ME_KEY }),
+      qc.invalidateQueries({ queryKey: ANALYTICS_ACCESS_KEY }),
+    ]),
   });
 }
 
@@ -91,6 +105,8 @@ export function useAssignTenantRole() {
       qc.setQueryData<UserDto | undefined>(["users", userId], (prev) =>
         prev ? { ...prev, tenantRoleId } : prev,
       );
+      void qc.invalidateQueries({ queryKey: ME_KEY });
+      void qc.invalidateQueries({ queryKey: ANALYTICS_ACCESS_KEY });
     },
   });
 }

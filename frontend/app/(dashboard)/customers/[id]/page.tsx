@@ -19,6 +19,7 @@ import {
   useCustomerReceipts,
 } from "@/features/customers/hooks/useCustomers";
 import { CustomerTierCard } from "@/features/customers/components/CustomerTierCard";
+import { CustomerPhysicalCard } from "@/features/customers/components/CustomerPhysicalCard";
 import { CustomerTicketsTab } from "@/features/customers/components/CustomerTicketsTab";
 import { CustomerReviewsTab } from "@/features/customers/components/CustomerReviewsTab";
 import { CustomerProfileHistoryTab } from "@/features/customers/components/CustomerProfileHistoryTab";
@@ -53,13 +54,13 @@ function SectionTitle({ children }: { children: React.ReactNode }) {
 function Kpi({ label, value, sub, color }: { label: string; value: string; sub?: string; color?: string }) {
   return (
     <div style={{ ...card, padding: "14px 16px", display: "flex", flexDirection: "column", gap: 6 }}>
-      <span style={{ color: "#4B5563", fontSize: 11, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.05em" }}>
+      <span style={{ color: "hsl(var(--muted-foreground))", fontSize: 11, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.05em" }}>
         {label}
       </span>
       <span style={{ color: color ?? "#E8EDF5", fontSize: 22, fontWeight: 700, fontFamily: "monospace", lineHeight: 1.1 }}>
         {value}
       </span>
-      {sub && <span style={{ color: "#4B5563", fontSize: 11 }}>{sub}</span>}
+      {sub && <span style={{ color: "hsl(var(--muted-foreground))", fontSize: 11 }}>{sub}</span>}
     </div>
   );
 }
@@ -180,10 +181,10 @@ export default function CustomerProfilePage() {
           <span>{t("email")}: <span style={{ color: "#E8EDF5" }}>{detail.email ?? "—"}</span></span>
           <span>
             {t("customerSince")}: <span style={{ color: "#E8EDF5" }}>{date(detail.createdAt)}</span>
-            {stats && <span style={{ color: "#4B5563" }}> · {t("daysAgo", { days: stats.daysSinceRegistered })}</span>}
+            {stats && <span style={{ color: "hsl(var(--muted-foreground))" }}> · {t("daysAgo", { days: stats.daysSinceRegistered })}</span>}
           </span>
         </div>
-        {detail.notes && <p style={{ color: "#6B7280", fontSize: 12, margin: "8px 0 0" }}>{detail.notes}</p>}
+        {detail.notes && <p style={{ color: "var(--text-secondary)", fontSize: 12, margin: "8px 0 0" }}>{detail.notes}</p>}
       </div>
 
       {/* KPIs */}
@@ -214,13 +215,13 @@ export default function CustomerProfilePage() {
           <div style={card}>
             <SectionTitle>{t("trend.title")}</SectionTitle>
             {activity.months.length === 0 ? (
-              <div style={{ color: "#4B5563", fontSize: 13, padding: "30px 0", textAlign: "center" }}>{t("trend.empty")}</div>
+              <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 13, padding: "30px 0", textAlign: "center" }}>{t("trend.empty")}</div>
             ) : (
               <ResponsiveContainer width="100%" height={220}>
                 <BarChart data={activity.months} margin={{ left: 0, right: 8, top: 4, bottom: 0 }}>
                   <CartesianGrid stroke="#1F2937" vertical={false} />
-                  <XAxis dataKey="month" tick={{ fill: "#6B7280", fontSize: 11 }} axisLine={false} tickLine={false} />
-                  <YAxis tick={{ fill: "#6B7280", fontSize: 11 }} axisLine={false} tickLine={false} width={52} />
+                  <XAxis dataKey="month" tick={{ fill: "var(--text-secondary)", fontSize: 11 }} axisLine={false} tickLine={false} />
+                  <YAxis tick={{ fill: "var(--text-secondary)", fontSize: 11 }} axisLine={false} tickLine={false} width={52} />
                   <Tooltip
                     cursor={{ fill: "#ffffff08" }}
                     contentStyle={{ background: "#111827", border: "1px solid #1F2937", borderRadius: 8, fontSize: 12 }}
@@ -312,7 +313,12 @@ export default function CustomerProfilePage() {
             onChange={setTab}
           />
         </div>
-        {tab === "loyalty" && <CustomerTierCard detail={detail} />}
+        {tab === "loyalty" && (
+          <>
+            <CustomerPhysicalCard customerId={detail.id} />
+            <CustomerTierCard detail={detail} />
+          </>
+        )}
         {tab === "tickets" && <CustomerTicketsTab customerId={detail.id} openTicketCount={detail.openTicketCount} />}
         {tab === "reviews" && <CustomerReviewsTab reviews={detail.recentReviews} />}
         {tab === "history" && <CustomerProfileHistoryTab customerId={detail.id} active={tab === "history"} />}

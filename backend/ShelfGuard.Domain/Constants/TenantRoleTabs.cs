@@ -106,6 +106,7 @@ public static class TenantRoleTabs
     public const string AutoService = "auto_service";
     public const string Production = "production";
     public const string Analytics = "analytics";
+    public const string AnalyticsReports = "analytics_reports";
     public const string Workforce = "workforce";
     public const string Support = "support";
     // "Застосунок" (consumer-app builder) group — gated by module "mobile_app".
@@ -119,7 +120,7 @@ public static class TenantRoleTabs
     public static readonly HashSet<string> GroupKeys =
     [
         Operations, Sales, Calendar, Procurement, Marketplace,
-        AutoService, Production, Analytics, ConsumerApp, Workforce, Support,
+        AutoService, Production, AnalyticsReports, ConsumerApp, Workforce, Support,
     ];
 
     // ── Item-level keys (TASK-398) — one per Sidebar.tsx NavItem href, fine-grained grants.
@@ -129,6 +130,7 @@ public static class TenantRoleTabs
 
     // Operations (moduleKey "inventory")
     public const string ItemInventory = "/inventory";
+    public const string ItemCompetitorPrices = "/competitor-prices";
     public const string ItemStock = "/stock";
     public const string ItemReceipts = "/receipts";
     public const string ItemTransfers = "/transfers";
@@ -171,6 +173,15 @@ public static class TenantRoleTabs
     // Analytics (no moduleKey — always visible per role/permission)
     public const string ItemAnalytics = "/analytics";
     public const string ItemAnalyticsPos = "/analytics/pos";
+    public const string ItemAnalyticsInventory = "/analytics/inventory";
+    public const string ItemAnalyticsRegisters = "/analytics/register-stats";
+    public const string ItemAnalyticsProduction = "/analytics/production";
+    public const string ItemAnalyticsMobileApp = "/analytics/mobile-app";
+    public const string ItemAnalyticsRfm = "/analytics/marketing";
+    public const string ItemAnalyticsPriceSegments = "/analytics/marketing/price-segments";
+    public const string ItemAnalyticsAudienceBuilder = "/analytics/marketing/audience-builder";
+    public const string ItemAnalyticsBonusMovement = "/analytics/marketing/bonus-movement";
+    public const string ItemAnalyticsPostCampaign = "/analytics/marketing/post-campaign";
 
     // Consumer app (moduleKey "mobile_app"). "/consumer-app/analytics" is intentionally omitted:
     // it stays under the analytics permission, not the consumer_app.manage capability.
@@ -205,15 +216,16 @@ public static class TenantRoleTabs
     /// grantable to a tenant role either, same rationale as their group keys.</summary>
     public static readonly HashSet<string> ItemKeys =
     [
-        ItemInventory, ItemStock, ItemReceipts, ItemTransfers, ItemWriteOffs, ItemLocations, ItemIot,
+        ItemInventory, ItemCompetitorPrices, ItemStock, ItemReceipts, ItemTransfers, ItemWriteOffs, ItemLocations, ItemIot,
         ItemPos, ItemSales, ItemCustomers,
         ItemEvents,
         ItemOrders, ItemOrdersProduction, ItemAiOrders,
         ItemMarketplaceSuppliers, ItemMarketplaceOrders,
         ItemAutoServiceWorkOrders, ItemAutoServiceCustomers, ItemAutoServiceCatalog,
         ItemProductionRecipes, ItemProductionOrders, ItemProductionRequests,
-        ItemProductionOverview, ItemProductionPlan, ItemProductionShipments, ItemProductionWarehouse, ItemProductionAnalytics,
-        ItemAnalytics, ItemAnalyticsPos,
+        ItemProductionOverview, ItemProductionPlan, ItemProductionShipments, ItemProductionWarehouse,
+        ItemAnalyticsInventory, ItemAnalyticsPos, ItemAnalyticsRegisters, ItemAnalyticsProduction, ItemAnalyticsMobileApp,
+        ItemAnalyticsRfm, ItemAnalyticsPriceSegments, ItemAnalyticsAudienceBuilder, ItemAnalyticsPostCampaign, ItemAnalyticsBonusMovement,
         ItemConsumerAppMessages, ItemConsumerAppBanners, ItemConsumerAppPromotions, ItemConsumerAppCatalog,
         ItemConsumerAppDesign, ItemConsumerAppPages, ItemConsumerAppNavigation, ItemConsumerAppFeatures,
         ItemConsumerAppVersions, ItemConsumerAppBonusProgram,
@@ -227,7 +239,14 @@ public static class TenantRoleTabs
     /// — enforced by <c>TenantRoleService.Validate</c>, which needs no special-casing between the
     /// two flavours since they simply share this one set.
     /// </summary>
-    public static readonly HashSet<string> All = [Dashboard, .. GroupKeys, .. ItemKeys];
+    public static readonly HashSet<string> LegacyAnalyticsKeys =
+    [
+        Analytics, ItemAnalytics, ItemProductionAnalytics, "/consumer-app/analytics",
+        "marketing_analytics", "/marketing-analytics", "/marketing-analytics/price-segments",
+        "/marketing-analytics/audience-builder", "/marketing-analytics/post-campaign",
+    ];
+
+    public static readonly HashSet<string> All = [Dashboard, .. GroupKeys, .. ItemKeys, .. LegacyAnalyticsKeys];
 
     /// <summary>
     /// Full catalog as a hierarchy — group sections (real <c>NavGroup</c>s, each carrying its
@@ -246,6 +265,7 @@ public static class TenantRoleTabs
         new(Operations, "Операції",
         [
             new(ItemInventory, "Каталог"),
+            new(ItemCompetitorPrices, "Ціни конкурентів"),
             new(ItemStock, "Залишки"),
             new(ItemReceipts, "Прийомка"),
             new(ItemTransfers, "Переміщення"),
@@ -288,13 +308,20 @@ public static class TenantRoleTabs
             new(ItemProductionOrders, "Виробничі замовлення"),
             new(ItemProductionShipments, "Відвантаження"),
             new(ItemProductionWarehouse, "Склад виробництва"),
-            new(ItemProductionAnalytics, "Аналітика"),
             new(ItemProductionRecipes, "Рецепти"),
         ]),
-        new(Analytics, "Аналітика",
+        new(AnalyticsReports, "Аналітика",
         [
-            new(ItemAnalytics, "Аналітика"),
-            new(ItemAnalyticsPos, "POS Аналітика"),
+            new(ItemAnalyticsInventory, "Запаси, списання та втрати"),
+            new(ItemAnalyticsPos, "Аналітика продажів і POS"),
+            new(ItemAnalyticsRegisters, "Статистика кас"),
+            new(ItemAnalyticsProduction, "Аналітика виробництва"),
+            new(ItemAnalyticsMobileApp, "Взаємодія з мобільним застосунком"),
+            new(ItemAnalyticsRfm, "RFM і міграція клієнтів"),
+            new(ItemAnalyticsPriceSegments, "Цінові сегменти й частота покупок"),
+            new(ItemAnalyticsAudienceBuilder, "Конструктор аудиторій"),
+            new(ItemAnalyticsPostCampaign, "Посткампанійний аналіз"),
+            new(ItemAnalyticsBonusMovement, "Рух бонусів"),
         ]),
         new(ConsumerApp, "Застосунок",
         [

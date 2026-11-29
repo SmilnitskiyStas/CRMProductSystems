@@ -44,7 +44,7 @@ public sealed class PosPricingHistoryStore(DbContextOptions<AppDbContext> option
         var input = new BasketPricingInput(row.TenantId, row.StoreId, new DateTimeOffset(d.EvaluatedAt, TimeSpan.Zero),
             d.TimeZone, d.FrozenBase, d.Lines.Select(l => l.Input).ToArray(),
             d.Rules.Where(r => r.Valid).Select(r => new PromotionRuleInput(r.RuleId, r.VersionId, r.Name, r.CreatedAt, r.Definition!)).ToArray(),
-            d.Loyalty, d.Rules.Count(r => !r.Valid));
+            d.Loyalty, d.Rules.Count(r => !r.Valid), d.Benefit);
         return PricingShadow.Compare(input, d.Result);
     }
     private static async Task<PricingShadowReport> CompareAsync(AppDbContext db, PosPricingSnapshot row, CancellationToken ct)

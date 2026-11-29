@@ -99,7 +99,7 @@ function SessionItem({
           {session.subject}
         </div>
         <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 4, flexShrink: 0 }}>
-          <span style={{ color: "#4B5563", fontSize: 11 }}>
+          <span style={{ color: "hsl(var(--muted-foreground))", fontSize: 11 }}>
             {formatDate(session.updatedAt, locale)}
           </span>
           {session.unreadCount > 0 && (
@@ -123,7 +123,7 @@ function SessionItem({
       {session.lastMessage && (
         <div
           style={{
-            color: "#6B7280",
+            color: "var(--text-secondary)",
             fontSize: 12,
             overflow: "hidden",
             textOverflow: "ellipsis",
@@ -137,7 +137,7 @@ function SessionItem({
         <span
           style={{
             fontSize: 10,
-            color: session.status === "open" ? "#4ADE80" : "#4B5563",
+            color: session.status === "open" ? "#4ADE80" : "hsl(var(--muted-foreground))",
             background: session.status === "open" ? "rgba(74,222,128,0.1)" : "#1F2937",
             borderRadius: 4,
             padding: "1px 6px",
@@ -202,13 +202,13 @@ function ChatView({
       >
         <button
           onClick={onBack}
-          style={{ background: "none", border: "none", color: "#6B7280", cursor: "pointer", padding: 2 }}
+          style={{ background: "none", border: "none", color: "var(--text-secondary)", cursor: "pointer", padding: 2 }}
         >
           <ChevronLeft size={16} />
         </button>
         <div style={{ flex: 1 }}>
           <div style={{ color: "#E8EDF5", fontSize: 13, fontWeight: 600 }}>{session.subject}</div>
-          <div style={{ color: "#4B5563", fontSize: 11 }}>
+          <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 11 }}>
             {session.status === "open" ? t("statusActive") : t("statusClosed")}
           </div>
         </div>
@@ -230,7 +230,7 @@ function ChatView({
         }}
       >
         {!messages?.length && (
-          <div style={{ color: "#4B5563", fontSize: 12, textAlign: "center", padding: "20px 0" }}>
+          <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 12, textAlign: "center", padding: "20px 0" }}>
             {tChat("noMessages")}
           </div>
         )}
@@ -246,7 +246,7 @@ function ChatView({
               }}
             >
               {!isMe && (
-                <div style={{ color: "#6B7280", fontSize: 10, marginBottom: 2, paddingLeft: 4 }}>
+                <div style={{ color: "var(--text-secondary)", fontSize: 10, marginBottom: 2, paddingLeft: 4 }}>
                   {msg.senderName}
                 </div>
               )}
@@ -360,7 +360,7 @@ function NewChatForm({ onBack }: { onBack: () => void }) {
       >
         <button
           onClick={onBack}
-          style={{ background: "none", border: "none", color: "#6B7280", cursor: "pointer", padding: 2 }}
+          style={{ background: "none", border: "none", color: "var(--text-secondary)", cursor: "pointer", padding: 2 }}
         >
           <ChevronLeft size={16} />
         </button>
@@ -468,12 +468,12 @@ function AiAssistantTab() {
         }}
       >
         {messages.length === 0 && (
-          <div style={{ color: "#4B5563", fontSize: 12, textAlign: "center", padding: "24px 8px", lineHeight: 1.8 }}>
+          <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 12, textAlign: "center", padding: "24px 8px", lineHeight: 1.8 }}>
             {tChat("greeting")}
             <br />
-            <em style={{ color: "#6B7280" }}>{tChat("exampleQuery1")}</em>
+            <em style={{ color: "var(--text-secondary)" }}>{tChat("exampleQuery1")}</em>
             <br />
-            <em style={{ color: "#6B7280" }}>{tChat("exampleQuery2")}</em>
+            <em style={{ color: "var(--text-secondary)" }}>{tChat("exampleQuery2")}</em>
           </div>
         )}
 
@@ -510,7 +510,7 @@ function AiAssistantTab() {
         ))}
 
         {isPending && (
-          <div style={{ display: "flex", alignItems: "center", gap: 8, color: "#4B5563", fontSize: 12 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 8, color: "hsl(var(--muted-foreground))", fontSize: 12 }}>
             <PulsingDots />
             <span>{tChat("aiThinking")}</span>
           </div>
@@ -712,7 +712,7 @@ export function SupportChatWidget({ userRole, onClose, activeTab: requestedTab, 
           style={{
             background: "transparent",
             border: "none",
-            color: "#4B5563",
+            color: "hsl(var(--muted-foreground))",
             cursor: "pointer",
             padding: 4,
             borderRadius: 6,
@@ -750,7 +750,7 @@ export function SupportChatWidget({ userRole, onClose, activeTab: requestedTab, 
                   borderRadius: 8,
                   border: `1px solid ${isActive ? "#3B82F6" : "#1F2937"}`,
                   background: isActive ? "#1D3461" : "transparent",
-                  color: isActive ? "#93C5FD" : "#6B7280",
+                  color: isActive ? "#93C5FD" : "var(--text-secondary)",
                   fontSize: 12,
                   fontWeight: isActive ? 600 : 400,
                   cursor: "pointer",
@@ -790,7 +790,7 @@ export function SupportChatWidget({ userRole, onClose, activeTab: requestedTab, 
               <div style={{ color: "#E8EDF5", fontSize: 14, fontWeight: 600, marginBottom: 8 }}>
                 {tChat("providerTitle")}
               </div>
-              <div style={{ color: "#4B5563", fontSize: 12, lineHeight: 1.6, marginBottom: 20 }}>
+              <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 12, lineHeight: 1.6, marginBottom: 20 }}>
                 {tChat("providerBody")}
               </div>
               <a
@@ -821,7 +821,7 @@ export function SupportChatWidget({ userRole, onClose, activeTab: requestedTab, 
           <>
             <div style={{ flex: 1, overflowY: "auto", padding: "12px 16px" }}>
               {isLoading ? (
-                <div style={{ color: "#4B5563", fontSize: 13, textAlign: "center", padding: "20px 0" }}>
+                <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 13, textAlign: "center", padding: "20px 0" }}>
                   {t("loading")}
                 </div>
               ) : !sessions?.length ? (
@@ -833,7 +833,7 @@ export function SupportChatWidget({ userRole, onClose, activeTab: requestedTab, 
                   <div style={{ color: "#E8EDF5", fontSize: 13, fontWeight: 600, marginBottom: 4 }}>
                     {tChat("noChatsTitle")}
                   </div>
-                  <div style={{ color: "#4B5563", fontSize: 12 }}>
+                  <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 12 }}>
                     {tChat("noChatsBody")}
                   </div>
                 </div>

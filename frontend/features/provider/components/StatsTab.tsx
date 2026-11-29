@@ -17,7 +17,7 @@ function StatCell({ value, label, icon, color }: { value: string | number; label
   return (
     <div>
       <div style={{ color, fontSize: 14, fontWeight: 700, fontFamily: "monospace" }}>{value}</div>
-      <div style={{ color: "#4B5563", fontSize: 10, marginTop: 2, display: "flex", alignItems: "center", justifyContent: "center", gap: 3 }}>
+      <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 10, marginTop: 2, display: "flex", alignItems: "center", justifyContent: "center", gap: 3 }}>
         {icon}
         {label}
       </div>
@@ -51,7 +51,7 @@ export function StatsTab() {
                 {tRoleLabels.has(m.role) ? tRoleLabels(m.role) : m.role}
               </StatusPill>
               {!m.isActive && (
-                <span style={{ color: "#4B5563", fontSize: 10 }}>{t("inactiveLabel")}</span>
+                <span style={{ color: "hsl(var(--muted-foreground))", fontSize: 10 }}>{t("inactiveLabel")}</span>
               )}
             </div>
             {resolveRate !== null && (

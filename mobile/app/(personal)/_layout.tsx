@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Redirect, Tabs, useSegments } from 'expo-router';
-import { AccessibilityInfo, ActivityIndicator, Animated, View, type ColorValue } from 'react-native';
+import { AccessibilityInfo, ActivityIndicator, Animated, useWindowDimensions, View, type ColorValue } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { useAuthStore } from '@/features/auth/store';
 import { AuthBootstrapState } from '@/features/auth/components/AuthBootstrapState';
@@ -13,6 +13,7 @@ import { MobileConfigOfflineBanner } from '@/features/mobile-config/MobileConfig
 import { MobileAppLoadingScreen } from '@/features/mobile-config/MobileAppLoadingScreen';
 import { useActiveTenant } from '@/features/tenant/ActiveTenantProvider';
 import { useMemberships } from '@/features/loyalty/hooks/useLoyalty';
+import { NAVIGATION_ITEM_PADDING, NAVIGATION_PADDING_TOP, PRIMARY_ICON_SLOT_HEIGHT, primaryButtonMetrics, primaryContour } from '@/features/retail-navigation/primaryContour';
 
 const CONFIGURABLE_SCREENS = [
   'index',
@@ -26,7 +27,7 @@ const CONFIGURABLE_SCREENS = [
 ] as const;
 
 function PrimaryNavigationIcon({ item, navigationBackground, fallbackColor }: { item: ResolvedNavigationItem; navigationBackground: string; fallbackColor: string }) {
-  const pulse = useRef(new Animated.Value(0)).current;
+  const [pulse] = useState(() => new Animated.Value(0));
   const [reduceMotion, setReduceMotion] = useState(false);
   const duration = item.primaryGlowSpeed === 'slow' ? 2600 : item.primaryGlowSpeed === 'fast' ? 900 : 1600;
 
@@ -48,10 +49,10 @@ function PrimaryNavigationIcon({ item, navigationBackground, fallbackColor }: { 
     return () => animation.stop();
   }, [duration, item.primaryGlow, item.primaryGlowAnimated, pulse, reduceMotion]);
 
-  const buttonSize = item.primarySize === 'xlarge' ? 68 : 58;
+  const { size: buttonSize, translateY } = primaryButtonMetrics(item);
   const buttonColor = item.primaryColor ?? fallbackColor;
   return (
-    <View style={{ width: buttonSize, height: buttonSize, alignItems: 'center', justifyContent: 'center', transform: [{ translateY: item.primaryRaised === false ? 0 : -10 }] }}>
+    <View style={{ width: buttonSize, height: buttonSize, alignItems: 'center', justifyContent: 'center', transform: [{ translateY }] }}>
       <Animated.View style={{
         width: buttonSize,
         height: buttonSize,
@@ -74,6 +75,8 @@ function PrimaryNavigationIcon({ item, navigationBackground, fallbackColor }: { 
 }
 
 function PersonalTabs({ hasPersonalAccess }: { hasPersonalAccess: boolean }) {
+  const { width: windowWidth } = useWindowDimensions();
+  const [barWidth, setBarWidth] = useState<number | null>(null);
   const theme = useRetailTheme();
   const { config, status } = useMobileConfig();
   const activeTenant = useActiveTenant();
@@ -81,12 +84,12 @@ function PersonalTabs({ hasPersonalAccess }: { hasPersonalAccess: boolean }) {
   const segments = useSegments();
   const navigation = resolveRetailNavigation(config.navigation, config.features, hasPersonalAccess);
   const contourIndex = navigation.findIndex((item) => item.isPrimary && item.primaryStyle === 'raisedContour');
-  const contourCenter = contourIndex >= 0 ? ((contourIndex + 0.5) / navigation.length) * 1000 : 500;
   const primaryNavigationItem = navigation.find((item) => item.isPrimary);
   const navigationBackground = primaryNavigationItem?.primaryBarColor ?? theme.colors.surface;
   const contourIsRaised = primaryNavigationItem?.primaryRaised !== false;
-  const contourSvgTop = contourIsRaised ? -25 : -12;
-  const contourSvgHeight = contourIsRaised ? 27 : 14;
+  const contour = contourIndex >= 0
+    ? primaryContour(barWidth ?? windowWidth, contourIndex, navigation.length, navigation[contourIndex])
+    : null;
 
   function optionsFor(item: (typeof navigation)[number]) {
     return {
@@ -97,13 +100,16 @@ function PersonalTabs({ hasPersonalAccess }: { hasPersonalAccess: boolean }) {
       ) : <Ionicons name={item.iconName} color={color} size={size} />,
       ...(item.isPrimary ? {
         tabBarLabelStyle: { color: item.primaryColor ?? theme.colors.primary, fontWeight: '700' as const },
-        tabBarIconStyle: { overflow: 'visible' as const },
+        tabBarIconStyle: { overflow: 'visible' as const, height: PRIMARY_ICON_SLOT_HEIGHT },
       } : {}),
     };
   }
 
   const selectedScreens = new Set(navigation.map((item) => item.screen));
-  const activeScreen = (segments as readonly string[])[1];
+  const personalSegments = segments as readonly string[];
+  const activeScreen = personalSegments[1] === 'news' && personalSegments[2] === '[id]'
+    ? 'news/[id]'
+    : personalSegments[1];
 
   if (activeTenant.hydrationStatus !== 'ready' || (hasPersonalAccess && memberships.isLoading) || status === 'loading') {
     return <MobileAppLoadingScreen />;
@@ -123,18 +129,22 @@ function PersonalTabs({ hasPersonalAccess }: { hasPersonalAccess: boolean }) {
         headerShown: false,
         tabBarActiveTintColor: theme.colors.primary,
         tabBarInactiveTintColor: theme.colors.textSecondary,
-        tabBarStyle: { backgroundColor: navigationBackground, borderTopColor: navigationBackground, borderTopWidth: contourIndex >= 0 ? 0 : 1, height: navigation.some((item) => item.isPrimary) && contourIsRaised ? 72 : 60, paddingTop: 4, paddingBottom: 4, overflow: 'visible' },
-        ...(contourIndex >= 0 ? {
+        tabBarItemStyle: { padding: NAVIGATION_ITEM_PADDING },
+        tabBarStyle: { backgroundColor: navigationBackground, borderTopColor: navigationBackground, borderTopWidth: contourIndex >= 0 ? 0 : 1, height: navigation.some((item) => item.isPrimary) && contourIsRaised ? 72 : 60, paddingTop: NAVIGATION_PADDING_TOP, paddingBottom: 4, overflow: 'visible' },
+        ...(contour ? {
           tabBarBackground: () => (
-            <View style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, backgroundColor: navigationBackground }}>
-              <Svg width="100%" height={contourSvgHeight} viewBox="0 0 1000 52" preserveAspectRatio="none" style={{ position: 'absolute', top: contourSvgTop, left: 0 }}>
+            <View pointerEvents="none" onLayout={(event) => {
+              const width = event.nativeEvent.layout.width;
+              if (width > 0) setBarWidth((current) => current === width ? current : width);
+            }} style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, backgroundColor: navigationBackground }}>
+              <Svg width={barWidth ?? windowWidth} height={contour.height} viewBox={contour.viewBox} style={{ position: 'absolute', top: contour.top, left: 0 }}>
                 <Path
-                  d={`M 0 50 H ${contourCenter - 92} C ${contourCenter - 58} 50, ${contourCenter - 58} 2, ${contourCenter} 2 C ${contourCenter + 58} 2, ${contourCenter + 58} 50, ${contourCenter + 92} 50 H 1000 V 70 H 0 Z`}
+                  d={contour.fillPath}
                   fill={navigationBackground}
                   stroke="none"
                 />
                 <Path
-                  d={`M 0 50 H ${contourCenter - 92} C ${contourCenter - 58} 50, ${contourCenter - 58} 2, ${contourCenter} 2 C ${contourCenter + 58} 2, ${contourCenter + 58} 50, ${contourCenter + 92} 50 H 1000`}
+                  d={contour.outlinePath}
                   fill="none"
                   stroke={theme.colors.textSecondary}
                   strokeWidth={2}

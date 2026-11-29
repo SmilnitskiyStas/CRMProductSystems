@@ -1,5 +1,13 @@
 import type { DemandEvent } from "./types";
 
+export function parseEventPromoPrice(value: string): number | null {
+  const input = value.trim().replace(",", ".");
+  if (!input) return null;
+  if (!/^\d{1,15}(\.\d{1,2})?$/.test(input)) return NaN;
+  const price = Number(input);
+  return price >= 0.01 ? price : NaN;
+}
+
 /** Recurring events match by month/day each year, incl. windows wrapping over New Year. */
 export function isEventActiveOnDate(ev: DemandEvent, dateIso: string): boolean {
   if (!ev.isRecurring) return dateIso >= ev.startsAt && dateIso <= ev.endsAt;

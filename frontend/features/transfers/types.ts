@@ -41,7 +41,7 @@ export interface CreateTransferRequest {
 // itself. Colors stay here since they're not language-dependent.
 
 export const TRANSFER_STATUS_COLOR: Record<TransferStatus, { bg: string; text: string }> = {
-  draft: { bg: "#111827", text: "#6B7280" },
+  draft: { bg: "#111827", text: "var(--text-secondary)" },
   in_transit: { bg: "#1C2A3A", text: "#60A5FA" },
   received: { bg: "#052E16", text: "#4ADE80" },
   cancelled: { bg: "#1F0A0A", text: "#F87171" },

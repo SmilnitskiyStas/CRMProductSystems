@@ -40,10 +40,10 @@ function MetricItem({ href, label, value, sublabel }: MetricItemProps) {
           (e.currentTarget as HTMLElement).style.borderColor = "#1F2937";
         }}
       >
-        <div style={{ color: "#4B5563", fontSize: 12 }}>{label}</div>
+        <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 12 }}>{label}</div>
         <div style={{ color: "#E8EDF5", fontSize: 18, fontWeight: 700 }}>{value}</div>
         {sublabel != null && (
-          <div style={{ color: "#4B5563", fontSize: 11 }}>{sublabel}</div>
+          <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 11 }}>{sublabel}</div>
         )}
       </div>
     </Link>

@@ -867,6 +867,42 @@ namespace ShelfGuard.Infrastructure.Migrations
                     b.ToTable("chat_sessions", (string)null);
                 });
 
+            modelBuilder.Entity("ShelfGuard.Domain.Entities.CompetitorPreference", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasDefaultValueSql("gen_random_uuid()");
+
+                    b.Property<string>("City")
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)");
+
+                    b.Property<Guid?>("LocationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string[]>("RetailerIds")
+                        .IsRequired()
+                        .HasColumnType("text[]");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasDefaultValueSql("NOW()");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantId", "LocationId")
+                        .IsUnique()
+                        .AreNullsDistinct(false)
+                        .HasDatabaseName("uq_competitor_preferences_scope");
+
+                    b.ToTable("competitor_preferences", (string)null);
+                });
+
             modelBuilder.Entity("ShelfGuard.Domain.Entities.ConsumerAccount", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1217,6 +1253,8 @@ namespace ShelfGuard.Infrastructure.Migrations
                     b.HasIndex("TenantId")
                         .HasDatabaseName("idx_customers_tenant");
 
+                    b.HasAlternateKey("TenantId", "Id");
+
                     b.HasIndex("TenantId", "Email")
                         .HasDatabaseName("idx_customers_email")
                         .HasFilter("\"Email\" IS NOT NULL");
@@ -1500,6 +1538,9 @@ namespace ShelfGuard.Infrastructure.Migrations
                     b.Property<Guid>("EventId")
                         .HasColumnType("uuid");
 
+                    b.Property<decimal?>("PromoPrice")
+                        .HasColumnType("numeric(18,2)");
+
                     b.Property<Guid?>("ScopeId")
                         .HasColumnType("uuid");
 
@@ -1514,6 +1555,9 @@ namespace ShelfGuard.Infrastructure.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("character varying(20)")
                         .HasDefaultValue("manual");
+
+                    b.Property<string>("StorePricesJson")
+                        .HasColumnType("jsonb");
 
                     b.HasKey("Id");
 
@@ -3321,6 +3365,11 @@ namespace ShelfGuard.Infrastructure.Migrations
                         .HasColumnType("jsonb")
                         .HasDefaultValueSql("'[]'::jsonb");
 
+                    b.Property<bool>("CanUseInProduction")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false);
+
                     b.Property<Guid?>("CategoryId")
                         .HasColumnType("uuid");
 
@@ -3350,6 +3399,11 @@ namespace ShelfGuard.Infrastructure.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("boolean")
                         .HasDefaultValue(true);
+
+                    b.Property<bool>("IsOwnProduction")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false);
 
                     b.Property<string>("ItemType")
                         .IsRequired()
@@ -3798,6 +3852,8 @@ namespace ShelfGuard.Infrastructure.Migrations
                         .HasColumnType("character varying(50)");
 
                     b.HasKey("Id");
+
+                    b.HasAlternateKey("TenantId", "Id");
 
                     b.HasIndex("LegalEntityId");
 
@@ -5253,6 +5309,90 @@ namespace ShelfGuard.Infrastructure.Migrations
                     b.ToTable("platform_categories", (string)null);
                 });
 
+            modelBuilder.Entity("ShelfGuard.Domain.Entities.PhysicalLoyaltyCard", b =>
+                {
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("CustomerId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("RevisionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.HasKey("TenantId", "CustomerId");
+
+                    b.HasIndex("TenantId", "Code")
+                        .IsUnique()
+                        .HasDatabaseName("ux_physical_loyalty_cards_tenant_code");
+
+                    b.ToTable("physical_loyalty_cards", (string)null);
+                });
+
+            modelBuilder.Entity("ShelfGuard.Domain.Entities.PosBenefitCode", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("AllowBonusAccrual")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(true);
+
+                    b.Property<bool>("AllowBonusRedemption")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(true);
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(12)
+                        .HasColumnType("character varying(12)");
+
+                    b.Property<decimal>("DiscountPercent")
+                        .ValueGeneratedOnAdd()
+                        .HasPrecision(5, 2)
+                        .HasColumnType("numeric(5,2)")
+                        .HasDefaultValue(0m);
+
+                    b.Property<bool>("Enabled").HasColumnType("boolean");
+                    b.Property<DateTime?>("EndsAt").HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)");
+
+                    b.Property<DateTime?>("StartsAt").HasColumnType("timestamp with time zone");
+                    b.Property<bool>("StackWithLoyaltyDiscount")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false);
+                    b.Property<Guid[]>("StoreIds").IsRequired().HasColumnType("uuid[]");
+                    b.Property<Guid>("TenantId").HasColumnType("uuid");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid");
+
+                    b.HasKey("Id");
+                    b.HasIndex("TenantId", "Code")
+                        .IsUnique()
+                        .HasDatabaseName("ux_pos_benefit_codes_tenant_code");
+
+                    b.ToTable("pos_benefit_codes", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_pos_benefit_codes_discount_percent", "\"DiscountPercent\" BETWEEN 0 AND 100");
+                        });
+                });
+
             modelBuilder.Entity("ShelfGuard.Domain.Entities.PosShift", b =>
                 {
                     b.Property<Guid>("Id")
@@ -5327,6 +5467,12 @@ namespace ShelfGuard.Infrastructure.Migrations
                         .HasColumnType("uuid")
                         .HasDefaultValueSql("gen_random_uuid()");
 
+                    b.Property<string>("BenefitCode").HasMaxLength(12).HasColumnType("character varying(12)");
+                    b.Property<Guid?>("BenefitCodeId").HasColumnType("uuid");
+                    b.Property<decimal?>("BenefitDiscountAmount").HasPrecision(12, 2).HasColumnType("numeric(12,2)");
+                    b.Property<string>("BenefitName").HasMaxLength(120).HasColumnType("character varying(120)");
+                    b.Property<string>("BenefitProofHash").HasMaxLength(64).HasColumnType("character varying(64)");
+
                     b.Property<Guid?>("CashRegisterId")
                         .HasColumnType("uuid");
 
@@ -5347,6 +5493,9 @@ namespace ShelfGuard.Infrastructure.Migrations
                     b.Property<string>("FiscalNumber")
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
+
+                    b.Property<int?>("LoyaltyIdentification")
+                        .HasColumnType("integer");
 
                     b.Property<Guid?>("LoyaltyMembershipId")
                         .HasColumnType("uuid");
@@ -6586,6 +6735,9 @@ namespace ShelfGuard.Infrastructure.Migrations
                     b.Property<Guid?>("CurrentVersionId")
                         .HasColumnType("uuid");
 
+                    b.Property<Guid?>("DemandEventId")
+                        .HasColumnType("uuid");
+
                     b.Property<string>("Description")
                         .HasMaxLength(2000)
                         .HasColumnType("character varying(2000)");
@@ -6618,6 +6770,9 @@ namespace ShelfGuard.Infrastructure.Migrations
                     b.HasIndex("CurrentVersionId");
 
                     b.HasIndex("PublishedVersionId");
+
+                    b.HasIndex("TenantId", "DemandEventId")
+                        .HasFilter("\"DemandEventId\" IS NOT NULL");
 
                     b.HasIndex("TenantId", "Status");
 
@@ -9209,6 +9364,9 @@ namespace ShelfGuard.Infrastructure.Migrations
                         .HasColumnType("text[]")
                         .HasDefaultValueSql("'{}'");
 
+                    b.Property<List<string>>("AnalyticsDirections")
+                        .HasColumnType("text[]");
+
                     b.Property<List<string>>("Capabilities")
                         .IsRequired()
                         .HasColumnType("text[]");
@@ -10086,6 +10244,21 @@ namespace ShelfGuard.Infrastructure.Migrations
                         .IsRequired();
 
                     b.Navigation("Session");
+                });
+
+            modelBuilder.Entity("ShelfGuard.Domain.Entities.CompetitorPreference", b =>
+                {
+                    b.HasOne("ShelfGuard.Domain.Entities.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ShelfGuard.Domain.Entities.Location", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "LocationId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Cascade);
                 });
 
             modelBuilder.Entity("ShelfGuard.Domain.Entities.ConsumerAccountProfileChange", b =>
@@ -11327,6 +11500,27 @@ namespace ShelfGuard.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Restrict);
 
                     b.Navigation("Parent");
+                });
+
+            modelBuilder.Entity("ShelfGuard.Domain.Entities.PhysicalLoyaltyCard", b =>
+                {
+                    b.HasOne("ShelfGuard.Domain.Entities.Customer", "Customer")
+                        .WithMany()
+                        .HasForeignKey("TenantId", "CustomerId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Customer");
+                });
+
+            modelBuilder.Entity("ShelfGuard.Domain.Entities.PosBenefitCode", b =>
+                {
+                    b.HasOne("ShelfGuard.Domain.Entities.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("ShelfGuard.Domain.Entities.PosShift", b =>

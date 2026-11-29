@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using ShelfGuard.Application.Features.Loyalty;
 using ShelfGuard.Application.Features.Loyalty.Dtos;
 using ShelfGuard.Application.Services;
+using ShelfGuard.Domain.Entities;
 using ShelfGuard.Infrastructure.Authorization;
 
 namespace ShelfGuard.Api.Controllers;
@@ -24,7 +25,8 @@ public sealed class LoyaltyController : ControllerBase
     private readonly ITenantContext _tenantContext;
     private readonly ShelfGuard.Application.Features.Pos.IPosLoyaltyQuoteIssuer? _quotes;
 
-    public LoyaltyController(ILoyaltyService loyalty, ITenantContext tenantContext, ShelfGuard.Application.Features.Pos.IPosLoyaltyQuoteIssuer? quotes = null)
+    public LoyaltyController(ILoyaltyService loyalty, ITenantContext tenantContext,
+        ShelfGuard.Application.Features.Pos.IPosLoyaltyQuoteIssuer? quotes = null)
     {
         _loyalty = loyalty;
         _quotes = quotes;
@@ -49,7 +51,7 @@ public sealed class LoyaltyController : ControllerBase
         if (error is not null)
             return StatusCode(statusCode ?? 400, new { error });
 
-        return Ok(await Certify(result, tenantId.Value, ct));
+        return Ok(await Certify(result, tenantId.Value, PosLoyaltyIdentification.MobileQr, ct));
     }
 
     [HttpPost("resolve-identifier")]
@@ -65,13 +67,37 @@ public sealed class LoyaltyController : ControllerBase
         if (tenantId is null) return Forbid();
         var (result, error, statusCode) = await _loyalty.ResolveNumericIdentifierAsync(
             tenantId.Value, request.IdentifierType, request.Value, ct);
-        return error is null ? Ok(await Certify(result, tenantId.Value, ct)) : StatusCode(statusCode ?? 400, new { error });
+        if (error is not null) return StatusCode(statusCode ?? 400, new { error });
+        PosLoyaltyIdentification? identification = request.IdentifierType?.Trim().ToLowerInvariant() switch
+        {
+            "card" => PosLoyaltyIdentification.CardNumber,
+            "phone" => PosLoyaltyIdentification.Phone,
+            "account" => PosLoyaltyIdentification.AccountNumber,
+            _ => null,
+        };
+        return Ok(await Certify(result, tenantId.Value, identification, ct));
     }
 
-    private async Task<ResolveLoyaltyCodeResult?> Certify(ResolveLoyaltyCodeResult? result, Guid tenant, CancellationToken ct)
+    [HttpPost("physical-card/resolve")]
+    [Authorize(Policy = AppPolicies.CanAccessPos)]
+    [AllowOperatorToken]
+    [ProducesResponseType(typeof(PhysicalCardResolution), StatusCodes.Status200OK)]
+    public async Task<IActionResult> ResolvePhysicalCard([FromBody] ResolveLoyaltyCodeRequest request,
+        [FromServices] IPhysicalLoyaltyCards cards, CancellationToken ct)
+    {
+        if (_tenantContext.TenantId is not Guid tenant || !Guid.TryParse(User.FindFirst("register_id")?.Value, out var register))
+            return Forbid();
+        var physical = await cards.ResolveAsync(tenant, register, request.Code, ct);
+        return physical.Match is not null
+            ? Ok(physical.Match)
+            : StatusCode(physical.ErrorStatus ?? 404, new { error = "Physical card could not be resolved." });
+    }
+
+    private async Task<ResolveLoyaltyCodeResult?> Certify(ResolveLoyaltyCodeResult? result, Guid tenant,
+        PosLoyaltyIdentification? identification, CancellationToken ct)
     {
         if (result is null || _quotes is null || !Guid.TryParse(User.FindFirst("register_id")?.Value, out var register)) return result;
-        var q = await _quotes.ForResolvedAsync(tenant, register, result.MembershipId, ct);
+        var q = await _quotes.ForResolvedAsync(tenant, register, result.MembershipId, ct, identification);
         return q is null ? result : result with { LoyaltySnapshot = q.Token, LoyaltySnapshotExpiresAt = q.ExpiresAt,
             TierId = q.TierId, TierName = q.TierName, TierDiscountPercent = q.DiscountPercent, LoyaltyEnabled = q.Enabled, CustomerId = q.CustomerId };
     }

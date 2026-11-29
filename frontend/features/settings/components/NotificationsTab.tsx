@@ -12,7 +12,7 @@ export function NotificationsTab() {
         <h2 style={{ color: "#E8EDF5", fontSize: 16, fontWeight: 600, margin: 0 }}>
           {t("title")}
         </h2>
-        <p style={{ color: "#4B5563", fontSize: 13, marginTop: 6 }}>
+        <p style={{ color: "hsl(var(--muted-foreground))", fontSize: 13, marginTop: 6 }}>
           {t("subtitle")}
         </p>
       </div>

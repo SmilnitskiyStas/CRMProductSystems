@@ -82,7 +82,7 @@ export function CustomerForm({ customer, isPending, error, onClose, onSubmit }: 
 
   return (
     <Modal title={isEdit ? t("titleEdit") : t("titleNew")} onClose={onClose} width={520}>
-      <p style={{ color: "#4B5563", fontSize: 12, margin: "-14px 0 16px" }}>
+      <p style={{ color: "hsl(var(--muted-foreground))", fontSize: 12, margin: "-14px 0 16px" }}>
         {isEdit ? t("subtitleEdit") : t("subtitleNew")}
       </p>
 

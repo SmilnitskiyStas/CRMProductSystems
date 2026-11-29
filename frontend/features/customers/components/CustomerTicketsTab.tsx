@@ -37,7 +37,7 @@ export function CustomerTicketsTab({ customerId, openTicketCount }: Props) {
       <LifeBuoy size={22} style={{ color: openTicketCount > 0 ? "#FCD34D" : "#374151" }} />
       <div>
         <div style={{ color: "#E8EDF5", fontSize: 22, fontWeight: 700 }}>{openTicketCount}</div>
-        <div style={{ color: "#6B7280", fontSize: 12, marginTop: 2 }}>{t("openCountLabel")}</div>
+        <div style={{ color: "var(--text-secondary)", fontSize: 12, marginTop: 2 }}>{t("openCountLabel")}</div>
       </div>
       <Btn
         size="sm"

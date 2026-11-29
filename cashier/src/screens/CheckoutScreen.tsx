@@ -1,13 +1,13 @@
+import { loyaltyContext } from '@shared/loyaltyContext';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { CatalogItem, CatalogStatus, LoyaltyMember, PaymentType, Result, ShiftInfo } from '@shared/types';
-import { routeScan } from '@shared/scanRouting';
+import type { BenefitGrant, CatalogItem, CatalogStatus, LoyaltyIdentifierType, LoyaltyMember, PaymentType, Result, ShiftInfo } from '@shared/types';
+import { isBareBenefitCode, isExplicitBenefitCode, routeScan } from '@shared/scanRouting';
 import { playTone } from '../lib/beep';
 import { CustomerPanel } from '../components/CustomerPanel';
 import {
   addItem,
   priceCart,
   isWholeUnit,
-  lineTotal,
   removeLine,
   setQuantity,
   type CartLine,
@@ -41,14 +41,24 @@ export function CheckoutScreen({ shift, online, onOpenShiftScreen, onOpenQueue, 
   const [toast, setToast] = useState<{ text: string; tone: 'info' | 'error' } | null>(null);
   const [catalog, setCatalog] = useState<CatalogStatus | null>(null);
   const [payment, setPayment] = useState<PaymentType | null>(null);
+  const [paymentQuote, setPaymentQuote] = useState<{ id: string; total: number; benefitDiscountAmount?: number | null } | null>(null);
+  const [quoting, setQuoting] = useState(false);
   const [confirmClear, setConfirmClear] = useState(false);
   // Loyalty member attached to THIS cart (detached on sale completion, cart clear, logout/unmount)
   const [member, setMember] = useState<LoyaltyMember | null>(null);
+  const [benefitGrant, setBenefitGrant] = useState<BenefitGrant | null>(null);
   const [customerMode, setCustomerMode] = useState(false);
+  const [identifierType, setIdentifierType] = useState<LoyaltyIdentifierType>('phone');
   const [customerBusy, setCustomerBusy] = useState(false);
   const [customerError, setCustomerError] = useState<string | null>(null);
-  const customerModeRef = useRef(false);
-  customerModeRef.current = customerMode;
+  const scansInFlight = useRef(0);
+  const customerCodesInFlight = useRef(new Set<string>());
+  const benefitCodesInFlight = useRef(new Set<string>());
+  const benefitScanOrder = useRef(0);
+  const lastBenefitChange = useRef(0);
+  const customerAttempt = useRef(0);
+  const resolvingCustomer = useRef(false);
+  const startingPayment = useRef(false);
   const [submission, setSubmission] = useState<SubmissionState>({ status: 'idle' });
   const searchRef = useRef<HTMLInputElement>(null);
   const toastTimer = useRef<ReturnType<typeof setTimeout>>();
@@ -76,20 +86,26 @@ export function CheckoutScreen({ shift, online, onOpenShiftScreen, onOpenQueue, 
       clearInterval(t);
     };
   }, []);
+  const benefitExpiresAt = benefitGrant ? Date.parse(benefitGrant.expiresAt) : null;
+  const benefitIsActive = benefitExpiresAt !== null && benefitExpiresAt > tick;
+  useEffect(() => {
+    if (benefitExpiresAt === null || !Number.isFinite(benefitExpiresAt)) return;
+    const timeout = setTimeout(() => setTick(Date.now()), Math.max(0, benefitExpiresAt - Date.now()));
+    return () => clearTimeout(timeout);
+  }, [benefitExpiresAt]);
   const priced = useMemo(
     () =>
       priceCart(cart, promoRules, {
         storeId: shift.storeId,
         at: tick,
         storeTimeZone,
-        membership: member
-          ? { id: member.membershipId, tierId: member.tierId, tierPercent: member.tierDiscountPercent ?? 0 }
-          : null,
-      }),
-    [cart, promoRules, shift.storeId, tick, member, storeTimeZone],
+        membership: loyaltyContext(member),
+      }, benefitIsActive ? benefitGrant?.benefit : null),
+    [cart, promoRules, shift.storeId, tick, member, storeTimeZone, benefitGrant, benefitIsActive],
   );
   const total = priced.total;
-  const dialogOpen = payment !== null || submission.status === 'completed' || confirmClear;
+  const intentRef = useRef({ cart, member, benefitGrant }); intentRef.current = { cart, member, benefitGrant };
+  const dialogOpen = quoting || payment !== null || submission.status === 'completed' || confirmClear;
 
   const flash = useCallback((text: string, tone: 'info' | 'error' = 'info') => {
     setToast({ text, tone });
@@ -126,52 +142,133 @@ export function CheckoutScreen({ shift, online, onOpenShiftScreen, onOpenQueue, 
   );
 
   const lookupProduct = useCallback(
-    async (code: string): Promise<ScanOutcome> => {
+    async (code: string): Promise<ScanOutcome | null> => {
       let item = await window.cashier.lookupBarcode(code);
       if (!item && code.length === 12) item = await window.cashier.lookupBarcode('0' + code); // UPC-A stored as EAN-13
-      if (!item) {
-        flash(`Штрихкод ${code} не знайдено в каталозі.`, 'error');
-        return { kind: 'notfound' };
-      }
+      if (!item) return null;
       const added = await addScanned(item, code);
       return added ? { kind: 'added', name: item.name } : { kind: 'noprice', name: item.name };
     },
-    [addScanned, flash],
+    [addScanned],
   );
 
-  /** Resolves a loyalty member (never logs the code); on success the member is attached to the cart. */
+  const unknownScan = useCallback((): ScanOutcome => {
+    flash(online ? 'Код не знайдено серед товарів, карток лояльності та чинних пільг.' :
+      'Код не знайдено в локальному каталозі. Для перевірки картки або пільги потрібен зв’язок.', 'error');
+    return { kind: 'notfound' };
+  }, [flash, online]);
+
   const resolveMember = useCallback(
-    async (p: Promise<Result<LoyaltyMember>>): Promise<ScanOutcome> => {
+    async (lookup: () => Promise<Result<LoyaltyMember>>,
+      source: 'manual' | 'mobile' | 'physical'): Promise<ScanOutcome> => {
+      const attempt = ++customerAttempt.current;
+      resolvingCustomer.current = true;
       setCustomerBusy(true);
       window.dispatchEvent(new Event(CASHIER_ACTIVITY_EVENT)); // customer scans count as activity (idle logout)
-      const r = await p;
-      setCustomerBusy(false);
-      if (r.ok) {
-        setMember(r.data);
-        setCustomerMode(false);
-        setCustomerError(null);
-        flash(`Клієнт: ${r.data.customerName ?? 'учасник програми лояльності'}`);
-        playTone('ok');
-        return { kind: 'customer', name: r.data.customerName ?? '' };
+      try {
+        const r = await lookup();
+        if (attempt !== customerAttempt.current) return { kind: 'ignored' };
+        if (r.ok) {
+          setMember(r.data);
+          setCustomerMode(false);
+          setCustomerError(null);
+          flash(`Клієнт: ${r.data.customerName ?? 'учасник програми лояльності'}`);
+          return { kind: 'customer', name: r.data.customerName ?? '' };
+        }
+        if (source === 'physical' && (r.error.status === 404 || r.error.status === 403)) return unknownScan();
+        if (source === 'manual') setCustomerError(r.error.message);
+        else flash(r.error.message, 'error');
+        return { kind: 'customer_error' };
+      } catch {
+        if (attempt !== customerAttempt.current) return { kind: 'ignored' };
+        const message = 'Не вдалося ідентифікувати клієнта. Спробуйте ще раз.';
+        if (source === 'manual') setCustomerError(message);
+        else flash(message, 'error');
+        return { kind: 'customer_error' };
+      } finally {
+        if (attempt === customerAttempt.current) {
+          resolvingCustomer.current = false;
+          setCustomerBusy(false);
+        }
       }
-      setCustomerError(r.error.message);
-      playTone('error');
-      return { kind: 'customer_error' };
     },
-    [flash],
+    [flash, unknownScan],
   );
 
-  /** One pipeline for every scanner (USB wedge and webcam): customer-armed scans never hit the catalog. */
+  const resolveBenefit = useCallback(async (code: string): Promise<ScanOutcome | null> => {
+    if (!online) return null;
+    if (benefitCodesInFlight.current.has(code)) return { kind: 'ignored' };
+    benefitCodesInFlight.current.add(code);
+    const order = ++benefitScanOrder.current;
+    try {
+      const result = await window.cashier.resolveBenefitCode(code);
+      if (!result.ok) {
+        flash(result.error.status === 426 ? result.error.message : 'Не вдалося перевірити пільговий код. Спробуйте ще раз.', 'error');
+        return { kind: 'benefit_error' };
+      }
+      if (!result.data) return null;
+      if (order < lastBenefitChange.current) return { kind: 'ignored' };
+      lastBenefitChange.current = order;
+      submitter.reset();
+      setTick(Date.now());
+      setBenefitGrant(result.data);
+      flash(`Пільговий код зафіксовано: ${result.data.benefit.name}`);
+      return { kind: 'benefit' };
+    } finally {
+      benefitCodesInFlight.current.delete(code);
+    }
+  }, [flash, online, submitter]);
+
+  const removeBenefit = useCallback(() => {
+    lastBenefitChange.current = ++benefitScanOrder.current;
+    submitter.reset();
+    setBenefitGrant(null);
+  }, [submitter]);
+
   const onScan = useCallback(
-    (code: string): Promise<ScanOutcome> =>
-      routeScan(customerModeRef.current, code, {
-        product: lookupProduct,
-        customer: (c) => resolveMember(window.cashier.resolveLoyaltyCode(c)),
-      }),
-    [lookupProduct, resolveMember],
+    async (code: string): Promise<ScanOutcome> => {
+      const value = code.trim();
+      if (!value || startingPayment.current) return { kind: 'ignored' };
+      const resolveScannedCustomer = async (customerCode: string, source: 'physical' | 'mobile'): Promise<ScanOutcome> => {
+        if (customerCodesInFlight.current.has(customerCode)) return { kind: 'ignored' };
+        customerCodesInFlight.current.add(customerCode);
+        try {
+          return await resolveMember(() => source === 'physical'
+            ? window.cashier.resolveLoyaltyIdentifier('physical-card', customerCode)
+            : window.cashier.resolveLoyaltyCode(customerCode), source);
+        } finally {
+          customerCodesInFlight.current.delete(customerCode);
+        }
+      };
+      scansInFlight.current++;
+      try {
+        return await routeScan(value, {
+          product: lookupProduct,
+          benefit: resolveBenefit,
+          mobile: (c) => {
+            if (online) return resolveScannedCustomer(c, 'mobile');
+            flash('Для ідентифікації клієнта потрібен зв’язок.', 'error');
+            return Promise.resolve({ kind: 'customer_error' });
+          },
+          physical: (c) => online
+            ? resolveScannedCustomer(c, 'physical')
+            : Promise.resolve(unknownScan()),
+          unknown: unknownScan,
+        });
+      } catch {
+        flash('Не вдалося обробити сканування. Спробуйте ще раз.', 'error');
+        return { kind: 'notfound' };
+      } finally {
+        scansInFlight.current--;
+      }
+    },
+    [flash, lookupProduct, online, resolveBenefit, resolveMember, unknownScan],
   );
 
-  useScanner(!dialogOpen, (code) => void onScan(code));
+  useScanner(!dialogOpen, (code) => void onScan(code).then((outcome) => {
+    if (outcome.kind === 'customer' || outcome.kind === 'benefit') playTone('ok');
+    else if (outcome.kind === 'customer_error' || outcome.kind === 'benefit_error') playTone('error');
+  }));
 
   // Webcam scanner (panel visibility and last camera are remembered in config)
   const [cameraOn, setCameraOn] = useState(false);
@@ -223,6 +320,15 @@ export function CheckoutScreen({ shift, online, onOpenShiftScreen, onOpenQueue, 
   const onSearchEnter = async () => {
     const q = query.trim();
     if (!q) return;
+    if (isExplicitBenefitCode(q) || isBareBenefitCode(q)) {
+      const outcome = await onScan(q);
+      if (outcome.kind === 'notfound' || outcome.kind === 'benefit_error' || outcome.kind === 'customer_error') {
+        return;
+      }
+      setQuery('');
+      setResults([]);
+      return;
+    }
     const exact = await window.cashier.lookupBarcode(q);
     const item = exact ?? results[0];
     if (!item) return flash('Нічого не знайдено.', 'error');
@@ -232,39 +338,73 @@ export function CheckoutScreen({ shift, online, onOpenShiftScreen, onOpenQueue, 
   };
 
   const openPayment = useCallback(
-    (type: PaymentType) => {
+    async (type: PaymentType) => {
+      if (scansInFlight.current || resolvingCustomer.current)
+        return flash('Зачекайте, поки каса обробить сканування.');
       if (cart.length === 0) return flash('Кошик порожній.', 'error');
-      setPayment(type);
+      if (startingPayment.current) return;
+      startingPayment.current = true;
+      setQuoting(true); const intent = intentRef.current;
+      try {
+        const quote = await window.cashier.quoteSale({ shiftId: shift.shiftId,
+          items: cart.map(l => ({ barcode: l.barcode, quantity: l.quantity })),
+          paymentType: 'Card', paymentAmount: 0, loyaltyMember: member, benefitGrant });
+        if (intent.cart !== intentRef.current.cart || intent.member !== intentRef.current.member
+          || intent.benefitGrant !== intentRef.current.benefitGrant)
+          return flash('Кошик змінився. Повторіть підтвердження ціни.', 'error');
+        if (!quote.ok) return flash(quote.message, 'error');
+        if (!quote.quoteId) return flash('Не отримано підтвердження ціни.', 'error');
+        setPaymentQuote({ id: quote.quoteId, total: quote.sale.subtotal, benefitDiscountAmount: quote.sale.benefitDiscountAmount });
+        setCart(rows => rows.map(l => { const priced = quote.sale.items.find(i => i.barcode === l.barcode);
+          return priced?.regularUnitPrice !== undefined ? { ...l, price: priced.regularUnitPrice } : l; }));
+        setPayment(type);
+      } catch { flash('Не вдалося підтвердити ціну. Повторіть перегляд кошика.', 'error'); }
+      finally {
+        startingPayment.current = false;
+        setQuoting(false);
+      }
     },
-    [cart.length, flash],
+    [cart, member, benefitGrant, shift.shiftId, flash],
   );
+
+  const openClear = useCallback(() => {
+    if (scansInFlight.current || resolvingCustomer.current)
+      return flash('Зачекайте, поки каса обробить сканування.');
+    if (cart.length || member || benefitGrant) setConfirmClear(true);
+  }, [cart.length, member, benefitGrant, flash]);
 
   const closePayment = () => {
     if (submission.status !== 'pending') {
       // keep the id only while retrying an uncertain result; leaving the dialog starts fresh
       if (submission.status !== 'completed') submitter.reset();
       setPayment(null);
+      setPaymentQuote(null);
     }
   };
 
   const confirmPayment = (type: PaymentType, paymentAmount: number) => {
+    if (!paymentQuote) return;
     void submitter.submit({
+      quoteId: paymentQuote.id,
+      expectedTotal: paymentQuote.total,
       shiftId: shift.shiftId,
       items: cart.map((l) => ({ barcode: l.barcode, quantity: l.quantity })),
       paymentType: type,
       paymentAmount,
       loyaltyMember: member,
+      benefitGrant,
     });
   };
 
   const finishSale = useCallback(() => {
-    submitter.reset();
     setCart([]);
     setSelected(null);
     setPayment(null);
+    setPaymentQuote(null);
     setMember(null); // the member belongs to the finished sale
+    removeBenefit();
     searchRef.current?.focus();
-  }, [submitter]);
+  }, [removeBenefit]);
 
   // Hotkeys
   useEffect(() => {
@@ -292,8 +432,7 @@ export function CheckoutScreen({ shift, online, onOpenShiftScreen, onOpenQueue, 
           return openPayment('Card');
         case 'F8':
           e.preventDefault();
-          if (cart.length) setConfirmClear(true);
-          return;
+          return openClear();
         case 'F9':
           e.preventDefault();
           return onOpenShiftScreen();
@@ -318,7 +457,7 @@ export function CheckoutScreen({ shift, online, onOpenShiftScreen, onOpenQueue, 
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [dialogOpen, cart, selected, openPayment, onOpenShiftScreen, onOpenQueue, onLogout, changeCart, toggleCamera]);
+  }, [dialogOpen, cart, selected, openPayment, openClear, onOpenShiftScreen, onOpenQueue, onLogout, changeCart, toggleCamera]);
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
@@ -328,7 +467,8 @@ export function CheckoutScreen({ shift, online, onOpenShiftScreen, onOpenQueue, 
           <input
             ref={searchRef}
             className="field"
-            placeholder="Пошук за назвою або штрихкодом (F2) · скануйте товар у будь-який момент"
+            aria-label="Пошук товару або введення пільгового коду"
+            placeholder="Назва, штрихкод або пільговий код (F2)"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && void onSearchEnter()}
@@ -367,7 +507,7 @@ export function CheckoutScreen({ shift, online, onOpenShiftScreen, onOpenQueue, 
             setCustomerError(null);
             setCustomerMode((on) => !on);
           }}
-          title="Ідентифікувати клієнта (картка / QR / телефон)"
+          title="Знайти клієнта вручну"
         >
           Клієнт (F4)
         </button>
@@ -395,15 +535,23 @@ export function CheckoutScreen({ shift, online, onOpenShiftScreen, onOpenQueue, 
           Офлайн-режим: продажі зберігаються в локальній черзі й відправляться автоматично, коли зв’язок відновиться. Ціни - з локального каталогу.
         </p>
       )}
+      {customerBusy && !customerMode && (
+        <p role="status" className="bg-sky-500/10 px-5 py-2 text-sm text-sky-300">Перевіряємо картку лояльності…</p>
+      )}
 
       {customerMode && (
         <CustomerPanel
           online={online}
           busy={customerBusy}
           error={customerError}
-          cameraOn={cameraOn}
-          onResolveIdentifier={(type, value) => void resolveMember(window.cashier.resolveLoyaltyIdentifier(type, value))}
-          onToggleCamera={toggleCamera}
+          identifierType={identifierType}
+          onIdentifierTypeChange={setIdentifierType}
+          onResolveIdentifier={(type, value) => void resolveMember(
+            () => window.cashier.resolveLoyaltyIdentifier(type, value), 'manual',
+          ).then((outcome) => {
+            if (outcome.kind === 'customer') playTone('ok');
+            else if (outcome.kind === 'customer_error') playTone('error');
+          })}
           onClose={() => setCustomerMode(false)}
         />
       )}
@@ -415,7 +563,9 @@ export function CheckoutScreen({ shift, online, onOpenShiftScreen, onOpenQueue, 
             <div className="flex items-center gap-3 border-b border-slate-800 bg-sky-500/10 px-5 py-2">
               <span className="font-semibold text-sky-200">{member.customerName ?? 'Клієнт'}</span>
               {member.maskedPhone && <span className="text-slate-400">{member.maskedPhone}</span>}
-              <span className="text-slate-300">Бонуси: {formatMoney(member.balance).replace(' ₴', '')}</span>
+              {member.membershipId ? (
+                <span className="text-slate-300">Бонуси: {formatMoney(member.balance).replace(' ₴', '')}</span>
+              ) : <span className="text-slate-300">Фізична картка</span>}
               {member.tierName && (
                 <span className="rounded-md bg-sky-500/20 px-2 py-0.5 text-sm font-semibold text-sky-300">
                   {member.tierName}
@@ -428,6 +578,31 @@ export function CheckoutScreen({ shift, online, onOpenShiftScreen, onOpenQueue, 
                 onClick={() => setMember(null)}
               >
                 ✕
+              </button>
+            </div>
+          )}
+          {benefitGrant && (
+            <div className="flex items-center gap-3 border-b border-slate-800 bg-emerald-500/10 px-5 py-2">
+              <div className="min-w-0 space-y-1">
+                <div className="flex flex-wrap items-center gap-x-3">
+                  <span className="font-semibold text-emerald-200">Пільговий код: {benefitGrant.benefit.name}</span>
+                  <span className="text-slate-300">{benefitGrant.benefit.code}</span>
+                  {benefitIsActive && (benefitGrant.benefit.discountPercent ?? 0) > 0 && (
+                    <span className="text-emerald-200">−{benefitGrant.benefit.discountPercent}%</span>
+                  )}
+                </div>
+                {benefitIsActive && (benefitGrant.benefit.allowBonusRedemption === false || benefitGrant.benefit.allowBonusAccrual === false) && (
+                  <div className="flex flex-wrap gap-x-3 text-sm text-slate-300">
+                    {benefitGrant.benefit.allowBonusRedemption === false && <span>Списання бонусів недоступне</span>}
+                    {benefitGrant.benefit.allowBonusAccrual === false && <span>Бонуси не нараховуються</span>}
+                  </div>
+                )}
+                {!benefitIsActive && (
+                  <p role="status" className="text-sm text-amber-300">Термін дії минув. Відскануйте код ще раз або приберіть його.</p>
+                )}
+              </div>
+              <button type="button" className="btn-secondary ml-auto shrink-0" onClick={removeBenefit}>
+                Прибрати пільгу
               </button>
             </div>
           )}
@@ -446,7 +621,7 @@ export function CheckoutScreen({ shift, online, onOpenShiftScreen, onOpenQueue, 
             ) : (
               cart.map((l, idx) => {
                 const pl = priced.lines[idx];
-                const promo = pl.labels.length > 0;
+                const hasDiscount = pl.total < pl.regularTotal;
                 return (
                 <div
                   key={l.itemId}
@@ -457,13 +632,16 @@ export function CheckoutScreen({ shift, online, onOpenShiftScreen, onOpenQueue, 
                 >
                   <span className="min-w-0">
                     <span className="block truncate">{l.name}</span>
-                    {promo && (
+                    {(pl.labels.length > 0 || pl.benefitDiscountAmount > 0) && (
                       <span className="mt-0.5 flex flex-wrap items-center gap-2 text-sm text-slate-300">
                         {pl.labels.map((label) => (
                           <span key={label} className="rounded-md bg-amber-500/20 px-2 py-0.5 text-xs font-semibold text-amber-300">
                             {label}
                           </span>
                         ))}
+                        {pl.benefitDiscountAmount > 0 && (
+                          <span className="rounded-md bg-emerald-500/20 px-2 py-0.5 text-xs font-semibold text-emerald-200">Пільга</span>
+                        )}
                         <span>{pl.segments.map((s) => `${s.quantity} × ${formatMoney(s.unitPrice)}`).join(' + ')}</span>
                       </span>
                     )}
@@ -502,10 +680,10 @@ export function CheckoutScreen({ shift, online, onOpenShiftScreen, onOpenQueue, 
                     </button>
                   </span>
                   <span className="text-right text-slate-400">
-                    {promo ? <s className="text-slate-500">{formatMoney(l.price)}</s> : formatMoney(l.price)}
+                    {hasDiscount ? <s className="text-slate-500">{formatMoney(l.price)}</s> : formatMoney(l.price)}
                   </span>
-                  <span className={`text-right font-semibold ${promo ? 'text-amber-300' : ''}`}>
-                    {promo && <s className="mr-2 text-sm font-normal text-slate-500">{formatMoney(lineTotal(l))}</s>}
+                  <span className={`text-right font-semibold ${hasDiscount ? 'text-amber-300' : ''}`}>
+                    {hasDiscount && <s className="mr-2 text-sm font-normal text-slate-500">{formatMoney(pl.regularTotal)}</s>}
                     {formatMoney(pl.total)}
                   </span>
                   <button
@@ -546,13 +724,15 @@ export function CheckoutScreen({ shift, online, onOpenShiftScreen, onOpenQueue, 
                 saveCamera(true, id);
               }}
               onClose={toggleCamera}
-              qrMode={customerMode}
             />
           )}
           <div>
             <p className="text-slate-400">Позицій: {cart.length}</p>
             {priced.savings > 0 && (
-              <p className="mt-1 font-semibold text-amber-300">Знижка за акціями: −{formatMoney(priced.savings)}</p>
+              <p className="mt-1 font-semibold text-amber-300">Знижки разом: −{formatMoney(priced.savings)}</p>
+            )}
+            {priced.benefitDiscountAmount > 0 && (
+              <p className="mt-1 text-emerald-200">З них пільгова: −{formatMoney(priced.benefitDiscountAmount)}</p>
             )}
             <p className="mt-1 text-slate-400">До сплати</p>
             <p className="text-5xl font-extrabold text-brand-400">{formatMoney(total)}</p>
@@ -563,7 +743,7 @@ export function CheckoutScreen({ shift, online, onOpenShiftScreen, onOpenQueue, 
           <button className="btn-secondary py-5 text-2xl" disabled={!cart.length} onClick={() => openPayment('Card')}>
             Картка (F6)
           </button>
-          <button className="btn-secondary" disabled={!cart.length} onClick={() => setConfirmClear(true)}>
+          <button className="btn-secondary" disabled={!cart.length && !member && !benefitGrant} onClick={openClear}>
             Очистити (F8)
           </button>
           <div className="mt-auto space-y-1 text-sm text-slate-500">
@@ -576,7 +756,8 @@ export function CheckoutScreen({ shift, online, onOpenShiftScreen, onOpenQueue, 
 
       {payment && submission.status !== 'completed' && (
         <PaymentDialog
-          total={total}
+          total={paymentQuote?.total ?? total}
+          benefitDiscountAmount={paymentQuote?.benefitDiscountAmount}
           initialType={payment}
           submission={submission}
           onCancel={closePayment}
@@ -600,6 +781,7 @@ export function CheckoutScreen({ shift, online, onOpenShiftScreen, onOpenQueue, 
                   changeCart(() => []);
                   setSelected(null);
                   setMember(null);
+                  removeBenefit();
                   setConfirmClear(false);
                 }}
               >

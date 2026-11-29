@@ -300,6 +300,7 @@ export interface PromotionCampaignAnalyticsDto {
   products: Array<{ productId: string; productName: string; purchasedUnits: number; revenue: number }>;
   audience: Array<{ key: string; label: string; tierId: string | null; reach: number; interactions: number; purchases: number; revenue: number }>;
   attributionPolicy: { modelVersion: string; confidence: string; name: string; rules: string[]; limitation: string };
+  identification?: Array<{ identification: number | null; receiptCount: number; revenue: number }>;
 }
 export interface UpsertPromotionCampaignRequest {
   title: string; eyebrow: string | null; description: string; body: string; terms: string;

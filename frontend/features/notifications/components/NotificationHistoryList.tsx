@@ -1,11 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { useTranslations, useLocale } from "next-intl";
+import { useFormatter, useTranslations, useLocale } from "next-intl";
 import { CheckCheck } from "lucide-react";
 import { useNotificationHistory, useMarkAsRead, useMarkAllAsRead, useMarkAsUnread } from "../hooks/useNotifications";
 import { useLocations } from "@/features/locations/hooks/useLocations";
 import { NotificationDetailDrawer } from "./NotificationDetailDrawer";
+import { notificationMessage } from "../notificationMessage";
 import type { NotificationHistoryItem, NotificationHistoryFilters } from "../types";
 import { getEventTypeLabel, getChannelLabel, CHANNEL_ICONS } from "../types";
 import { Btn } from "@/components/ui/Btn";
@@ -18,52 +19,6 @@ function formatDate(iso: string, locale: string): string {
     day: "2-digit", month: "2-digit", year: "numeric",
     hour: "2-digit", minute: "2-digit",
   });
-}
-
-function formatPayloadPreview(t: (key: string, values?: Record<string, string | number | Date>) => string, eventType: string, payload: string | null): string {
-  if (!payload) return t("empty");
-  try {
-    const data = JSON.parse(payload) as Record<string, unknown>;
-    switch (eventType) {
-      case "weekly_report": {
-        const parts: string[] = [];
-        if (data.safe    != null) parts.push(t("safe", { value: String(data.safe) }));
-        if (data.warning != null) parts.push(t("warning", { value: String(data.warning) }));
-        if (data.critical != null) parts.push(t("critical", { value: String(data.critical) }));
-        if (data.expired  != null) parts.push(t("expired", { value: String(data.expired) }));
-        return parts.length ? parts.join(" · ") : t("weeklyReportFallback");
-      }
-      case "stock.expiry_warning":
-      case "stock.expiry_critical":
-      case "stock.expired": {
-        const name = data.productName ?? data.name ?? data.product;
-        const days = data.daysLeft ?? data.days_left;
-        const qty  = data.quantity ?? data.qty;
-        if (name) {
-          const info: string[] = [String(name)];
-          if (days != null) info.push(Number(days) <= 0 ? t("expiredNow") : t("daysLeft", { days: Number(days) }));
-          if (qty  != null) info.push(t("quantity", { value: String(qty) }));
-          return info.join(" · ");
-        }
-        break;
-      }
-      case "stock.needs_verification": {
-        const name = data.productName ?? data.name ?? data.product;
-        if (name) return t("needsVerification", { name: String(name) });
-        break;
-      }
-    }
-    // Fallback: show key=value pairs, skip tenantId/storeId noise
-    const SKIP = new Set(["tenantId", "storeId", "id", "tenantid", "storeid"]);
-    const pairs = Object.entries(data)
-      .filter(([k]) => !SKIP.has(k))
-      .slice(0, 4)
-      .map(([k, v]) => `${k}: ${v}`)
-      .join(", ");
-    return pairs || t("empty");
-  } catch {
-    return payload.length > 80 ? payload.slice(0, 80) + "…" : payload;
-  }
 }
 
 const STATUS_COLOR: Record<string, { bg: string; text: string }> = {
@@ -86,6 +41,7 @@ export function NotificationHistoryList({ filters, onFiltersChange }: Props) {
   const tChannels = useTranslations("Dashboard.notifications.channels");
   const tStatus = useTranslations("Dashboard.notifications.status");
   const locale = useLocale();
+  const format = useFormatter();
   const intlLocale = locale === "en" ? "en-US" : "uk-UA";
   const { data: result, isLoading, isFetching } = useNotificationHistory(filters);
   const { data: locations } = useLocations();
@@ -118,7 +74,7 @@ export function NotificationHistoryList({ filters, onFiltersChange }: Props) {
 
   if (isLoading) {
     return (
-      <div style={{ padding: 32, textAlign: "center", color: "#4B5563", fontSize: 14 }}>
+      <div style={{ padding: 32, textAlign: "center", color: "hsl(var(--muted-foreground))", fontSize: 14 }}>
         {t("loading")}
       </div>
     );
@@ -126,7 +82,7 @@ export function NotificationHistoryList({ filters, onFiltersChange }: Props) {
 
   if (!history.length) {
     return (
-      <div style={{ padding: 32, textAlign: "center", color: "#4B5563", fontSize: 14 }}>
+      <div style={{ padding: 32, textAlign: "center", color: "hsl(var(--muted-foreground))", fontSize: 14 }}>
         {t("empty")}
       </div>
     );
@@ -156,18 +112,18 @@ export function NotificationHistoryList({ filters, onFiltersChange }: Props) {
           const statusLabel = tStatus(item.status in STATUS_COLOR ? item.status : "pending");
           const isUnread   = !item.isRead;
           const storeName  = item.storeId ? storeNameById.get(item.storeId) : undefined;
-          const description = item.title || formatPayloadPreview(tPayload, item.eventType, item.payload);
+          const description = notificationMessage(tPayload, item.eventType, item.payload, item.title, format.number);
 
           return (
             <div
               key={item.id}
               onClick={() => handleClick(item)}
+              className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-2 md:grid-cols-[auto_minmax(0,1fr)_auto]"
               style={{
                 background: isUnread ? "#0f172a" : "#111827",
                 border: `1px solid ${isUnread ? "#1e3a5f" : "#1F2937"}`,
                 borderRadius: 10,
                 padding: "12px 16px",
-                display: "flex", alignItems: "center", gap: 14,
                 cursor: "pointer",
                 transition: "border-color 0.1s, background 0.1s",
                 position: "relative",
@@ -199,8 +155,8 @@ export function NotificationHistoryList({ filters, onFiltersChange }: Props) {
               </div>
 
               {/* Main info */}
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 3 }}>
+              <div className="min-w-0">
+                <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 8, marginBottom: 3 }}>
                   <span style={{
                     color: isUnread ? "#E8EDF5" : "#D1D5DB",
                     fontSize: 13,
@@ -208,34 +164,30 @@ export function NotificationHistoryList({ filters, onFiltersChange }: Props) {
                   }}>
                     {getEventTypeLabel(tEventTypes, item.eventType)}
                   </span>
-                  <span style={{ color: "#4B5563", fontSize: 12 }}>
+                  <span style={{ color: "hsl(var(--muted-foreground))", fontSize: 12 }}>
                     {t("via")} {getChannelLabel(tChannels, item.channel)}
                   </span>
                   {storeName && (
-                    <span style={{ color: "#4B5563", fontSize: 12 }}>
+                    <span style={{ color: "hsl(var(--muted-foreground))", fontSize: 12 }}>
                       · {storeName}
                     </span>
                   )}
                 </div>
                 <div style={{
-                  color: "#6B7280", fontSize: 12,
-                  whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis",
+                  color: "var(--text-secondary)", fontSize: 12,
+                  overflowWrap: "anywhere",
                 }}>
                   {description}
                 </div>
               </div>
 
-              {/* Status badge */}
-              <StatusPill bg={statusMeta.bg} text={statusMeta.text} style={{ flexShrink: 0 }}>
-                {statusLabel}
-              </StatusPill>
-
-              {/* Date */}
-              <div style={{
-                color: "#4B5563", fontSize: 11, flexShrink: 0,
-                minWidth: 110, textAlign: "right",
-              }}>
-                {formatDate(item.createdAt, intlLocale)}
+              <div className="col-start-2 flex flex-wrap items-center gap-3 md:col-start-auto md:justify-end">
+                <StatusPill bg={statusMeta.bg} text={statusMeta.text}>
+                  {statusLabel}
+                </StatusPill>
+                <time dateTime={item.createdAt} className="text-xs text-muted-foreground">
+                  {formatDate(item.createdAt, intlLocale)}
+                </time>
               </div>
             </div>
           );

@@ -19,7 +19,7 @@ function shiftStatusMeta(status: ShiftStatus, t: ReturnType<typeof useTranslatio
       return { label, color: "#22c55e" };
     case "Closed":
     case "Closing":
-      return { label, color: "#6B7280" };
+      return { label, color: "var(--text-secondary)" };
     case "OpenFailed":
     case "CloseFailed":
       return { label, color: "#ef4444" };
@@ -37,7 +37,7 @@ function formatDateTime(iso: string, intlLocale: string): string {
 }
 
 const FIELD_LABEL: React.CSSProperties = {
-  color: "#4B5563",
+  color: "hsl(var(--muted-foreground))",
   fontSize: 11,
   fontWeight: 600,
   textTransform: "uppercase",
@@ -83,8 +83,8 @@ export function ShiftStatusCard({ shift, onClose, isClosing }: Props) {
               display: "inline-flex",
               alignItems: "center",
               gap: 6,
-              background: `${meta.color}18`,
-              border: `1px solid ${meta.color}40`,
+              background: `color-mix(in srgb, ${meta.color} 9%, transparent)`,
+              border: `1px solid color-mix(in srgb, ${meta.color} 25%, transparent)`,
               borderRadius: 6,
               padding: "4px 10px",
               color: meta.color,

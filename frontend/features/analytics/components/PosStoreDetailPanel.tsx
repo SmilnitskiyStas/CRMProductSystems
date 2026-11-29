@@ -29,7 +29,7 @@ const toggleBtn: React.CSSProperties = {
   color: "#93C5FD",
 };
 
-const muted: React.CSSProperties = { color: "#4B5563", fontSize: 13 };
+const muted: React.CSSProperties = { color: "hsl(var(--muted-foreground))", fontSize: 13 };
 
 // Collapsed by default: the detail query only fires (enabled) after the user opens the section.
 export function PosStoreDetailPanel({ from, to, storeId }: Props) {
@@ -99,7 +99,7 @@ export function PosStoreDetailPanel({ from, to, storeId }: Props) {
           ) : (
             <Table columns={columns} rows={data.cashiers} rowKey={(c) => c.cashierId} />
           )}
-          <div style={{ padding: "10px 16px", borderTop: "1px solid #1F2937", color: "#6B7280", fontSize: 11, display: "flex", flexDirection: "column", gap: 2 }}>
+          <div style={{ padding: "10px 16px", borderTop: "1px solid #1F2937", color: "var(--text-secondary)", fontSize: 11, display: "flex", flexDirection: "column", gap: 2 }}>
             {data.costIncluded ? (
               <>
                 {data.costCoveragePercent != null && (

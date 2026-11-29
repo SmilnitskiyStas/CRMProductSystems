@@ -57,7 +57,7 @@ export function CreateTicketForm({ onClose }: Props) {
 
   return (
     <Modal title={t("title")} onClose={onClose} width={520}>
-      <p style={{ color: "#4B5563", fontSize: 12, margin: "-14px 0 16px" }}>{t("subtitle")}</p>
+      <p style={{ color: "hsl(var(--muted-foreground))", fontSize: 12, margin: "-14px 0 16px" }}>{t("subtitle")}</p>
 
         {/* Form */}
         <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: 16 }}>

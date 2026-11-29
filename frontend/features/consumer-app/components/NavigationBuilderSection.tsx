@@ -96,7 +96,7 @@ const selectStyle: React.CSSProperties = {
   paddingRight: 28,
 };
 
-const hintStyle: React.CSSProperties = { color: "#4B5563", fontSize: 11, marginTop: 4 };
+const hintStyle: React.CSSProperties = { color: "hsl(var(--muted-foreground))", fontSize: 11, marginTop: 4 };
 const errorStyle: React.CSSProperties = { color: "#F87171", fontSize: 11, marginTop: 4 };
 
 // ── Icon lookup (TASK-542) ──────────────────────────────────────────────────────────────────
@@ -330,7 +330,7 @@ export function NavigationBuilderSection() {
   }
 
   if (draftQuery.isLoading || !restOfDoc) {
-    return <div style={{ ...cardStyle, color: "#4B5563", fontSize: 13 }}>{t("loading")}</div>;
+    return <div style={{ ...cardStyle, color: "hsl(var(--muted-foreground))", fontSize: 13 }}>{t("loading")}</div>;
   }
   if (draftQuery.isError) {
     return <div style={{ ...cardStyle, color: "#F87171", fontSize: 13 }}>{t("loadError")}</div>;
@@ -343,7 +343,7 @@ export function NavigationBuilderSection() {
     <div style={{ display: "flex", alignItems: "flex-start", gap: 24, flexWrap: "wrap", width: "100%" }}>
     <div style={{ ...cardStyle, flex: "1 1 700px", minWidth: 0 }}>
       <p style={sectionLabelStyle}>{t("sectionLabel")}</p>
-      <p style={{ color: "#4B5563", fontSize: 12, margin: "0 0 16px" }}>
+      <p style={{ color: "hsl(var(--muted-foreground))", fontSize: 12, margin: "0 0 16px" }}>
         {t("hint", { min: MOBILE_CONFIG_NAVIGATION_MIN_ITEMS, max: MOBILE_CONFIG_NAVIGATION_MAX_ITEMS })}
       </p>
 
@@ -416,7 +416,7 @@ export function NavigationBuilderSection() {
           <Btn type="submit" disabled={save.isPending || !isDirty}>
             {save.isPending ? t("savingButton") : t("saveButton")}
           </Btn>
-          {!isDirty && <span style={{ color: "#4B5563", fontSize: 12 }}>{t("noChanges")}</span>}
+          {!isDirty && <span style={{ color: "hsl(var(--muted-foreground))", fontSize: 12 }}>{t("noChanges")}</span>}
         </div>
       </form>
     </div>
@@ -476,9 +476,10 @@ function NavItemRow({
     <div
       ref={setNodeRef}
       style={{
-        display: "flex",
-        alignItems: "flex-start",
-        gap: 8,
+        display: "grid",
+        gridTemplateColumns: "auto minmax(0, 1fr) auto",
+        alignItems: "center",
+        columnGap: 8,
         padding: "10px 12px",
         background: "#161B26",
         border: "1px solid #1F2937",
@@ -498,7 +499,7 @@ function NavItemRow({
           alignItems: "center",
           height: 34,
           cursor: isDragging ? "grabbing" : "grab",
-          color: "#4B5563",
+          color: "hsl(var(--muted-foreground))",
           touchAction: "none",
           flexShrink: 0,
         }}
@@ -506,7 +507,7 @@ function NavItemRow({
         <GripVertical size={16} />
       </span>
 
-      <div style={{ flex: 1, minWidth: 0 }}>
+      <div style={{ display: "contents" }}>
         <button
           type="button"
           onClick={() => setExpanded((value) => !value)}
@@ -520,15 +521,15 @@ function NavItemRow({
             <span style={{ display: "block", fontSize: 13, fontWeight: 650, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
               {item?.label || t("labelPlaceholder")}
             </span>
-            <span style={{ display: "block", color: "#6B7280", fontSize: 11, marginTop: 1 }}>
+            <span style={{ display: "block", color: "var(--text-secondary)", fontSize: 11, marginTop: 1 }}>
               {item?.type ? t(`navTypes.${item.type}`) : ""}
             </span>
           </span>
           {item?.isPrimary && <span style={{ padding: "3px 8px", borderRadius: 999, background: "#1E3A8A", color: "#BFDBFE", fontSize: 10, fontWeight: 700, whiteSpace: "nowrap" }}>{t("primaryEnabled")}</span>}
-          <ChevronDown size={16} style={{ color: "#6B7280", flexShrink: 0, transform: expanded ? "rotate(180deg)" : undefined, transition: "transform 150ms ease" }} />
+          <ChevronDown size={16} style={{ color: "var(--text-secondary)", flexShrink: 0, transform: expanded ? "rotate(180deg)" : undefined, transition: "transform 150ms ease" }} />
         </button>
 
-        {expanded && <div style={{ display: "grid", gridTemplateColumns: "1fr 1.4fr 1fr", gap: 10, marginTop: 12, paddingTop: 12, borderTop: "1px solid #273142" }}>
+        {expanded && <div style={{ gridColumn: 2, gridRow: 2, display: "grid", gridTemplateColumns: "1fr 1.4fr 1fr", gap: 10, marginTop: 12, paddingTop: 12, borderTop: "1px solid #273142" }}>
         <div>
           <select {...register(`navigation.${index}.type` as const)} style={selectStyle}>
             {MOBILE_CONFIG_NAVIGATION_TYPES.map((type) => (
@@ -643,6 +644,8 @@ function NavItemRow({
         style={{
           width: 30,
           height: 30,
+          gridColumn: 3,
+          gridRow: 1,
           display: "flex",
           alignItems: "center",
           justifyContent: "center",

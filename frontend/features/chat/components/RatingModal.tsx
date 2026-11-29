@@ -29,7 +29,7 @@ export function RatingModal({ sessionId, subject, onDone }: Props) {
 
   return (
     <Modal title={t("title")} onClose={onDone} width={400}>
-        <p style={{ color: "#6B7280", fontSize: 13, margin: "-14px 0 20px" }}>
+        <p style={{ color: "var(--text-secondary)", fontSize: 13, margin: "-14px 0 20px" }}>
           {subject}
         </p>
 
@@ -66,8 +66,8 @@ export function RatingModal({ sessionId, subject, onDone }: Props) {
 
         {/* Labels */}
         <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 20 }}>
-          <span style={{ color: "#6B7280", fontSize: 11 }}>{t("poorLabel")}</span>
-          <span style={{ color: "#6B7280", fontSize: 11 }}>{t("excellentLabel")}</span>
+          <span style={{ color: "var(--text-secondary)", fontSize: 11 }}>{t("poorLabel")}</span>
+          <span style={{ color: "var(--text-secondary)", fontSize: 11 }}>{t("excellentLabel")}</span>
         </div>
 
         {/* Comment */}

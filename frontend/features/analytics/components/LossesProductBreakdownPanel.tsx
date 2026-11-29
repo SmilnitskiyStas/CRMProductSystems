@@ -200,9 +200,9 @@ export function LossesProductBreakdownPanel({ title, totalLoss, storeIds, reason
       </div>
 
       {isLoading || !data ? (
-        <div style={{ color: "#4B5563", fontSize: 13, padding: "12px 0", textAlign: "center" }}>{tCommon("loading")}</div>
+        <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 13, padding: "12px 0", textAlign: "center" }}>{tCommon("loading")}</div>
       ) : products.length === 0 ? (
-        <div style={{ color: "#4B5563", fontSize: 13, padding: "12px 0", textAlign: "center" }}>{t("empty")}</div>
+        <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 13, padding: "12px 0", textAlign: "center" }}>{t("empty")}</div>
       ) : (
         <Table
           columns={columns}

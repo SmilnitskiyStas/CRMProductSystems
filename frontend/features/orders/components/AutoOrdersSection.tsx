@@ -103,7 +103,7 @@ function DraftCard({ draft, meId, meRole }: { draft: ReceiptDto; meId?: string; 
           style={{ background: "transparent", border: "none", padding: 0, cursor: "pointer", color: "#E8EDF5", fontWeight: 600, fontSize: 14, textAlign: "left" }}>
           {draft.supplierName ?? t("noSupplier")}
         </button>
-        <span style={{ color: "#6B7280", fontSize: 12 }}>{t("lines", { count: draft.items.length })}</span>
+        <span style={{ color: "var(--text-secondary)", fontSize: 12 }}>{t("lines", { count: draft.items.length })}</span>
         <span style={{ color: "#9CA3AF", fontSize: 12, fontFamily: "monospace" }}>
           {total.toLocaleString(intl, { maximumFractionDigits: 0 })} ₴
         </span>
@@ -181,7 +181,7 @@ export function AutoOrdersSection({ storeId }: { storeId: string | undefined }) 
       <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 12, marginBottom: 12 }}>
         <div>
           <h2 style={{ color: "#E8EDF5", fontSize: 17, fontWeight: 700, margin: 0 }}>{t("title")}</h2>
-          <p style={{ color: "#4B5563", fontSize: 12, margin: "4px 0 0" }}>{t("subtitle")}</p>
+          <p style={{ color: "hsl(var(--muted-foreground))", fontSize: 12, margin: "4px 0 0" }}>{t("subtitle")}</p>
         </div>
         <Btn icon={<RefreshCw size={15} />} onClick={handleCalculate} disabled={generate.isPending || !storeId}>
           {generate.isPending ? t("calculating") : t("calculate")}
@@ -191,7 +191,7 @@ export function AutoOrdersSection({ storeId }: { storeId: string | undefined }) 
       {isError ? (
         <div style={{ color: "#F87171", fontSize: 13 }}>{t("loadFailed")}</div>
       ) : isLoading ? null : drafts.length === 0 ? (
-        <div style={{ ...card, color: "#4B5563", fontSize: 13, textAlign: "center", padding: 24 }}>{t("empty")}</div>
+        <div style={{ ...card, color: "hsl(var(--muted-foreground))", fontSize: 13, textAlign: "center", padding: 24 }}>{t("empty")}</div>
       ) : (
         <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
           {drafts.map((d) => <DraftCard key={d.id} draft={d} meId={me?.id} meRole={me?.role} />)}

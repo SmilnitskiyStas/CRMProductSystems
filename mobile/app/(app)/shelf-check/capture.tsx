@@ -3,10 +3,11 @@ import { View, Text, Image, ScrollView, ActivityIndicator, TouchableOpacity, Ale
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { CameraView, useCameraPermissions } from 'expo-camera';
+import { CameraView } from 'expo-camera';
 import * as ImagePicker from 'expo-image-picker';
 import { cssInterop } from 'nativewind';
 import { useCreateShelfScan } from '@/features/shelf-check/hooks/useShelfCheck';
+import { useShelfCameraPermission } from '@/features/shelf-check/hooks/useShelfCameraPermission';
 import { shelfScanErrorMessage } from '@/features/shelf-check/api/shelfCheckApi';
 import { prepareShelfPhoto } from '@/features/shelf-check/prepareImage';
 import { ScanResultView } from '@/features/shelf-check/components/ScanResultView';
@@ -19,7 +20,7 @@ export default function ShelfCheckCaptureScreen() {
   const params = useLocalSearchParams<{
     locationId: string; zoneId: string; zoneName?: string; shelfId?: string; shelfLabel?: string;
   }>();
-  const [permission, requestPermission] = useCameraPermissions();
+  const { permission, permissionBlocked, requesting, permissionError, allowCamera } = useShelfCameraPermission();
   const cameraRef = useRef<CameraView>(null);
   const [cameraReady, setCameraReady] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -167,13 +168,22 @@ export default function ShelfCheckCaptureScreen() {
       <SafeAreaView className="flex-1 bg-gray-50">
         {header}
         <View className="flex-1 items-center justify-center px-6 gap-4">
-          <Text className="text-gray-600 text-center">Для фото полиці потрібен доступ до камери.</Text>
+          <Text className="text-gray-600 text-center">
+            {permissionBlocked
+              ? 'Доступ до камери вимкнено. Відкрийте налаштування застосунку та дозвольте використання камери.'
+              : 'Для фото полиці потрібен доступ до камери.'}
+          </Text>
+          {permissionError ? <Text accessibilityRole="alert" className="text-red-600 text-center">{permissionError}</Text> : null}
           <TouchableOpacity
-            onPress={() => { void requestPermission(); }}
+            onPress={() => { void allowCamera(); }}
+            disabled={requesting}
+            accessibilityState={{ disabled: requesting, busy: requesting }}
             className="bg-primary-600 rounded-2xl py-4 px-8"
             accessibilityRole="button"
           >
-            <Text className="text-white font-semibold">Дозволити камеру</Text>
+            {requesting ? <ActivityIndicator color="white" /> : (
+              <Text className="text-white font-semibold">{permissionBlocked ? 'Відкрити налаштування' : 'Дозволити камеру'}</Text>
+            )}
           </TouchableOpacity>
           <TouchableOpacity onPress={() => { void pickFromGallery(); }} className="p-3">
             <Text className="text-primary-600 font-medium">Обрати з галереї</Text>

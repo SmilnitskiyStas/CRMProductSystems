@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "test": "vitest"
+    "test": "node --test build/api-config.test.cjs && vitest",
+    "test:build-config": "node --test build/api-config.test.cjs"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

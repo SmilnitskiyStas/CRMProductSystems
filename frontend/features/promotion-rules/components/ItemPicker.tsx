@@ -37,7 +37,7 @@ export function ItemPicker({
   return (
     <div>
       <div style={{ position: "relative" }}>
-        <Search size={14} style={{ position: "absolute", left: 11, top: 12, color: "#6B7280" }} />
+        <Search size={14} style={{ position: "absolute", left: 11, top: 12, color: "var(--text-secondary)" }} />
         <input
           style={{ ...inputStyle, paddingLeft: 32 }}
           value={query}
@@ -57,10 +57,10 @@ export function ItemPicker({
           }}
         >
           {isFetching && results.length === 0 && (
-            <div style={{ padding: 10, color: "#6B7280", fontSize: 12 }}>{t("items.searching")}</div>
+            <div style={{ padding: 10, color: "var(--text-secondary)", fontSize: 12 }}>{t("items.searching")}</div>
           )}
           {!isFetching && results.length === 0 && (
-            <div style={{ padding: 10, color: "#6B7280", fontSize: 12 }}>{t("items.nothingFound")}</div>
+            <div style={{ padding: 10, color: "var(--text-secondary)", fontSize: 12 }}>{t("items.nothingFound")}</div>
           )}
           {results.map((i) => (
             <button
@@ -84,7 +84,7 @@ export function ItemPicker({
             >
               <span>
                 {i.name}
-                {i.categoryName && <span style={{ color: "#6B7280" }}> · {i.categoryName}</span>}
+                {i.categoryName && <span style={{ color: "var(--text-secondary)" }}> · {i.categoryName}</span>}
               </span>
               <span style={{ color: "#9CA3AF", whiteSpace: "nowrap" }}>
                 {i.priceRetail != null ? formatMoney(i.priceRetail) : ""}

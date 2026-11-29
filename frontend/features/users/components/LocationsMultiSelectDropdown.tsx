@@ -164,7 +164,7 @@ export function LocationsMultiSelectDropdown({
           border: "1px solid #374151",
           borderRadius: 8,
           padding: "9px 12px",
-          color: selectedIds.length > 0 ? "#E8EDF5" : "#6B7280",
+          color: selectedIds.length > 0 ? "#E8EDF5" : "var(--text-secondary)",
           fontSize: 13,
           cursor: disabled ? "not-allowed" : "pointer",
           opacity: disabled ? 0.6 : 1,

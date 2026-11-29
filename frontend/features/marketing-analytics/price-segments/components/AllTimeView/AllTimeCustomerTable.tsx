@@ -106,7 +106,7 @@ export function AllTimeCustomerTable({
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 12 }}>
         <div>
           <div style={{ color: "#E8EDF5", fontSize: 15, fontWeight: 700 }}>{t("title")}</div>
-          {data && <div style={{ color: "#6B7280", fontSize: 12, marginTop: 3 }}>{t("totalCount", { count: data.totalCount })}</div>}
+          {data && <div style={{ color: "var(--text-secondary)", fontSize: 12, marginTop: 3 }}>{t("totalCount", { count: data.totalCount })}</div>}
         </div>
         {data && data.totalCount > 0 && (
           <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
@@ -117,7 +117,7 @@ export function AllTimeCustomerTable({
       </div>
 
       {isLoading || !data ? (
-        <div style={{ color: "#4B5563", fontSize: 13, padding: "24px 0", textAlign: "center" }}>{t("loading")}</div>
+        <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 13, padding: "24px 0", textAlign: "center" }}>{t("loading")}</div>
       ) : data.rows.length === 0 ? (
         <div
           style={{
@@ -127,7 +127,7 @@ export function AllTimeCustomerTable({
             justifyContent: "center",
             gap: 10,
             padding: "36px 20px",
-            color: "#4B5563",
+            color: "hsl(var(--muted-foreground))",
             textAlign: "center",
           }}
         >

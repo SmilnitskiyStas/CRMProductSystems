@@ -1,231 +1,284 @@
 "use client";
 
-import { useMemo } from "react";
-import { X } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useMemo, useState } from "react";
+import { BarChart3, Package, X } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { DrawerField, DrawerGrid, DrawerSection } from "@/components/ui/DetailDrawer";
-import { Btn } from "@/components/ui/Btn";
-import type { StoreDto as Store } from "@/features/stores/types";
 import { useProductsByIds } from "@/features/inventory/hooks/useProducts";
-import type { Product } from "@/features/inventory/types";
-import { EVENT_TYPE_STYLES, getEventTypeLabel, type DemandEvent } from "../types";
-import { useAddCoefficient, useRemoveCoefficient, useUpdateCoefficient } from "../hooks/useEvents";
+import type { StoreDto } from "@/features/stores/types";
+import { useAnalyticsReports } from "@/features/analytics/hooks/useAnalyticsReports";
+import { useRemoveCoefficient, useUpdateCoefficient } from "../hooks/useEvents";
+import type { DemandEvent, EventCoefficient } from "../types";
+import { parseEventPromoPrice, resolveEventWindowForYear } from "../utils";
 import { EventProductPicker } from "./EventProductPicker";
 import { LinkedProductSalesCard } from "./LinkedProductSalesCard";
 
-interface Props {
-  event: DemandEvent;
-  stores: Store[];
-  referenceDateIso: string;
-  onEdit: (event: DemandEvent) => void;
-  onBack: () => void;
+export type EventProductDraft = {
+  productId: string;
+  name?: string;
+  priceRetail?: number | null;
+  coefficient: string;
+  promoPrice: string;
+};
+
+export function getLinkedProductRules(event: DemandEvent | null) {
+  const coefficients = new Map<string, EventCoefficient>();
+  for (const coefficient of event?.coefficients ?? []) {
+    const { scopeType, scopeId } = coefficient;
+    if (scopeType === "product" && scopeId && !coefficients.has(scopeId)) {
+      coefficients.set(scopeId, coefficient);
+    }
+  }
+  return coefficients;
 }
 
-const coefficientInputStyle: React.CSSProperties = {
-  width: 70,
-  background: "#111827",
-  border: "1px solid #1F2937",
-  borderRadius: 6,
-  color: "#E8EDF5",
-  fontSize: 12,
-  padding: "4px 8px",
-  outline: "none",
+export function isValidEventCoefficient(value: string) {
+  const coefficient = Number(value);
+  return Number.isFinite(coefficient) && coefficient >= 0.01 && coefficient <= 10;
+}
+
+type Props = {
+  event: DemandEvent | null;
+  products: EventProductDraft[];
+  onProductsChange: (products: EventProductDraft[]) => void;
+  stores: StoreDto[];
+  referenceDateIso: string;
+  isPending: boolean;
 };
 
-const removeButtonStyle: React.CSSProperties = {
-  background: "transparent",
-  border: "none",
-  color: "#6B7280",
-  cursor: "pointer",
-  display: "flex",
-  alignItems: "center",
-  padding: 4,
-  flexShrink: 0,
-};
+const inputClass = "rounded-md border border-border bg-card px-2 py-1.5 text-sm text-foreground";
 
-/** Scope label keys — all reused from `eventForm` (tForm), matching how the create/edit form
- * already labels these same three options. Lookup object instead of nested ternaries. */
-const SCOPE_LABEL_KEYS: Record<DemandEvent["scope"], string> = {
-  network: "scopeNetworkOption",
-  store: "scopeStoreOption",
-  stores: "scopeStoresOption",
-};
-
-export function EventDetailPanel({ event, stores, referenceDateIso, onEdit }: Props) {
+export function EventDetailPanel({ event, products, onProductsChange, stores, referenceDateIso, isPending }: Props) {
   const t = useTranslations("Dashboard.events.dayDetail");
-  const tTypes = useTranslations("Dashboard.events.types");
-  const tForm = useTranslations("Dashboard.events.eventForm");
+  const form = useTranslations("Dashboard.events.eventForm.coefficientEditor");
+  const inventory = useTranslations("Dashboard.inventory.fields");
+  const locale = useLocale();
+  const retailPrice = new Intl.NumberFormat(locale, {
+    style: "currency",
+    currency: "UAH",
+    currencyDisplay: "narrowSymbol",
+  });
+  const { canReadProductTrend } = useAnalyticsReports();
+  const [selectedStoreId, setSelectedStoreId] = useState("");
+  const legacy = event?.coefficients.filter((coefficient) => coefficient.scopeType !== "product" || !coefficient.scopeId) ?? [];
+  const update = useUpdateCoefficient();
+  const remove = useRemoveCoefficient();
 
-  const typeStyle = EVENT_TYPE_STYLES[event.eventType];
-  const typeLabel = getEventTypeLabel(tTypes, event.eventType);
-  const scopeLabel = tForm(SCOPE_LABEL_KEYS[event.scope]);
+  const linked = useMemo(() => getLinkedProductRules(event), [event]);
+  const productIds = useMemo(() => Array.from(linked.keys()), [linked]);
+  const { data } = useProductsByIds(productIds);
+  const catalogById = new Map(data?.map((product) => [product.id, product]));
+  const analyticsStoreId = event?.scope === "stores"
+    ? (event.storeIds.includes(selectedStoreId) ? selectedStoreId : event.storeIds[0])
+    : event?.storeId ?? undefined;
 
-  // "store" resolves the single linked store; "stores" resolves + joins each id in
-  // `event.storeIds` using the exact same lookup, just mapped over the array; "network" has
-  // no store to show.
-  const storeNames =
-    event.scope === "store"
-      ? event.storeId
-        ? [stores.find((s) => s.id === event.storeId)?.name ?? event.storeId]
-        : []
-      : event.scope === "stores"
-        ? event.storeIds.map((id) => stores.find((s) => s.id === id)?.name ?? id)
-        : [];
-  const storeName = storeNames.length > 0 ? storeNames.join(", ") : null;
-
-  // Product-scoped coefficients drive both the "Linked Products" editor and the "Sales
-  // Comparison" cards below — one filtered list, reused for both sections.
-  const productCoefficients = useMemo(
-    () => event.coefficients.filter((c) => c.scopeType === "product"),
-    [event.coefficients],
-  );
-  const productIds = useMemo(
-    () => productCoefficients.map((c) => c.scopeId).filter((id): id is string => id != null),
-    [productCoefficients],
-  );
-
-  const { data: linkedProducts } = useProductsByIds(productIds);
-  const productById = useMemo(() => {
-    const map = new Map<string, Product>();
-    for (const p of linkedProducts ?? []) map.set(p.id, p);
-    return map;
-  }, [linkedProducts]);
-
-  const addCoef = useAddCoefficient();
-  const updateCoef = useUpdateCoefficient();
-  const removeCoef = useRemoveCoefficient();
+  const today = new Date().toLocaleDateString("sv-SE");
+  const referenceDate = referenceDateIso || today;
+  const window = event ? resolveEventWindowForYear(event, referenceDate) : null;
+  const { from, to } = window ?? {};
+  const future = !!from && from > today;
 
   return (
-    <div>
-      <DrawerGrid>
-        <DrawerField label={t("typeLabel")} value={
-          <span style={{
-            background: typeStyle.bg, color: typeStyle.color, fontSize: 11,
-            borderRadius: 5, padding: "2px 8px", display: "inline-block",
-          }}>
-            {typeLabel}
-          </span>
-        } />
-        <DrawerField label={t("scopeLabel")} value={scopeLabel} />
-        <DrawerField label={t("storeLabel")} value={storeName ?? t("noStoreValue")} />
-        <DrawerField label={t("datesLabel")} value={`${event.startsAt} – ${event.endsAt}`} />
-        <DrawerField label={t("recurringLabel")} value={event.isRecurring ? t("recurringYes") : t("recurringNo")} />
-      </DrawerGrid>
-
-      <DrawerField label={t("notesLabel")} value={event.notes || t("noNotesValue")} />
-
-      <Btn size="sm" onClick={() => onEdit(event)}>{t("editButton")}</Btn>
-
-      <div style={{ marginTop: 20 }}>
-        <DrawerSection title={t("linkedProductsTitle")}>
-          {productCoefficients.length === 0 && (
-            <p style={{ color: "#4B5563", fontSize: 12, marginTop: 0, marginBottom: 10 }}>
-              {t("linkedProductsEmpty")}
-            </p>
-          )}
-
-          {productCoefficients.length > 0 && (
-            <div style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: 12 }}>
-              {productCoefficients.map((c) => {
-                const product = c.scopeId ? productById.get(c.scopeId) : undefined;
-                const displayName = product?.name ?? (c.scopeId ? `${c.scopeId.slice(0, 8)}…` : t("unresolvedProduct"));
+    <div className="grid min-w-0 gap-4">
+      <section className="rounded-xl border border-border bg-card p-4 sm:p-5" aria-labelledby="event-products">
+        <h2 id="event-products" className="flex items-center gap-2 text-base font-semibold">
+          <Package size={17} aria-hidden /> {t("linkedProductsTitle")}
+        </h2>
+        <p className="mt-1 text-sm text-muted-foreground">{t("coefficientHelp")}</p>
+        <p className="mb-3 mt-1 text-sm text-muted-foreground">{t("promoPriceHelp")}</p>
+        <fieldset disabled={isPending} className="grid min-w-0 gap-3">
+          {products.length > 0 && (
+            <ul className="divide-y divide-border rounded-lg border border-border">
+              {products.map((product) => {
+                const catalogProduct = catalogById.get(product.productId);
+                const name = catalogProduct?.name ?? product.name ?? t("unresolvedProduct");
+                const price = catalogProduct ? catalogProduct.priceRetail : product.priceRetail;
+                const valid = isValidEventCoefficient(product.coefficient);
+                const promo = parseEventPromoPrice(product.promoPrice);
+                const priceValid = !Number.isNaN(promo);
+                const groups = linked.get(product.productId)?.storePrices;
                 return (
-                  <div key={c.id} style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                    <span
-                      style={{
-                        color: "#E8EDF5",
-                        fontSize: 13,
-                        flex: 1,
-                        minWidth: 0,
-                        overflow: "hidden",
-                        textOverflow: "ellipsis",
-                        whiteSpace: "nowrap",
-                      }}
-                    >
-                      {displayName}
-                    </span>
-                    <input
-                      type="number"
-                      step="0.1"
-                      min={0.01}
-                      max={10}
-                      defaultValue={c.coefficient}
-                      aria-label={t("coefficientInputLabel")}
-                      onBlur={(e) => {
-                        const v = Number(e.target.value);
-                        if (v > 0 && v !== c.coefficient) {
-                          updateCoef.mutate(
-                            { eventId: event.id, coefId: c.id, coefficient: v },
-                            {
-                              onSuccess: () => toast.success(t("toastCoefficientUpdated")),
-                              onError: (err) => toast.error(err.message),
-                            },
-                          );
-                        }
-                      }}
-                      style={coefficientInputStyle}
-                    />
-                    <button
-                      type="button"
-                      title={t("removeProductTooltip")}
-                      aria-label={t("removeProductTooltip")}
-                      onClick={() =>
-                        removeCoef.mutate(
-                          { eventId: event.id, coefId: c.id },
-                          {
-                            onSuccess: () => toast.success(t("toastProductUnlinked")),
-                            onError: (err) => toast.error(err.message),
-                          },
-                        )
-                      }
-                      style={removeButtonStyle}
-                    >
-                      <X size={13} />
-                    </button>
-                  </div>
+                  <li key={product.productId} className="grid gap-2 p-2.5">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0 flex-1">
+                        <div className="text-sm font-medium">{name}</div>
+                        {price !== undefined && (
+                          <div className="mt-0.5 text-xs text-muted-foreground">
+                            {inventory("priceRetail")} · <span className="font-medium tabular-nums text-foreground">
+                              {price === null ? "—" : retailPrice.format(price)}
+                            </span>
+                          </div>
+                        )}
+                      </div>
+                      <button
+                        type="button"
+                        title={t("removeProductTooltip")}
+                        aria-label={`${t("removeProductTooltip")} · ${name}`}
+                        className="rounded p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground"
+                        onClick={() => onProductsChange(products.filter((row) => row.productId !== product.productId))}
+                      >
+                        <X size={15} />
+                      </button>
+                    </div>
+                    <div className="grid grid-cols-2 gap-2">
+                      {groups?.length ? (
+                        <div className="grid gap-1 text-xs text-muted-foreground">
+                          <p>{t("promoStoreGroups")}</p>
+                          {groups.map((group, index) => (
+                            <p key={index}>
+                              <strong className="text-foreground">{retailPrice.format(group.price)}</strong>
+                              {" · "}{group.storeIds.map((id) => stores.find((store) => store.id === id)?.name ?? id).join(", ")}
+                            </p>
+                          ))}
+                        </div>
+                      ) : <label className="grid min-w-0 gap-1 text-xs text-muted-foreground">
+                        {t("promoPriceCurrency")}
+                        <input
+                          inputMode="decimal"
+                          placeholder="—"
+                          value={product.promoPrice}
+                          aria-label={`${t("promoPriceCurrency")} · ${name}`}
+                          aria-invalid={!priceValid}
+                          className={`${inputClass} min-w-0 aria-invalid:border-red-500`}
+                          onChange={(e) => {
+                            const promoPrice = e.target.value;
+                            onProductsChange(products.map((row) => row.productId === product.productId ? { ...row, promoPrice } : row));
+                          }}
+                        />
+                        {!priceValid && <span className="text-red-400">{t("promoPriceRange")}</span>}
+                      </label>}
+                      <label className="grid min-w-0 gap-1 text-xs text-muted-foreground">
+                        {t("coefficientInputLabel")}
+                        <input
+                          type="number" min={0.01} max={10} step={0.01}
+                          value={product.coefficient}
+                          aria-label={`${t("coefficientInputLabel")} · ${name}`}
+                          aria-invalid={!valid}
+                          className={`${inputClass} min-w-0 aria-invalid:border-red-500`}
+                          onChange={(e) => {
+                            const coefficient = e.target.value;
+                            onProductsChange(products.map((row) => row.productId === product.productId ? { ...row, coefficient } : row));
+                          }}
+                        />
+                        {!valid && <span className="text-red-400">{t("coefficientRange")}</span>}
+                      </label>
+                    </div>
+                  </li>
                 );
               })}
-            </div>
+            </ul>
           )}
-
           <EventProductPicker
-            excludeIds={productIds}
-            onPick={(product) =>
-              addCoef.mutate(
-                { eventId: event.id, payload: { scopeType: "product", scopeId: product.id, coefficient: 1.5 } },
-                {
-                  onSuccess: () => toast.success(t("toastProductLinked")),
-                  onError: (err) => toast.error(err.message),
-                },
-              )
-            }
+            excludeIds={products.map(({ productId }) => productId)}
+            onPick={(product) => onProductsChange([...products, {
+              productId: product.id,
+              name: product.name,
+              priceRetail: product.priceRetail,
+              coefficient: "1.5",
+              promoPrice: "",
+            }])}
           />
-        </DrawerSection>
+        </fieldset>
 
-        <DrawerSection title={t("salesComparisonTitle")}>
-          {productCoefficients.length === 0 ? (
-            <p style={{ color: "#4B5563", fontSize: 12, margin: 0 }}>{t("salesComparisonEmpty")}</p>
-          ) : (
-            <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-              {productCoefficients.map((c) => {
-                if (!c.scopeId) return null;
-                const product = productById.get(c.scopeId);
-                return (
+        {event && legacy.length > 0 && (
+          <details className="mt-4 border-t border-border pt-3">
+            <summary className="cursor-pointer text-sm font-medium">{t("existingRules")}</summary>
+            <ul className="mt-2 divide-y divide-border">
+              {legacy.map((rule) => (
+                <li key={rule.id} className="flex items-center gap-2 py-2 text-sm">
+                  <span className="flex-1">
+                    {form(`scopeTypes.${rule.scopeType}`)} · {rule.scopeId ?? t("inactiveRule")}
+                  </span>
+                  {rule.scopeId && (
+                    <input
+                      type="number" min={0.01} max={10} step={0.01}
+                      key={rule.coefficient}
+                      defaultValue={rule.coefficient}
+                      disabled={isPending || update.isPending || remove.isPending}
+                      aria-label={t("coefficientInputLabel")}
+                      className={`${inputClass} w-20`}
+                      onBlur={(e) => {
+                        const input = e.currentTarget;
+                        if (!isValidEventCoefficient(input.value)) {
+                          input.value = String(rule.coefficient);
+                          toast.error(t("coefficientRange"));
+                          return;
+                        }
+                        const coefficient = Number(input.value);
+                        if (coefficient === rule.coefficient) return;
+                        update.mutate({ eventId: event.id, coefId: rule.id, coefficient }, {
+                          onError: (error) => {
+                            input.value = String(rule.coefficient);
+                            toast.error(error.message);
+                          },
+                          onSuccess: () => toast.success(t("toastCoefficientUpdated")),
+                        });
+                      }}
+                    />
+                  )}
+                  <button
+                    type="button"
+                    aria-label={t("removeRule")}
+                    title={t("removeRule")}
+                    disabled={isPending || update.isPending || remove.isPending}
+                    className="rounded p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground"
+                    onClick={() => remove.mutate({ eventId: event.id, coefId: rule.id }, {
+                      onError: (error) => toast.error(error.message),
+                    })}
+                  >
+                    <X size={15} />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </details>
+        )}
+      </section>
+
+      {event && (
+        <section className="rounded-xl border border-border bg-card p-4 sm:p-5" aria-labelledby="event-performance">
+          <h2 id="event-performance" className="flex items-center gap-2 text-base font-semibold">
+            <BarChart3 size={17} aria-hidden /> {t("performanceTitle")}
+          </h2>
+          {canReadProductTrend ? (
+            <>
+              <p className="mb-3 mt-1 text-sm text-muted-foreground">{t("performanceHelp")}</p>
+              {event.scope === "stores" && event.storeIds.length > 1 && (
+                <label className="mb-3 flex flex-wrap items-center gap-2 text-sm">
+                  {t("storeLabel")}
+                  <select className={inputClass} value={analyticsStoreId} onChange={(e) => setSelectedStoreId(e.target.value)}>
+                    {event.storeIds.map((id) => (
+                      <option key={id} value={id}>{stores.find((store) => store.id === id)?.name ?? id}</option>
+                    ))}
+                  </select>
+                </label>
+              )}
+              {future && (
+                <p className="text-sm text-muted-foreground">{t("performanceFuture", { date: from ?? "" })}</p>
+              )}
+              {!future && to && to >= today && <p className="mb-3 text-sm text-muted-foreground">{t("performancePartial")}</p>}
+              {productIds.length === 0 && <p className="text-sm text-muted-foreground">{t("salesComparisonEmpty")}</p>}
+              <div className="mt-2 grid gap-2.5">
+                {productIds.map((id) => (
                   <LinkedProductSalesCard
-                    key={c.id}
-                    productId={c.scopeId}
-                    productName={product?.name ?? `${c.scopeId.slice(0, 8)}…`}
-                    referenceDateIso={referenceDateIso}
+                    key={id}
+                    productId={id}
+                    productName={catalogById.get(id)?.name ?? t("unresolvedProduct")}
+                    promoPrice={linked.get(id)?.storePrices?.find((group) =>
+                      analyticsStoreId && group.storeIds.includes(analyticsStoreId))?.price ?? linked.get(id)?.promoPrice}
+                    future={future}
+                    referenceDateIso={referenceDate}
                     event={event}
-                    storeId={event.scope === "store" ? (event.storeId ?? undefined) : undefined}
+                    storeId={analyticsStoreId}
                   />
-                );
-              })}
-            </div>
+                ))}
+              </div>
+            </>
+          ) : (
+            <p className="mt-2 text-sm text-muted-foreground">{t("performanceUnavailable")}</p>
           )}
-        </DrawerSection>
-      </div>
+        </section>
+      )}
     </div>
   );
 }

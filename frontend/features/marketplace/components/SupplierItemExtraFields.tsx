@@ -98,7 +98,7 @@ function StringListEditor({
               style={{
                 background: "transparent",
                 border: "none",
-                color: "#6B7280",
+                color: "var(--text-secondary)",
                 cursor: "pointer",
                 padding: 4,
                 flexShrink: 0,

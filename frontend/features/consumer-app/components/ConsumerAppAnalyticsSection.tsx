@@ -2,6 +2,7 @@
 
 import { useMemo, useState, type CSSProperties, type ReactNode } from "react";
 import { useQueries } from "@tanstack/react-query";
+import { useTranslations } from "next-intl";
 import { BarChart3, Download, Eye, FileSpreadsheet, MapPin, MousePointerClick, ScanLine, ShoppingBag, Smartphone, Target, Users } from "lucide-react";
 import { CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { toast } from "sonner";
@@ -9,17 +10,18 @@ import { Btn } from "@/components/ui/Btn";
 import { DetailDrawer } from "@/components/ui/DetailDrawer";
 import { StatusPill } from "@/components/ui/StatusPill";
 import { Table } from "@/components/ui/Table";
+import { loyaltyIdentificationLabel } from "@/features/analytics/loyaltyIdentification";
 import { DateRangePicker, computePreviousPeriod, toDateInputValue, type SimpleDateRange } from "@/components/ui/DateRangePicker";
+import { api } from "@/lib/api";
 import { useStoreContext, useStoreScopeReady } from "@/lib/useStoreContext";
-import { useBanners } from "../hooks/useBanners";
-import { useMobileCatalogSettings } from "../hooks/useMobileCatalogSettings";
-import { usePromotionCampaigns } from "../hooks/usePromotionCampaigns";
 import { bannersApi } from "../api/banners";
 import { mobileCatalogSettingsApi, type CatalogAnalytics } from "../api/mobileCatalogSettings";
 import { promotionCampaignsApi } from "../api/promotionCampaigns";
 import type { BannerAnalyticsDto, PromotionCampaignAnalyticsDto } from "../types";
 import { exportAnalyticsCsv, exportAnalyticsXlsx, type AnalyticsExportPayload } from "../utils/analyticsExport";
 import { SectionTabs } from "./SectionTabs";
+
+type AnalyticsContentItem = { id: string; title: string; status: string; locationIds: string[] };
 
 type Tab = "overview" | "content" | "funnel" | "comparison" | "audience";
 type ComparisonType = "all" | "banner" | "catalog" | "promotion";
@@ -29,7 +31,7 @@ type Detail =
   | { kind: "promotion"; title: string; analytics?: PromotionCampaignAnalyticsDto };
 
 const panel: CSSProperties = { background: "#0D1117", border: "1px solid #1F2937", borderRadius: 12, padding: 18 };
-const muted: CSSProperties = { color: "#64748B", fontSize: 12, margin: 0 };
+const muted: CSSProperties = { color: "hsl(var(--muted-foreground))", fontSize: 12, margin: 0 };
 
 function number(value: number) {
   return new Intl.NumberFormat("uk-UA", { maximumFractionDigits: 2 }).format(value);
@@ -53,7 +55,7 @@ function Metric({ label, value, hint, icon, change }: { label: string; value: st
 }
 
 function EmptyMetricNotice({ children }: { children: ReactNode }) {
-  return <div style={{ ...panel, color: "#64748B", fontSize: 13, textAlign: "center", padding: 28 }}>{children}</div>;
+  return <div style={{ ...panel, color: "hsl(var(--muted-foreground))", fontSize: 13, textAlign: "center", padding: 28 }}>{children}</div>;
 }
 
 export function ConsumerAppAnalyticsSection() {
@@ -76,9 +78,12 @@ export function ConsumerAppAnalyticsSection() {
   const to = toDateInputValue(range.to);
   const compareFrom = toDateInputValue(compareRange.from);
   const compareTo = toDateInputValue(compareRange.to);
-  const banners = useBanners();
-  const catalogs = useMobileCatalogSettings();
-  const promotions = usePromotionCampaigns();
+  const [banners, catalogs, promotions] = useQueries({
+    queries: ["banners", "mobile-catalog-settings", "promotion-campaigns"].map((resource) => ({
+      queryKey: ["consumer-app-analytics-content", resource],
+      queryFn: () => api.get<AnalyticsContentItem[]>(`/api/${resource}/analytics-content`),
+    })),
+  });
   const matchesStoreScope = (locationIds: string[]) => selectedStoreIds.length === 0 || locationIds.length === 0 || locationIds.some((id) => selectedStoreIds.includes(id));
   const visibleBanners = useMemo(() => (banners.data ?? []).filter((item) => matchesStoreScope(item.locationIds)), [banners.data, selectedStoreIds]);
   const visiblePromotions = useMemo(() => (promotions.data ?? []).filter((item) => matchesStoreScope(item.locationIds)), [promotions.data, selectedStoreIds]);
@@ -274,7 +279,7 @@ export function ConsumerAppAnalyticsSection() {
       />
 
       {hasError && <div style={{ ...panel, borderColor: "#7F1D1D", color: "#FCA5A5", marginBottom: 14 }}>Частину аналітики не вдалося завантажити. Доступні дані показані нижче.</div>}
-      {isLoading && <p style={{ color: "#64748B", fontSize: 13 }}>Завантаження аналітики…</p>}
+      {isLoading && <p style={{ color: "hsl(var(--muted-foreground))", fontSize: 13 }}>Завантаження аналітики…</p>}
 
       {tab === "overview" && (
         <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
@@ -300,7 +305,7 @@ export function ConsumerAppAnalyticsSection() {
       {tab === "content" && (
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(360px, 1fr))", gap: 12 }}>
           <ContentPanel title="Банери" subtitle="Перегляди, кліки та CTR">
-            {bannerRows.length === 0 ? <EmptyMetricNotice>Банерів для вибраних магазинів поки немає.</EmptyMetricNotice> : bannerRows.map(({ banner: item, analytics }) => <ContentRow key={item.id} title={item.title} status={item.lifecycleStatus === "running" ? "Активний" : item.lifecycleStatus === "draft" ? "Чернетка" : "Завершений"} metrics={`${number(analytics?.viewCount ?? 0)} переглядів · ${number(analytics?.clickCount ?? 0)} кліків · ${number((analytics?.ctr ?? 0) * 100)}% CTR`} onClick={() => setDetail({ kind: "banner", title: item.title, analytics })} />)}
+            {bannerRows.length === 0 ? <EmptyMetricNotice>Банерів для вибраних магазинів поки немає.</EmptyMetricNotice> : bannerRows.map(({ banner: item, analytics }) => <ContentRow key={item.id} title={item.title} status={item.status === "running" ? "Активний" : item.status === "draft" ? "Чернетка" : "Завершений"} metrics={`${number(analytics?.viewCount ?? 0)} переглядів · ${number(analytics?.clickCount ?? 0)} кліків · ${number((analytics?.ctr ?? 0) * 100)}% CTR`} onClick={() => setDetail({ kind: "banner", title: item.title, analytics })} />)}
           </ContentPanel>
           <ContentPanel title="Каталоги" subtitle="Від перегляду до покупки">
             {catalogRows.length === 0 ? <EmptyMetricNotice>Каталогів із доступною статистикою поки немає.</EmptyMetricNotice> : catalogRows.map(({ catalog, analytics }) => <ContentRow key={catalog.id} title={catalog.title} status={catalog.status === "published" ? "Опублікований" : catalog.status === "scheduled" ? "Запланований" : "Архів"} metrics={`${number(analytics?.catalogViews ?? 0)} переглядів · ${number(analytics?.productScans ?? 0)} сканувань · ${number(analytics?.purchases ?? 0)} покупок`} onClick={() => setDetail({ kind: "catalog", title: catalog.title, analytics })} />)}
@@ -308,7 +313,7 @@ export function ConsumerAppAnalyticsSection() {
           <ContentPanel title="Акції" subtitle="Покази, відкриття та реальні POS-чеки">
             {promotionRows.length === 0 ? <EmptyMetricNotice>Акцій для вибраних магазинів поки немає.</EmptyMetricNotice> : promotionRows.map(({ campaign, analytics }) => <ContentRow key={campaign.id} title={campaign.title} status={campaign.status === "published" ? "Опублікована" : campaign.status === "draft" ? "Чернетка" : "Скасована"} metrics={`${number(analytics?.impressions ?? 0)} показів · ${number(analytics?.opens ?? 0)} відкриттів · ${number(analytics?.usedReceipts ?? 0)} чеків · ${money(analytics?.revenue ?? 0)}`} onClick={() => setDetail({ kind: "promotion", title: campaign.title, analytics })} />)}
           </ContentPanel>
-          {selectedStoreIds.length > 0 && <div style={{ gridColumn: "1 / -1", color: "#64748B", fontSize: 11 }}>Каталоги, покупки та сканування відфільтровано точно за магазином. Для історичних подій банерів магазин не записувався, тому їх показники фільтруються за періодом, а сам перелік — за магазинами, призначеними банеру.</div>}
+          {selectedStoreIds.length > 0 && <div style={{ gridColumn: "1 / -1", color: "hsl(var(--muted-foreground))", fontSize: 11 }}>Каталоги, покупки та сканування відфільтровано точно за магазином. Для історичних подій банерів магазин не записувався, тому їх показники фільтруються за періодом, а сам перелік — за магазинами, призначеними банеру.</div>}
         </div>
       )}
 
@@ -337,7 +342,7 @@ export function ConsumerAppAnalyticsSection() {
 }
 
 function SmallStat({ label, value }: { label: string; value: number | string }) {
-  return <div style={{ background: "#10151D", border: "1px solid #1F2937", borderRadius: 9, padding: 12 }}><strong style={{ color: "#E8EDF5", fontSize: 18, display: "block" }}>{value}</strong><span style={{ color: "#64748B", fontSize: 11 }}>{label}</span></div>;
+  return <div style={{ background: "#10151D", border: "1px solid #1F2937", borderRadius: 9, padding: 12 }}><strong style={{ color: "#E8EDF5", fontSize: 18, display: "block" }}>{value}</strong><span style={{ color: "hsl(var(--muted-foreground))", fontSize: 11 }}>{label}</span></div>;
 }
 
 function ContentPanel({ title, subtitle, children }: { title: string; subtitle: string; children: ReactNode }) {
@@ -345,7 +350,7 @@ function ContentPanel({ title, subtitle, children }: { title: string; subtitle: 
 }
 
 function ContentRow({ title, status, metrics, onClick }: { title: string; status: string; metrics: string; onClick?: () => void }) {
-  return <button type="button" onClick={onClick} style={{ width: "100%", background: "#10151D", border: "1px solid #1F2937", borderRadius: 9, padding: 12, display: "flex", justifyContent: "space-between", alignItems: "center", gap: 16, flexWrap: "wrap", cursor: onClick ? "pointer" : "default", textAlign: "left" }}><div><strong style={{ color: "#DCE4EF", fontSize: 13 }}>{title}</strong><div style={{ color: "#64748B", fontSize: 11, marginTop: 4 }}>{metrics}</div></div><span style={{ color: "#93C5FD", background: "rgba(59,130,246,.12)", borderRadius: 999, padding: "4px 8px", fontSize: 10, fontWeight: 700 }}>{status}</span></button>;
+  return <button type="button" onClick={onClick} style={{ width: "100%", background: "#10151D", border: "1px solid #1F2937", borderRadius: 9, padding: 12, display: "flex", justifyContent: "space-between", alignItems: "center", gap: 16, flexWrap: "wrap", cursor: onClick ? "pointer" : "default", textAlign: "left" }}><div><strong style={{ color: "#DCE4EF", fontSize: 13 }}>{title}</strong><div style={{ color: "hsl(var(--muted-foreground))", fontSize: 11, marginTop: 4 }}>{metrics}</div></div><span style={{ color: "#93C5FD", background: "rgba(59,130,246,.12)", borderRadius: 999, padding: "4px 8px", fontSize: 10, fontWeight: 700 }}>{status}</span></button>;
 }
 
 function FunnelStep({ label, value, tone }: { label: string; value: number; tone: string }) {
@@ -354,7 +359,7 @@ function FunnelStep({ label, value, tone }: { label: string; value: number; tone
 
 function AttributionPolicyCard({ policy }: { policy?: { modelVersion: string; confidence: string; name: string; rules: string[]; limitation: string } }) {
   const rules = policy?.rules ?? ["У чеку вказана картка програми лояльності", "Товар входить до пропозиції", "Магазин і дата відповідають умовам", "Транзакцію не скасовано"];
-  return <div style={{ background: "rgba(30,64,175,.08)", border: "1px solid rgba(59,130,246,.3)", borderRadius: 10, padding: 15 }}><div style={{ display: "flex", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}><div><strong style={{ color: "#BFDBFE", fontSize: 13 }}>Модель атрибуції: {policy?.name ?? "Ідентифікований POS-чек із товаром пропозиції"}</strong><p style={{ color: "#64748B", fontSize: 11, margin: "4px 0 0" }}>Версія {policy?.modelVersion ?? "loyalty-pos-v1"}</p></div><span style={{ alignSelf: "flex-start", color: "#FCD34D", background: "rgba(245,158,11,.12)", borderRadius: 999, padding: "4px 9px", fontSize: 10, fontWeight: 700 }}>Ймовірна атрибуція</span></div><div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(210px,1fr))", gap: 7, marginTop: 13 }}>{rules.map((rule) => <div key={rule} style={{ color: "#94A3B8", fontSize: 11 }}>✓ {rule}</div>)}</div><p style={{ color: "#64748B", fontSize: 11, lineHeight: 1.55, margin: "13px 0 0" }}>{policy?.limitation ?? "POS-рядок не містить ідентифікатора конкретної кампанії, тому результат показує використання пропозиції з високою ймовірністю."}</p></div>;
+  return <div style={{ background: "rgba(30,64,175,.08)", border: "1px solid rgba(59,130,246,.3)", borderRadius: 10, padding: 15 }}><div style={{ display: "flex", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}><div><strong style={{ color: "#BFDBFE", fontSize: 13 }}>Модель атрибуції: {policy?.name ?? "Ідентифікований POS-чек із товаром пропозиції"}</strong><p style={{ color: "hsl(var(--muted-foreground))", fontSize: 11, margin: "4px 0 0" }}>Версія {policy?.modelVersion ?? "loyalty-pos-v1"}</p></div><span style={{ alignSelf: "flex-start", color: "#FCD34D", background: "rgba(245,158,11,.12)", borderRadius: 999, padding: "4px 9px", fontSize: 10, fontWeight: 700 }}>Ймовірна атрибуція</span></div><div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(210px,1fr))", gap: 7, marginTop: 13 }}>{rules.map((rule) => <div key={rule} style={{ color: "#94A3B8", fontSize: 11 }}>✓ {rule}</div>)}</div><p style={{ color: "hsl(var(--muted-foreground))", fontSize: 11, lineHeight: 1.55, margin: "13px 0 0" }}>{policy?.limitation ?? "POS-рядок не містить ідентифікатора конкретної кампанії, тому результат показує використання пропозиції з високою ймовірністю."}</p></div>;
 }
 
 function AnalyticsDetailPanel({ detail, onClose }: { detail: Detail; onClose: () => void }) {
@@ -367,14 +372,33 @@ function AnalyticsDetailPanel({ detail, onClose }: { detail: Detail; onClose: ()
   const products = detail.kind === "catalog" ? detail.analytics?.products ?? [] : detail.kind === "promotion" ? detail.analytics?.products ?? [] : [];
   return <DetailDrawer isOpen onClose={onClose} title={detail.title} subtitle="Детальний звіт" width={760}>
     <>
-      {detail.kind === "banner" ? <><div style={{ ...panel, marginBottom: 14 }}><div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 10 }}><SmallStat label="Перегляди" value={number(detail.analytics?.viewCount ?? 0)} /><SmallStat label="Кліки" value={number(detail.analytics?.clickCount ?? 0)} /><SmallStat label="CTR" value={`${number((detail.analytics?.ctr ?? 0) * 100)}%`} /></div></div><div style={{ ...panel, height: 300, marginBottom: 14 }}><h3 style={{ color: "#E8EDF5", fontSize: 13, margin: "0 0 14px" }}>Динаміка за днями</h3>{daily.length === 0 ? <EmptyMetricNotice>За цей період подій немає.</EmptyMetricNotice> : <ResponsiveContainer width="100%" height="85%"><LineChart data={daily}><CartesianGrid stroke="#1F2937" strokeDasharray="3 3" /><XAxis dataKey="date" tick={{ fill: "#64748B", fontSize: 10 }} /><YAxis tick={{ fill: "#64748B", fontSize: 10 }} /><Tooltip contentStyle={{ background: "#111827", border: "1px solid #334155", borderRadius: 8 }} /><Legend /><Line type="monotone" dataKey="primary" name="Перегляди" stroke="#3B82F6" strokeWidth={2} /><Line type="monotone" dataKey="secondary" name="Кліки" stroke="#A78BFA" strokeWidth={2} /></LineChart></ResponsiveContainer>}</div><BreakdownTable title="За магазинами" rows={stores.map((row) => ({ name: row.storeName, activity: "clicks" in row ? row.clicks : 0, purchases: 0, revenue: 0 }))} /><p style={{ ...muted, lineHeight: 1.6 }}>Події, записані до оновлення трекінгу, враховуються в загальному підсумку, але не приписуються магазину.</p></> : <>
-        <div style={{ ...panel, height: 300, marginBottom: 14 }}><h3 style={{ color: "#E8EDF5", fontSize: 13, margin: "0 0 14px" }}>Динаміка за днями</h3>{daily.length === 0 ? <EmptyMetricNotice>За цей період подій немає.</EmptyMetricNotice> : <ResponsiveContainer width="100%" height="85%"><LineChart data={daily}><CartesianGrid stroke="#1F2937" strokeDasharray="3 3" /><XAxis dataKey="date" tick={{ fill: "#64748B", fontSize: 10 }} tickFormatter={(value) => new Date(value).toLocaleDateString("uk-UA", { day: "2-digit", month: "2-digit" })} /><YAxis tick={{ fill: "#64748B", fontSize: 10 }} /><Tooltip contentStyle={{ background: "#111827", border: "1px solid #334155", borderRadius: 8, color: "#E5E7EB" }} /><Legend /><Line type="monotone" dataKey="primary" name="Покази" stroke="#3B82F6" strokeWidth={2} /><Line type="monotone" dataKey="secondary" name={detail.kind === "catalog" ? "Сканування" : "Відкриття"} stroke="#A78BFA" strokeWidth={2} /><Line type="monotone" dataKey="purchases" name="Покупки" stroke="#22C55E" strokeWidth={2} /></LineChart></ResponsiveContainer>}</div>
+      {detail.kind === "banner" ? <><div style={{ ...panel, marginBottom: 14 }}><div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 10 }}><SmallStat label="Перегляди" value={number(detail.analytics?.viewCount ?? 0)} /><SmallStat label="Кліки" value={number(detail.analytics?.clickCount ?? 0)} /><SmallStat label="CTR" value={`${number((detail.analytics?.ctr ?? 0) * 100)}%`} /></div></div><div style={{ ...panel, height: 300, marginBottom: 14 }}><h3 style={{ color: "#E8EDF5", fontSize: 13, margin: "0 0 14px" }}>Динаміка за днями</h3>{daily.length === 0 ? <EmptyMetricNotice>За цей період подій немає.</EmptyMetricNotice> : <ResponsiveContainer width="100%" height="85%"><LineChart data={daily}><CartesianGrid stroke="#1F2937" strokeDasharray="3 3" /><XAxis dataKey="date" tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 10 }} /><YAxis tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 10 }} /><Tooltip contentStyle={{ background: "#111827", border: "1px solid #334155", borderRadius: 8 }} /><Legend /><Line type="monotone" dataKey="primary" name="Перегляди" stroke="#3B82F6" strokeWidth={2} /><Line type="monotone" dataKey="secondary" name="Кліки" stroke="#A78BFA" strokeWidth={2} /></LineChart></ResponsiveContainer>}</div><BreakdownTable title="За магазинами" rows={stores.map((row) => ({ name: row.storeName, activity: "clicks" in row ? row.clicks : 0, purchases: 0, revenue: 0 }))} /><p style={{ ...muted, lineHeight: 1.6 }}>Події, записані до оновлення трекінгу, враховуються в загальному підсумку, але не приписуються магазину.</p></> : <>
+        <div style={{ ...panel, height: 300, marginBottom: 14 }}><h3 style={{ color: "#E8EDF5", fontSize: 13, margin: "0 0 14px" }}>Динаміка за днями</h3>{daily.length === 0 ? <EmptyMetricNotice>За цей період подій немає.</EmptyMetricNotice> : <ResponsiveContainer width="100%" height="85%"><LineChart data={daily}><CartesianGrid stroke="#1F2937" strokeDasharray="3 3" /><XAxis dataKey="date" tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 10 }} tickFormatter={(value) => new Date(value).toLocaleDateString("uk-UA", { day: "2-digit", month: "2-digit" })} /><YAxis tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 10 }} /><Tooltip contentStyle={{ background: "#111827", border: "1px solid #334155", borderRadius: 8, color: "#E5E7EB" }} /><Legend /><Line type="monotone" dataKey="primary" name="Покази" stroke="#3B82F6" strokeWidth={2} /><Line type="monotone" dataKey="secondary" name={detail.kind === "catalog" ? "Сканування" : "Відкриття"} stroke="#A78BFA" strokeWidth={2} /><Line type="monotone" dataKey="purchases" name="Покупки" stroke="#22C55E" strokeWidth={2} /></LineChart></ResponsiveContainer>}</div>
         <BreakdownTable title="За магазинами" rows={stores.map((row) => ({ name: row.storeName, activity: detail.kind === "catalog" && "scans" in row ? row.scans : "opens" in row ? row.opens : 0, purchases: detail.kind === "catalog" && "purchases" in row ? row.purchases : "usedReceipts" in row ? row.usedReceipts : 0, revenue: "revenue" in row ? row.revenue : 0 }))} />
         <BreakdownTable title="За товарами" rows={products.map((row) => ({ name: "productName" in row ? row.productName : "Товар", activity: "views" in row ? row.views : 0, purchases: "purchases" in row ? row.purchases : "purchasedUnits" in row ? row.purchasedUnits : 0, revenue: row.revenue }))} />
+        {detail.kind === "promotion" && <CampaignIdentification rows={detail.analytics?.identification ?? []} />}
         <AttributionPolicyCard policy={detail.analytics?.attributionPolicy} />
       </>}
     </>
   </DetailDrawer>;
+}
+
+function CampaignIdentification({ rows }: { rows: NonNullable<PromotionCampaignAnalyticsDto["identification"]> }) {
+  const t = useTranslations("Dashboard.analytics.pos.loyaltySales");
+  return <section style={{ ...panel, marginBottom: 14 }}>
+    <h3 style={{ color: "#E8EDF5", fontSize: 13, margin: "0 0 12px" }}>{t("campaignTitle")}</h3>
+    <Table
+      rowKey={(row) => String(row.identification)}
+      rows={rows}
+      density="compact"
+      emptyMessage={t("campaignEmpty")}
+      columns={[
+        { key: "identification", header: t("identification"), render: (row) => t(loyaltyIdentificationLabel(row.identification, true)) },
+        { key: "receipts", header: t("receipts"), render: (row) => number(row.receiptCount) },
+        { key: "revenue", header: t("sales"), align: "right", render: (row) => money(row.revenue) },
+      ]}
+    />
+  </section>;
 }
 
 function BreakdownTable({ title, rows }: { title: string; rows: Array<{ name: string; activity: number; purchases: number; revenue: number }> }) {
@@ -399,7 +423,7 @@ function CampaignComparisonTable({ rows, type, onTypeChange, sort, onSortChange,
 }) {
   const typeLabel = { banner: "Банер", catalog: "Каталог", promotion: "Акція" } as const;
   return <div style={panel}>
-    <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: 14, flexWrap: "wrap", marginBottom: 16 }}><div><h2 style={{ color: "#E8EDF5", fontSize: 15, margin: 0 }}>Ефективність мобільного контенту</h2><p style={{ ...muted, marginTop: 5 }}>Показники розраховано за вибраний зверху період і магазини</p></div><div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}><label style={{ color: "#64748B", fontSize: 11 }}>Тип<select value={type} onChange={(event) => onTypeChange(event.target.value as ComparisonType)} style={comparisonSelect}><option value="all">Усі</option><option value="promotion">Акції</option><option value="catalog">Каталоги</option><option value="banner">Банери</option></select></label><label style={{ color: "#64748B", fontSize: 11 }}>Сортування<select value={sort} onChange={(event) => onSortChange(event.target.value as typeof sort)} style={comparisonSelect}><option value="revenue">За доходом</option><option value="conversion">За конверсією</option><option value="reach">За охопленням</option></select></label></div></div>
+    <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: 14, flexWrap: "wrap", marginBottom: 16 }}><div><h2 style={{ color: "#E8EDF5", fontSize: 15, margin: 0 }}>Ефективність мобільного контенту</h2><p style={{ ...muted, marginTop: 5 }}>Показники розраховано за вибраний зверху період і магазини</p></div><div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}><label style={{ color: "hsl(var(--muted-foreground))", fontSize: 11 }}>Тип<select value={type} onChange={(event) => onTypeChange(event.target.value as ComparisonType)} style={comparisonSelect}><option value="all">Усі</option><option value="promotion">Акції</option><option value="catalog">Каталоги</option><option value="banner">Банери</option></select></label><label style={{ color: "hsl(var(--muted-foreground))", fontSize: 11 }}>Сортування<select value={sort} onChange={(event) => onSortChange(event.target.value as typeof sort)} style={comparisonSelect}><option value="revenue">За доходом</option><option value="conversion">За конверсією</option><option value="reach">За охопленням</option></select></label></div></div>
     {rows.length === 0 ? <EmptyMetricNotice>За вибраними умовами кампаній немає.</EmptyMetricNotice> : <Table
       rowKey={(row) => `${row.type}-${row.id}`}
       rows={rows}
@@ -407,7 +431,7 @@ function CampaignComparisonTable({ rows, type, onTypeChange, sort, onSortChange,
       onRowClick={(row) => onOpen(row.detail)}
       rowStyle={(row) => (row === rows[0] ? { background: "rgba(59,130,246,.055)" } : {})}
       columns={[
-        { key: "title", header: "Контент", render: (row, index) => <span style={{ fontWeight: 650 }}><span style={{ color: "#64748B", marginRight: 8 }}>#{index + 1}</span>{row.title}</span> },
+        { key: "title", header: "Контент", render: (row, index) => <span style={{ fontWeight: 650 }}><span style={{ color: "hsl(var(--muted-foreground))", marginRight: 8 }}>#{index + 1}</span>{row.title}</span> },
         { key: "type", header: "Тип", render: (row) => <StatusPill bg="rgba(59,130,246,.12)" text="#93C5FD">{typeLabel[row.type]}</StatusPill> },
         { key: "reach", header: "Охоплення", render: (row) => number(row.reach) },
         { key: "interactions", header: "Взаємодії", render: (row) => number(row.interactions) },

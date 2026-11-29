@@ -1,0 +1,8 @@
+[Unit]
+Description=Protect historical backup contents every five minutes
+[Timer]
+OnBootSec=3min
+OnUnitActiveSec=5min
+Unit=agrusystems-protect-backups.service
+[Install]
+WantedBy=timers.target

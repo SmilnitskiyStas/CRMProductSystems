@@ -45,7 +45,7 @@ export function CustomerReviewsTab({ reviews }: Props) {
           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
             <StarRating value={review.rating} size={14} />
             <span style={{ color: "#E8EDF5", fontSize: 13, fontWeight: 600 }}>{review.rating}/5</span>
-            <span style={{ color: "#4B5563", fontSize: 12, marginLeft: "auto" }}>
+            <span style={{ color: "hsl(var(--muted-foreground))", fontSize: 12, marginLeft: "auto" }}>
               {new Date(review.createdAt).toLocaleDateString(intlLocale)}
             </span>
           </div>

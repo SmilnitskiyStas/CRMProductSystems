@@ -85,7 +85,7 @@ export default function IotPage() {
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16 }}>
         <div>
           <h1 style={{ color: "#E8EDF5", fontSize: 22, fontWeight: 700, margin: 0 }}>{t("title")}</h1>
-          <p style={{ color: "#4B5563", fontSize: 13, marginTop: 6, marginBottom: 0 }}>
+          <p style={{ color: "hsl(var(--muted-foreground))", fontSize: 13, marginTop: 6, marginBottom: 0 }}>
             {t("subtitle")}
           </p>
         </div>

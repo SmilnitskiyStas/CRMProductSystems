@@ -31,7 +31,7 @@ export default function NotificationsPage() {
   const activeCount = countActiveFilters(filters);
 
   return (
-    <PageContainer style={{ maxWidth: 860 }}>
+    <PageContainer>
       <PageHeader
         title={t("title")}
         subtitle={
@@ -69,16 +69,16 @@ export default function NotificationsPage() {
       />
 
       <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-        <Clock size={15} style={{ color: "#4B5563" }} />
-        <span style={{ color: "#4B5563", fontSize: 13 }}>{t("recentActivityLabel")}</span>
+        <Clock size={15} style={{ color: "hsl(var(--muted-foreground))" }} />
+        <span style={{ color: "hsl(var(--muted-foreground))", fontSize: 13 }}>{t("recentActivityLabel")}</span>
       </div>
 
       <div
+        className="p-3 sm:p-6"
         style={{
           background: "#0D1117",
           border: "1px solid #1F2937",
           borderRadius: 12,
-          padding: 24,
         }}
       >
         <NotificationHistoryList filters={filters} onFiltersChange={setFilters} />

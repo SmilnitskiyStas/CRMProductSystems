@@ -44,15 +44,12 @@ import {
   MessageCircle,
   Landmark,
   Megaphone,
-  Target,
-  LineChart,
   Smartphone,
   Palette,
   LayoutTemplate,
   Compass,
   ToggleLeft,
   History,
-  Activity,
   FolderTree,
   Inbox,
   Warehouse,
@@ -62,6 +59,8 @@ import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { createPortal } from "react-dom";
 import { useTranslations } from "next-intl";
 import { useMe } from "@/features/auth/hooks/useAuth";
+import { useAnalyticsReports } from "@/features/analytics/hooks/useAnalyticsReports";
+import { ANALYTICS_HOME, type AnalyticsDirection, type AnalyticsReportLink } from "@/features/analytics/reportCatalog";
 import { useModules } from "@/features/modules/hooks/useModules";
 import { useSupplierChatSessions } from "@/features/supplier-cabinet/hooks/useSupplierCabinet";
 import { useUnseenOrderCount } from "@/features/supplier-cabinet/hooks/useCabinetCooperation";
@@ -72,8 +71,8 @@ import {
   AT_LEAST_ENTERPRISE_ADMIN,
   AT_LEAST_STORE_MANAGER,
   CAN_MANAGE_WAREHOUSE,
-  CAN_VIEW_ANALYTICS,
   CAN_VIEW_WAREHOUSE,
+  CAN_VIEW_STOCK,
   canManageLegalEntities,
   PROVIDER_ONLY,
   PROVIDER_TEAM,
@@ -124,6 +123,8 @@ interface NavGroup {
   moduleKey?: ModuleKey;
   /** When set, the group renders permanently expanded with no collapse toggle. */
   alwaysExpanded?: boolean;
+  expandActiveSection?: boolean;
+  rootHref?: string;
   items: NavItem[];
 }
 
@@ -142,12 +143,39 @@ interface NavGroup {
 // `useTranslations<...>` isn't wired up; the general translator shape is enough here.
 type SidebarGroupsT = ReturnType<typeof useTranslations>;
 
+const analyticsDirectionIcons = {
+  inventory: Package,
+  sales: TrendingUp,
+  production: Factory,
+  mobile_app: Smartphone,
+  marketing: Users,
+} satisfies Record<AnalyticsDirection, typeof Package>;
+
+export function buildAnalyticsNavGroup(t: SidebarGroupsT, reports: readonly AnalyticsReportLink[]): NavGroup {
+  return {
+    key: "analytics",
+    label: t("title"),
+    icon: <BarChart2 size={18} />,
+    expandActiveSection: true,
+    rootHref: ANALYTICS_HOME,
+    items: reports.map(({ id, direction, href }) => {
+      const Icon = analyticsDirectionIcons[direction];
+      return {
+        href,
+        label: t(`reports.${id}`),
+        icon: <Icon size={14} />,
+        exact: true,
+        section: { key: direction, label: t(`directions.${direction}`), icon: <Icon size={14} /> },
+      };
+    }),
+  };
+}
+
 export function buildNavGroups(t: SidebarGroupsT): NavGroup[] {
   const consumerAppSections = {
     content: { key: "content", label: t("consumerApp.sections.content"), icon: <Megaphone size={18} /> },
     configuration: { key: "configuration", label: t("consumerApp.sections.configuration"), icon: <Settings size={18} /> },
     loyalty: { key: "loyalty", label: t("consumerApp.sections.loyalty"), icon: <Smartphone size={18} /> },
-    analytics: { key: "analytics", label: t("consumerApp.sections.analytics"), icon: <Activity size={18} /> },
   } satisfies Record<string, NavSection>;
 
   return [
@@ -158,6 +186,7 @@ export function buildNavGroups(t: SidebarGroupsT): NavGroup[] {
     moduleKey: "inventory",
     items: [
       { href: "/inventory",  label: t("operations.catalog"),   icon: <Package size={16} />,      roles: CAN_VIEW_WAREHOUSE },
+      { href: "/competitor-prices", label: t("operations.competitorPrices"), icon: <Tag size={16} />, roles: CAN_VIEW_STOCK },
       { href: "/stock",      label: t("operations.stock"),     icon: <ShoppingCart size={16} />, roles: CAN_VIEW_WAREHOUSE },
       { href: "/receipts",   label: t("operations.receipts"),  icon: <ClipboardList size={16} />, roles: CAN_MANAGE_WAREHOUSE },
       { href: "/transfers",  label: t("operations.transfers"), icon: <ArrowLeftRight size={16} />, roles: CAN_MANAGE_WAREHOUSE },
@@ -240,33 +269,7 @@ export function buildNavGroups(t: SidebarGroupsT): NavGroup[] {
       { href: "/production/orders",    label: t("production.orders"),    icon: <ListOrdered size={16} />, roles: AT_LEAST_STORE_MANAGER },
       { href: "/production/shipments", label: t("production.shipments"), icon: <Truck size={16} />, roles: AT_LEAST_STORE_MANAGER },
       { href: "/production/warehouse", label: t("production.warehouse"), icon: <Warehouse size={16} />, roles: AT_LEAST_STORE_MANAGER },
-      { href: "/production/analytics", label: t("production.analytics"), icon: <BarChart3 size={16} />, roles: AT_LEAST_STORE_MANAGER },
       { href: "/production/recipes",   label: t("production.recipes"),   icon: <FlaskConical size={16} />, roles: AT_LEAST_STORE_MANAGER },
-    ],
-  },
-  {
-    key: "analytics",
-    label: t("analytics.label"),
-    icon: <BarChart2 size={18} />,
-    // TASK-674: provider-controllable "analytics" module. Backend gate is per-action on
-    // AnalyticsController (the dashboard-home + Events-calendar endpoints on that controller
-    // stay ungated). "Аналітика застосунку" moved to the consumer_app group (module mobile_app).
-    moduleKey: "analytics",
-    items: [
-      { href: "/analytics",     label: t("analytics.analytics"),    icon: <BarChart2 size={16} />, roles: CAN_VIEW_ANALYTICS, exact: true, permission: "analytics" },
-      { href: "/analytics/pos", label: t("analytics.posAnalytics"), icon: <BarChart3 size={16} />, roles: CAN_VIEW_ANALYTICS, permission: "analytics" },
-    ],
-  },
-  {
-    key: "marketing_analytics",
-    label: t("marketingAnalytics.label"),
-    icon: <Megaphone size={18} />,
-    moduleKey: "marketing_analytics",
-    items: [
-      { href: "/marketing-analytics", label: t("marketingAnalytics.dashboard"), icon: <Megaphone size={16} />, roles: CAN_VIEW_ANALYTICS, exact: true, permission: "analytics" },
-      { href: "/marketing-analytics/price-segments", label: t("marketingAnalytics.priceSegments"), icon: <TrendingUp size={16} />, roles: CAN_VIEW_ANALYTICS, permission: "analytics" },
-      { href: "/marketing-analytics/audience-builder", label: t("marketingAnalytics.audienceBuilder"), icon: <Target size={16} />, roles: CAN_VIEW_ANALYTICS, permission: "analytics" },
-      { href: "/marketing-analytics/post-campaign", label: t("marketingAnalytics.postCampaign"), icon: <LineChart size={16} />, roles: CAN_VIEW_ANALYTICS, permission: "analytics" },
     ],
   },
   {
@@ -292,7 +295,6 @@ export function buildNavGroups(t: SidebarGroupsT): NavGroup[] {
       { href: "/consumer-app/features", label: t("consumerApp.features"), icon: <ToggleLeft size={16} />, roles: AT_LEAST_ENTERPRISE_ADMIN, capability: "consumer_app.manage", section: consumerAppSections.configuration },
       { href: "/consumer-app/versions", label: t("consumerApp.versions"), icon: <History size={16} />, roles: AT_LEAST_ENTERPRISE_ADMIN, capability: "consumer_app.manage", section: consumerAppSections.configuration },
       { href: "/consumer-app", label: t("consumerApp.bonusProgram"), icon: <Smartphone size={16} />, roles: AT_LEAST_ENTERPRISE_ADMIN, capability: "consumer_app.manage", exact: true, section: consumerAppSections.loyalty },
-      { href: "/consumer-app/analytics", label: t("analytics.consumerAppAnalytics"), icon: <Activity size={16} />, roles: CAN_VIEW_ANALYTICS, permission: "analytics", section: consumerAppSections.analytics },
     ],
   },
   {
@@ -492,7 +494,7 @@ function NavLink({ item, pathname, collapsed, indented, nested }: NavLinkProps) 
         padding: collapsed ? "8px 0" : nested ? "7px 12px 7px 44px" : indented ? "7px 12px 7px 32px" : "8px 12px",
         borderRadius: 8,
         background: active ? "#1D3461" : "transparent",
-        color: active ? "#93C5FD" : "#6B7280",
+        color: active ? "#93C5FD" : "var(--text-secondary)",
         fontSize: 13,
         fontWeight: active ? 600 : 400,
         textDecoration: "none",
@@ -501,17 +503,17 @@ function NavLink({ item, pathname, collapsed, indented, nested }: NavLinkProps) 
       onMouseEnter={(e) => {
         if (!active) {
           (e.currentTarget as HTMLElement).style.background = "#111827";
-          (e.currentTarget as HTMLElement).style.color = "#9CA3AF";
+          (e.currentTarget as HTMLElement).style.color = "hsl(var(--foreground))";
         }
       }}
       onMouseLeave={(e) => {
         if (!active) {
           (e.currentTarget as HTMLElement).style.background = "transparent";
-          (e.currentTarget as HTMLElement).style.color = "#6B7280";
+          (e.currentTarget as HTMLElement).style.color = "var(--text-secondary)";
         }
       }}
     >
-      <span style={{ opacity: active ? 1 : 0.7, flexShrink: 0 }}>{item.icon}</span>
+      <span style={{ flexShrink: 0 }}>{item.icon}</span>
       {!collapsed && item.label}
       {!collapsed && !!item.badge && item.badge > 0 && (
         <span
@@ -544,13 +546,12 @@ interface CollapsibleNavSectionProps {
 /** A second-level menu group, used by the mobile-app navigation. */
 function CollapsibleNavSection({ section, group, pathname }: CollapsibleNavSectionProps) {
   const hasActive = section.items.some((item) => isActive(pathname, item.href, item.exact));
-  // Open by default so every section's pages are visible without an extra click.
-  const [expanded, setExpanded] = useState(true);
+  const openForRoute = group.expandActiveSection === true && hasActive;
+  const [expanded, setExpanded] = useState(openForRoute);
 
-  // An active page must never be hidden after a route change.
   useEffect(() => {
-    if (hasActive) setExpanded(true);
-  }, [hasActive]);
+    if (openForRoute) setExpanded(true);
+  }, [openForRoute, pathname]);
 
   // Unsectioned items keep the original single-level rendering used by the other groups.
   if (!section.label) {
@@ -579,7 +580,7 @@ function CollapsibleNavSection({ section, group, pathname }: CollapsibleNavSecti
           padding: "8px 12px 8px 32px",
           background: "transparent",
           border: "none",
-          color: hasActive ? "#94A3B8" : "#4B5563",
+          color: hasActive ? "var(--text-secondary)" : "hsl(var(--muted-foreground))",
           fontSize: 12,
           fontWeight: 600,
           letterSpacing: "0.04em",
@@ -587,19 +588,19 @@ function CollapsibleNavSection({ section, group, pathname }: CollapsibleNavSecti
           cursor: "pointer",
         }}
         onMouseEnter={(event) => {
-          (event.currentTarget as HTMLElement).style.color = "#94A3B8";
+          (event.currentTarget as HTMLElement).style.color = "var(--text-secondary)";
         }}
         onMouseLeave={(event) => {
-          (event.currentTarget as HTMLElement).style.color = hasActive ? "#94A3B8" : "#4B5563";
+          (event.currentTarget as HTMLElement).style.color = hasActive ? "var(--text-secondary)" : "hsl(var(--muted-foreground))";
         }}
       >
         <span style={{ display: "flex", alignItems: "center", gap: 7 }}>
-          <span style={{ display: "flex", opacity: 0.8 }}>{section.icon}</span>
+          <span style={{ display: "flex" }}>{section.icon}</span>
           {section.label}
         </span>
         {expanded
-          ? <ChevronDown size={14} style={{ opacity: 0.6, flexShrink: 0 }} />
-          : <ChevronRight size={14} style={{ opacity: 0.6, flexShrink: 0 }} />}
+          ? <ChevronDown size={14} style={{ flexShrink: 0 }} />
+          : <ChevronRight size={14} style={{ flexShrink: 0 }} />}
       </button>
       {expanded && section.items.map((item) => (
         <NavLink key={item.href + group.key} item={item} pathname={pathname} collapsed={false} nested />
@@ -707,7 +708,7 @@ function CollapsedGroupTrigger({ group, visibleItems, pathname, hasActive }: Col
             <div
               style={{
                 padding: "6px 10px 4px",
-                color: "#6B7280",
+                color: "var(--text-secondary)",
                 fontSize: 11,
                 fontWeight: 600,
                 letterSpacing: "0.04em",
@@ -725,14 +726,14 @@ function CollapsedGroupTrigger({ group, visibleItems, pathname, hasActive }: Col
                       alignItems: "center",
                       gap: 6,
                       padding: "8px 10px 3px",
-                      color: "#64748B",
+                      color: "hsl(var(--muted-foreground))",
                       fontSize: 10,
                       fontWeight: 700,
                       letterSpacing: "0.05em",
                       textTransform: "uppercase",
                     }}
                   >
-                    <span style={{ display: "flex", opacity: 0.8 }}>{section.icon}</span>
+                    <span style={{ display: "flex" }}>{section.icon}</span>
                     {section.label}
                   </div>
                 )}
@@ -750,7 +751,7 @@ function CollapsedGroupTrigger({ group, visibleItems, pathname, hasActive }: Col
                         padding: "8px 10px",
                         borderRadius: 8,
                         background: active ? "#1D3461" : "transparent",
-                        color: active ? "#93C5FD" : "#9CA3AF",
+                        color: active ? "#93C5FD" : "var(--text-secondary)",
                         fontSize: 13,
                         fontWeight: active ? 600 : 400,
                         textDecoration: "none",
@@ -763,7 +764,7 @@ function CollapsedGroupTrigger({ group, visibleItems, pathname, hasActive }: Col
                         if (!active) (e.currentTarget as HTMLElement).style.background = "transparent";
                       }}
                     >
-                      <span style={{ opacity: active ? 1 : 0.8, flexShrink: 0, display: "flex" }}>{item.icon}</span>
+                      <span style={{ flexShrink: 0, display: "flex" }}>{item.icon}</span>
                       {item.label}
                       {!!item.badge && item.badge > 0 && (
                         <span
@@ -803,6 +804,7 @@ function CollapsedGroupTrigger({ group, visibleItems, pathname, hasActive }: Col
         ref={triggerRef}
         onClick={toggle}
         title={group.label}
+        aria-expanded={open}
         style={{
           width: "100%",
           display: "flex",
@@ -812,8 +814,7 @@ function CollapsedGroupTrigger({ group, visibleItems, pathname, hasActive }: Col
           borderRadius: 8,
           background: open ? "#111827" : "transparent",
           border: "none",
-          color: hasActive ? "#93C5FD" : "#6B7280",
-          opacity: hasActive ? 1 : 0.7,
+          color: hasActive ? "#93C5FD" : "var(--text-secondary)",
           cursor: "pointer",
           transition: "background 0.1s, color 0.1s",
         }}
@@ -839,7 +840,7 @@ interface NavGroupSectionProps {
 }
 
 function NavGroupSection({ group, visibleItems, pathname, collapsed }: NavGroupSectionProps) {
-  const hasActive = visibleItems.some((item) => isActive(pathname, item.href, item.exact));
+  const hasActive = pathname === group.rootHref || visibleItems.some((item) => isActive(pathname, item.href, item.exact));
   const [expanded, setExpanded] = useState(hasActive || !!group.alwaysExpanded);
 
   // Auto-expand when navigating to a child route
@@ -862,6 +863,7 @@ function NavGroupSection({ group, visibleItems, pathname, collapsed }: NavGroupS
           supplier cabinet's sole group has nothing to collapse in favor of) */}
       <button
         onClick={() => !group.alwaysExpanded && setExpanded((v) => !v)}
+        aria-expanded={expanded}
         style={{
           width: "100%",
           display: "flex",
@@ -872,7 +874,7 @@ function NavGroupSection({ group, visibleItems, pathname, collapsed }: NavGroupS
           borderRadius: 8,
           background: "transparent",
           border: "none",
-          color: hasActive ? "#CBD5E1" : "#4B5563",
+          color: hasActive ? "#CBD5E1" : "hsl(var(--muted-foreground))",
           fontSize: 12,
           fontWeight: 600,
           letterSpacing: "0.04em",
@@ -882,21 +884,21 @@ function NavGroupSection({ group, visibleItems, pathname, collapsed }: NavGroupS
         }}
         onMouseEnter={(e) => {
           (e.currentTarget as HTMLElement).style.background = "#111827";
-          (e.currentTarget as HTMLElement).style.color = "#9CA3AF";
+          (e.currentTarget as HTMLElement).style.color = "hsl(var(--foreground))";
         }}
         onMouseLeave={(e) => {
           (e.currentTarget as HTMLElement).style.background = "transparent";
-          (e.currentTarget as HTMLElement).style.color = hasActive ? "#CBD5E1" : "#4B5563";
+          (e.currentTarget as HTMLElement).style.color = hasActive ? "#CBD5E1" : "hsl(var(--muted-foreground))";
         }}
       >
         <span style={{ display: "flex", alignItems: "center", gap: 8 }}>
-          <span style={{ opacity: 0.8 }}>{group.icon}</span>
+          <span>{group.icon}</span>
           {group.label}
         </span>
         {!group.alwaysExpanded && (
           expanded
-            ? <ChevronDown size={14} style={{ opacity: 0.6, flexShrink: 0 }} />
-            : <ChevronRight size={14} style={{ opacity: 0.6, flexShrink: 0 }} />
+            ? <ChevronDown size={14} style={{ flexShrink: 0 }} />
+            : <ChevronRight size={14} style={{ flexShrink: 0 }} />
         )}
       </button>
 
@@ -931,6 +933,9 @@ export function Sidebar({ collapsed, onToggle }: Props) {
 
   const t = useTranslations("Dashboard.sidebar");
   const tGroups = useTranslations("Dashboard.sidebar.groups");
+  const { reports: analyticsReports } = useAnalyticsReports();
+  const tAnalytics = useTranslations("Dashboard.analyticsHub");
+  const analyticsGroup = buildAnalyticsNavGroup(tAnalytics, analyticsReports);
   const navGroups = useMemo(() => buildNavGroups(tGroups), [tGroups]);
   const supplierNavGroups = useMemo(() => buildSupplierNavGroups(tGroups), [tGroups]);
 
@@ -1165,7 +1170,7 @@ export function Sidebar({ collapsed, onToggle }: Props) {
         {!collapsed && (
           <div>
             <div style={{ color: "#E8EDF5", fontSize: 14, fontWeight: 700 }}>ShelfGuard</div>
-            <div style={{ color: "#4B5563", fontSize: 11 }}>v1.0</div>
+            <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 11 }}>v1.0</div>
           </div>
         )}
       </div>
@@ -1177,6 +1182,23 @@ export function Sidebar({ collapsed, onToggle }: Props) {
           {/* Standalone: Dashboard */}
           {showDashboard && (
             <NavLink item={dashboardItem} pathname={pathname} collapsed={collapsed} />
+          )}
+
+          {analyticsReports.length > 0 && (!effectivePermissions || effectivePermissions.has("analytics")) && (
+            analyticsReports.length === 1 ? (
+              <NavLink
+                item={{ href: analyticsReports[0].href, label: analyticsGroup.label, icon: analyticsGroup.icon, exact: true }}
+                pathname={pathname}
+                collapsed={collapsed}
+              />
+            ) : (
+              <NavGroupSection
+                group={analyticsGroup}
+                visibleItems={analyticsGroup.items}
+                pathname={pathname}
+                collapsed={collapsed}
+              />
+            )
           )}
 
           {/* Grouped nav items */}
@@ -1222,7 +1244,7 @@ export function Sidebar({ collapsed, onToggle }: Props) {
             borderRadius: 8,
             background: "transparent",
             border: "none",
-            color: "#4B5563",
+            color: "hsl(var(--muted-foreground))",
             fontSize: 13,
             cursor: "pointer",
             textAlign: "left",
@@ -1230,16 +1252,16 @@ export function Sidebar({ collapsed, onToggle }: Props) {
           }}
           onMouseEnter={(e) => {
             (e.currentTarget as HTMLElement).style.background = "#111827";
-            (e.currentTarget as HTMLElement).style.color = "#9CA3AF";
+            (e.currentTarget as HTMLElement).style.color = "hsl(var(--foreground))";
           }}
           onMouseLeave={(e) => {
             (e.currentTarget as HTMLElement).style.background = "transparent";
-            (e.currentTarget as HTMLElement).style.color = "#4B5563";
+            (e.currentTarget as HTMLElement).style.color = "hsl(var(--muted-foreground))";
           }}
         >
           {collapsed
-            ? <PanelLeftOpen size={18} style={{ opacity: 0.7 }} />
-            : <><PanelLeftClose size={18} style={{ opacity: 0.7 }} />{t("collapseLabel")}</>
+            ? <PanelLeftOpen size={18}  />
+            : <><PanelLeftClose size={18}  />{t("collapseLabel")}</>
           }
         </button>
       </div>

@@ -14,7 +14,7 @@ interface Props {
 }
 
 const hintStyle: React.CSSProperties = {
-  color: "#4B5563",
+  color: "hsl(var(--muted-foreground))",
   fontSize: 11,
   marginTop: 4,
 };
@@ -82,13 +82,13 @@ export function IntegrationConfigModal({ meta, onClose }: Props) {
     <Modal title={tServices(`${meta.service}.label`)} onClose={onClose} width={520}>
         <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 24 }}>
           <span style={{ fontSize: 28 }}>{meta.icon}</span>
-          <p style={{ color: "#4B5563", fontSize: 12, margin: 0 }}>
+          <p style={{ color: "hsl(var(--muted-foreground))", fontSize: 12, margin: 0 }}>
             {tServices(`${meta.service}.description`)}
           </p>
         </div>
 
         {isLoading ? (
-          <div style={{ color: "#4B5563", fontSize: 13, padding: "16px 0" }}>
+          <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 13, padding: "16px 0" }}>
             {t("loading")}
           </div>
         ) : (
@@ -142,7 +142,7 @@ export function IntegrationConfigModal({ meta, onClose }: Props) {
             >
               <div>
                 <div style={{ color: "#D1D5DB", fontSize: 13, fontWeight: 500 }}>{t("activeIntegrationLabel")}</div>
-                <div style={{ color: "#4B5563", fontSize: 12, marginTop: 2 }}>
+                <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 12, marginTop: 2 }}>
                   {t("activeIntegrationHint")}
                 </div>
               </div>

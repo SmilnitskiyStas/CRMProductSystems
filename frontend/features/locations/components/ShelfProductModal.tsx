@@ -248,7 +248,7 @@ function ProductInfoPanel({ product, storeId }: { product: Product; storeId: str
             </span>
           )}
         </div>
-        <div style={{ color: "#6B7280", fontSize: 12, marginTop: 2 }}>
+        <div style={{ color: "var(--text-secondary)", fontSize: 12, marginTop: 2 }}>
           {product.categoryName ?? tFields("noCategory")} · {product.unit}
           {product.barcodes[0] && ` · ${product.barcodes[0]}`}
           {product.priceRetail != null && ` · ${product.priceRetail.toLocaleString("uk-UA")} ₴`}
@@ -338,14 +338,14 @@ function ProductInfoPanel({ product, storeId }: { product: Product; storeId: str
 }
 
 const sectionTitleStyle: React.CSSProperties = {
-  color: "#4B5563",
+  color: "hsl(var(--muted-foreground))",
   fontSize: 11,
   fontWeight: 600,
   textTransform: "uppercase",
   letterSpacing: "0.05em",
 };
 
-const hintTextStyle: React.CSSProperties = { color: "#4B5563", fontSize: 12, margin: "4px 0 0" };
+const hintTextStyle: React.CSSProperties = { color: "hsl(var(--muted-foreground))", fontSize: 12, margin: "4px 0 0" };
 
 const promoBadgeStyle: React.CSSProperties = {
   display: "inline-block",

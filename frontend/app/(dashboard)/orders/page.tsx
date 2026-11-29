@@ -148,7 +148,7 @@ export default function OrdersPage() {
         actions={
           <>
             {!primaryStoreId && (
-              <span style={{ color: "#6B7280", fontSize: 12 }}>{t("selectStoreHint")}</span>
+              <span style={{ color: "var(--text-secondary)", fontSize: 12 }}>{t("selectStoreHint")}</span>
             )}
             <Btn
               icon={<Calculator size={15} />}
@@ -167,25 +167,25 @@ export default function OrdersPage() {
       {result && (
         <div style={{ display: "flex", gap: 12 }}>
           <div style={statCard}>
-            <div style={{ color: "#6B7280", fontSize: 11, textTransform: "uppercase" }}>{t("statAduCalculated")}</div>
+            <div style={{ color: "var(--text-secondary)", fontSize: 11, textTransform: "uppercase" }}>{t("statAduCalculated")}</div>
             <div style={{ color: "#E8EDF5", fontSize: 20, fontWeight: 700 }}>
               {result.adu.withEffectiveAdu}
-              <span style={{ color: "#4B5563", fontSize: 12, fontWeight: 400 }}>
+              <span style={{ color: "hsl(var(--muted-foreground))", fontSize: 12, fontWeight: 400 }}>
                 {" "}/ {result.adu.productsProcessed}
               </span>
             </div>
           </div>
           <div style={statCard}>
-            <div style={{ color: "#6B7280", fontSize: 11, textTransform: "uppercase" }}>{t("statBuffersUpdated")}</div>
+            <div style={{ color: "var(--text-secondary)", fontSize: 11, textTransform: "uppercase" }}>{t("statBuffersUpdated")}</div>
             <div style={{ color: "#E8EDF5", fontSize: 20, fontWeight: 700 }}>
               {result.buffers.buffersCalculated}
             </div>
           </div>
           <div style={statCard}>
-            <div style={{ color: "#6B7280", fontSize: 11, textTransform: "uppercase" }}>{t("statPositionsToOrder")}</div>
+            <div style={{ color: "var(--text-secondary)", fontSize: 11, textTransform: "uppercase" }}>{t("statPositionsToOrder")}</div>
             <div style={{ color: "#93C5FD", fontSize: 20, fontWeight: 700 }}>
               {order?.linesToOrder ?? result.order.linesToOrder}
-              <span style={{ color: "#4B5563", fontSize: 12, fontWeight: 400 }}>
+              <span style={{ color: "hsl(var(--muted-foreground))", fontSize: 12, fontWeight: 400 }}>
                 {" "}/ {order?.productsEvaluated ?? result.order.productsEvaluated}
               </span>
             </div>
@@ -221,7 +221,7 @@ export default function OrdersPage() {
               {t("clearSelection")}
             </Btn>
 
-            <span style={{ marginLeft: "auto", color: "#6B7280", fontSize: 13 }}>
+            <span style={{ marginLeft: "auto", color: "var(--text-secondary)", fontSize: 13 }}>
               {t("selectedCount", { count: selectedLines.length.toLocaleString(intl) })}
             </span>
             <Btn
@@ -245,7 +245,7 @@ export default function OrdersPage() {
           />
         </>
       ) : (
-        <div style={{ color: "#4B5563", fontSize: 14, padding: "64px 0", textAlign: "center" }}>
+        <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 14, padding: "64px 0", textAlign: "center" }}>
           {t("emptyTitle")}<br />
           {t("emptySubtitle")}
         </div>
@@ -258,7 +258,7 @@ export default function OrdersPage() {
           width={560}
           onClose={() => !confirm.isPending && setConfirmOpen(false)}
         >
-            <p style={{ color: "#6B7280", fontSize: 13, margin: "0 0 16px" }}>
+            <p style={{ color: "var(--text-secondary)", fontSize: 13, margin: "0 0 16px" }}>
               {t("confirmDialog.body", { positions: selectedLines.length, suppliers: summary.length })}
             </p>
 

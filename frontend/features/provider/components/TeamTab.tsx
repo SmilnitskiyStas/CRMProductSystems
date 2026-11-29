@@ -52,9 +52,9 @@ export function TeamTab() {
       </div>
 
       {isLoading ? (
-        <div style={{ color: "#4B5563", fontSize: 14 }}>{t("loading")}</div>
+        <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 14 }}>{t("loading")}</div>
       ) : !members?.length ? (
-        <div style={{ color: "#4B5563", fontSize: 14 }}>{t("empty")}</div>
+        <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 14 }}>{t("empty")}</div>
       ) : (
         <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
           {members.map((m) => (
@@ -69,7 +69,7 @@ export function TeamTab() {
             >
               <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
                 <span style={{ color: "#E8EDF5", fontSize: 14, fontWeight: 500 }}>{m.fullName}</span>
-                <span style={{ color: "#4B5563", fontSize: 12 }}>{m.email}</span>
+                <span style={{ color: "hsl(var(--muted-foreground))", fontSize: 12 }}>{m.email}</span>
               </div>
               <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                 <StatusPill bg={`${ROLE_COLORS[m.role] ?? "#6B7280"}22`} text={ROLE_COLORS[m.role] ?? "#6B7280"}>
@@ -83,11 +83,11 @@ export function TeamTab() {
                     title={t("editTitle")}
                     style={{
                       background: "transparent", border: "none",
-                      color: "#4B5563", cursor: "pointer", padding: 4,
+                      color: "hsl(var(--muted-foreground))", cursor: "pointer", padding: 4,
                       transition: "color 0.15s",
                     }}
                     onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.color = "#60A5FA"; }}
-                    onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.color = "#4B5563"; }}
+                    onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.color = "hsl(var(--muted-foreground))"; }}
                   >
                     <Pencil size={14} />
                   </button>
@@ -104,11 +104,11 @@ export function TeamTab() {
                     title={t("deactivateTitle")}
                     style={{
                       background: "transparent", border: "none",
-                      color: "#4B5563", cursor: "pointer", padding: 4,
+                      color: "hsl(var(--muted-foreground))", cursor: "pointer", padding: 4,
                       transition: "color 0.15s",
                     }}
                     onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.color = "#F87171"; }}
-                    onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.color = "#4B5563"; }}
+                    onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.color = "hsl(var(--muted-foreground))"; }}
                   >
                     <Trash2 size={14} />
                   </button>
@@ -117,7 +117,7 @@ export function TeamTab() {
                 {/* Reactivate — for inactive members */}
                 {!m.isActive && (
                   <>
-                    <span style={{ color: "#4B5563", fontSize: 11 }}>{t("inactiveLabel")}</span>
+                    <span style={{ color: "hsl(var(--muted-foreground))", fontSize: 11 }}>{t("inactiveLabel")}</span>
                     <Btn
                       variant="ghost"
                       size="xs"

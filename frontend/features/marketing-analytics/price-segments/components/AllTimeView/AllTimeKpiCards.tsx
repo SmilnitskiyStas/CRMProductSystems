@@ -11,7 +11,7 @@ interface Props {
 function KpiCard({ label, value, color }: { label: string; value: string; color?: string }) {
   return (
     <div style={{ background: "#0D1117", border: "1px solid #1F2937", borderRadius: 10, padding: "18px 20px", display: "flex", flexDirection: "column", gap: 6 }}>
-      <div style={{ color: "#4B5563", fontSize: 12, fontWeight: 500, textTransform: "uppercase", letterSpacing: "0.05em" }}>{label}</div>
+      <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 12, fontWeight: 500, textTransform: "uppercase", letterSpacing: "0.05em" }}>{label}</div>
       <div style={{ color: color ?? "#E8EDF5", fontSize: 24, fontWeight: 700, fontFamily: "monospace", lineHeight: 1.1 }}>{value}</div>
     </div>
   );
@@ -24,7 +24,7 @@ function InsightChip({ label, value, direction }: { label: string; value: string
     <div style={{ background: "#0D1117", border: "1px solid #1F2937", borderRadius: 8, padding: "10px 14px", display: "flex", alignItems: "center", gap: 8 }}>
       <Icon size={14} color={color} style={{ flexShrink: 0 }} />
       <div>
-        <div style={{ color: "#4B5563", fontSize: 10.5, textTransform: "uppercase", letterSpacing: "0.03em" }}>{label}</div>
+        <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 10.5, textTransform: "uppercase", letterSpacing: "0.03em" }}>{label}</div>
         <div style={{ color, fontSize: 14, fontWeight: 700, fontFamily: "monospace" }}>{value}</div>
       </div>
     </div>
@@ -102,7 +102,7 @@ export function AllTimeKpiCards({ overview }: Props) {
           )}
         </div>
       ) : (
-        <p style={{ color: "#4B5563", fontSize: 12, margin: 0 }}>{t("noInsightsYet")}</p>
+        <p style={{ color: "hsl(var(--muted-foreground))", fontSize: 12, margin: 0 }}>{t("noInsightsYet")}</p>
       )}
     </div>
   );

@@ -5,7 +5,7 @@ import { createWriteOff, getWriteOff } from '../api/writeOffApi';
 const mock = new MockAdapter(apiClient);
 const wire = {
   id: 'write-off-1', storeId: 'store-1', storeName: 'Центр', status: 'pending_approval',
-  reason: 'damaged', totalLossAmount: 100, totalLossAmountPurchase: 70,
+  reason: 'damaged', notes: 'Пошкоджено пакування товару', totalLossAmount: 100, totalLossAmountPurchase: 70,
   totalReimbursementAmount: 20, netLossAmount: 50, pdfUrl: null,
   createdAt: '2026-08-23T10:00:00Z', approvedAt: null, items: [],
 };
@@ -16,7 +16,7 @@ describe('writeOffApi', () => {
   test('maps backend store fields to the mobile location model', async () => {
     mock.onGet('/write-offs/write-off-1').reply(200, wire);
     await expect(getWriteOff('write-off-1')).resolves.toEqual(expect.objectContaining({
-      locationId: 'store-1', locationName: 'Центр', netLossAmount: 50,
+      locationId: 'store-1', locationName: 'Центр', netLossAmount: 50, notes: 'Пошкоджено пакування товару',
     }));
   });
 
@@ -25,6 +25,7 @@ describe('writeOffApi', () => {
       const body = JSON.parse(config.data as string);
       expect(body.locationId).toBeUndefined();
       expect(body.storeId).toBe('store-1');
+      expect(body.notes).toBe('Пошкоджено пакування товару');
       expect(body.items[0]).toEqual(expect.objectContaining({
         unitPrice: 30,
         isReturnedToSupplier: true,
@@ -36,7 +37,7 @@ describe('writeOffApi', () => {
     });
 
     await createWriteOff({
-      locationId: 'store-1', reason: 'damaged', items: [{
+      locationId: 'store-1', reason: 'damaged', notes: 'Пошкоджено пакування товару', items: [{
         productId: 'product-1', quantity: 2, unitPrice: 30,
         isReturnedToSupplier: true, reimbursementType: 'percent', reimbursementValue: 25,
       }],

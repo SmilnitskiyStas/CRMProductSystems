@@ -39,9 +39,9 @@ export function MigrationDonut({ title, distribution, isLoading }: Props) {
       <div style={{ color: "#E8EDF5", fontSize: 14, fontWeight: 600, marginBottom: 12 }}>{title}</div>
 
       {isLoading ? (
-        <div style={{ color: "#4B5563", fontSize: 13, padding: "20px 0", textAlign: "center" }}>{tCommon("loading")}</div>
+        <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 13, padding: "20px 0", textAlign: "center" }}>{tCommon("loading")}</div>
       ) : distribution.length === 0 ? (
-        <div style={{ color: "#4B5563", fontSize: 13, padding: "20px 0", textAlign: "center" }}>—</div>
+        <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 13, padding: "20px 0", textAlign: "center" }}>—</div>
       ) : (
         <div style={{ display: "flex", alignItems: "center", gap: 16, flexWrap: "wrap" }}>
           <div style={{ position: "relative", width: 130, height: 130, flexShrink: 0 }}>
@@ -71,7 +71,7 @@ export function MigrationDonut({ title, distribution, isLoading }: Props) {
                   <span style={{ color: "#9CA3AF", fontSize: 12, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{d.labelUa}</span>
                 </span>
                 <span style={{ color: "#E8EDF5", fontSize: 11.5, fontFamily: "monospace", flexShrink: 0 }}>
-                  {d.count.toLocaleString(intlLocale)} <span style={{ color: "#4B5563" }}>({d.sharePercent.toLocaleString(intlLocale, { maximumFractionDigits: 1 })}%)</span>
+                  {d.count.toLocaleString(intlLocale)} <span style={{ color: "hsl(var(--muted-foreground))" }}>({d.sharePercent.toLocaleString(intlLocale, { maximumFractionDigits: 1 })}%)</span>
                 </span>
               </div>
             ))}

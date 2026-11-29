@@ -3,7 +3,7 @@ import { addItem, priceCart } from './cart';
 import type { PromotionRule } from './promotions/engine';
 import { routeScan } from './scanRouting';
 import { ScanDetector } from './scanBuffer';
-import { isAcceptableCustomerCode } from './cameraScan';
+import { isAcceptableCheckoutCode } from './cameraScan';
 import type { CatalogItem } from './types';
 
 const item: CatalogItem = { id: 'a', name: 'Milk', barcodes: ['1'], price: 100, vatRate: 20, unit: 'pcs', categoryId: 'c1' };
@@ -18,6 +18,21 @@ const ctx = { storeId: 's1', at: '2026-10-21T10:00:00Z' };
 
 describe('cart priced with a loyalty member', () => {
   const cart = addItem([], item, '1', 2);
+
+  it('keeps tier pricing on a line that only qualifies a different item for a bundle offer', () => {
+    const bundle = memberRule('all');
+    bundle.definition = {
+      type: 'buy_n_get_m', targets: { categoryIds: ['c1'] },
+      params: { buyQty: 1, getQty: 1, getPrice: 0.01, matchMode: 'across_set' },
+    };
+    const first = addItem([], item, '1');
+    const basket = addItem(first, { ...item, id: 'other', barcodes: ['2'] }, '2');
+    const result = priceCart(basket, [bundle], { ...ctx, membership: { id: 'm', tierId: 't', tierPercent: 20 } },
+      { discountPercent: 10 });
+    expect(result).toMatchObject({ total: 80.01, benefitDiscountAmount: 0, lines: [
+      { total: 80, labels: [] }, { total: 0.01, labels: ['Для своїх'] },
+    ] });
+  });
 
   it('a loyalty_member rule fires only when a member is attached', () => {
     expect(priceCart(cart, [memberRule('loyalty_member')], ctx).total).toBe(200);
@@ -50,14 +65,42 @@ describe('cart priced with a loyalty member', () => {
   });
 });
 
-describe('scan routing: customer-armed scans never hit the catalog', () => {
-  it('routes to the customer handler when armed and to the catalog otherwise', async () => {
-    const product = vi.fn(async (c: string) => `p:${c}`);
-    const customer = vi.fn(async (c: string) => `c:${c}`);
-    expect(await routeScan(true, 'LOYALTY-QR', { product, customer })).toBe('c:LOYALTY-QR');
-    expect(product).not.toHaveBeenCalled();
-    expect(await routeScan(false, '4823117506458', { product, customer })).toBe('p:4823117506458');
-    expect(customer).toHaveBeenCalledTimes(1);
+describe('automatic scan routing', () => {
+  const handlers = () => ({
+    product: vi.fn(async (code: string) => code === '4823117506458' ? 'product' : null),
+    mobile: vi.fn(async () => 'mobile'),
+    physical: vi.fn(async () => 'physical'),
+    unknown: vi.fn(() => 'unknown'),
+  });
+
+  it.each(['SGCUS1.test.123456', 'SGLOY1.test.123456'])('routes the mobile payload %s directly', async (code) => {
+    const h = handlers();
+    expect(await routeScan(` ${code} `, h)).toBe('mobile');
+    expect(h.mobile).toHaveBeenCalledWith(code);
+    expect(h.product).not.toHaveBeenCalled();
+    expect(h.physical).not.toHaveBeenCalled();
+  });
+
+  it('prioritizes an exact product match without calling either loyalty endpoint', async () => {
+    const h = handlers();
+    expect(await routeScan('4823117506458', h)).toBe('product');
+    expect(h.mobile).not.toHaveBeenCalled();
+    expect(h.physical).not.toHaveBeenCalled();
+  });
+
+  it.each(['000054455', 'Ab-12345'])('looks up a catalog miss as a physical card without changing %s', async (code) => {
+    const h = handlers();
+    expect(await routeScan(code, h)).toBe('physical');
+    expect(h.product).toHaveBeenCalledWith(code);
+    expect(h.physical).toHaveBeenCalledWith(code);
+    expect(h.mobile).not.toHaveBeenCalled();
+  });
+
+  it('does not send unrelated QR URLs to loyalty lookup', async () => {
+    const h = handlers();
+    expect(await routeScan('https://example.test/customer', h)).toBe('unknown');
+    expect(h.mobile).not.toHaveBeenCalled();
+    expect(h.physical).not.toHaveBeenCalled();
   });
 });
 
@@ -70,9 +113,11 @@ describe('long QR payloads', () => {
     expect(d.feed('Enter', t + 4)).toEqual({ type: 'scan', code: payload });
   });
 
-  it('customer mode accepts free-form payloads, rejects control characters', () => {
-    expect(isAcceptableCustomerCode('https://x.y/c?code=abc.def')).toBe(true);
-    expect(isAcceptableCustomerCode('ab')).toBe(false);
-    expect(isAcceptableCustomerCode('abcd\u0007efg')).toBe(false);
+  it('the checkout camera accepts loyalty QR and physical barcode payloads without changing mode', () => {
+    expect(isAcceptableCheckoutCode('SGCUS1.624401a8-c289-43f7-8b65-3b9401db29c1.123456')).toBe(true);
+    expect(isAcceptableCheckoutCode('000054455')).toBe(true);
+    expect(isAcceptableCheckoutCode('https://example.test/' + 'x'.repeat(50))).toBe(false);
+    expect(isAcceptableCheckoutCode('ab')).toBe(false);
+    expect(isAcceptableCheckoutCode('SGCUS1.abcd\u0007efg')).toBe(false);
   });
 });

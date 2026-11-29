@@ -93,13 +93,13 @@ export function ProductionOrderTable() {
     {
       key: "createdAt",
       header: t("headerCreatedAt"),
-      cellStyle: { color: "#6B7280", fontSize: 12 },
+      cellStyle: { color: "var(--text-secondary)", fontSize: 12 },
       render: (order) => formatDate(order.createdAt, intlLocale),
     },
     {
       key: "completedAt",
       header: t("headerCompletedAt"),
-      cellStyle: { color: "#6B7280", fontSize: 12 },
+      cellStyle: { color: "var(--text-secondary)", fontSize: 12 },
       render: (order) => (order.completedAt ? formatDate(order.completedAt, intlLocale) : "—"),
     },
   ];

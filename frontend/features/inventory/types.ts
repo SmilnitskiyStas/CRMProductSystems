@@ -10,6 +10,8 @@ export interface Product {
   unit: string;
   managementType: string;
   itemType: string;
+  isOwnProduction?: boolean;
+  canUseInProduction?: boolean;
   minStock: number;
   maxStock: number;
   safetyBuffer: number;
@@ -85,6 +87,8 @@ export interface CreateProductPayload {
   unit: string;
   managementType: string;
   itemType?: string;
+  isOwnProduction?: boolean;
+  canUseInProduction?: boolean;
   minStock: number;
   maxStock: number;
   safetyBuffer: number;

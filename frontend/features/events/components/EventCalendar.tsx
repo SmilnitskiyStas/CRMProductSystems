@@ -10,7 +10,7 @@ interface Props {
   year: number;
   month: number; // 1-12
   events: DemandEvent[];
-  onEventClick: (event: DemandEvent) => void;
+  onEventClick: (event: DemandEvent, dateIso: string) => void;
   onDayClick: (isoDate: string) => void;
   /** Weather per `yyyy-MM-dd`, when a single location is selected. */
   weatherByDate?: Map<string, WeatherDay>;
@@ -40,7 +40,7 @@ export function EventCalendar({ year, month, events, onEventClick, onDayClick, w
       <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: 6, marginBottom: 6 }}>
         {weekdayLabels.map((d) => (
           <div key={d} style={{
-            color: "#6B7280", fontSize: 11, fontWeight: 600,
+            color: "var(--text-secondary)", fontSize: 11, fontWeight: 600,
             textTransform: "uppercase", textAlign: "center", padding: 4,
           }}>{d}</div>
         ))}
@@ -79,7 +79,7 @@ export function EventCalendar({ year, month, events, onEventClick, onDayClick, w
                 gap: 4, marginBottom: 6,
               }}>
                 <span style={{
-                  color: isToday ? "#93C5FD" : "#6B7280",
+                  color: isToday ? "#93C5FD" : "var(--text-secondary)",
                   fontSize: 12, fontWeight: isToday ? 700 : 500,
                 }}>
                   {day}
@@ -110,7 +110,7 @@ export function EventCalendar({ year, month, events, onEventClick, onDayClick, w
                   return (
                     <div
                       key={ev.id}
-                      onClick={(e) => { e.stopPropagation(); onEventClick(ev); }}
+                      onClick={(e) => { e.stopPropagation(); onEventClick(ev, dateIso); }}
                       title={t("eventTooltip", { name: ev.name, type: label, count: ev.coefficients.length })}
                       style={{
                         background: style.bg, color: style.color,
@@ -123,7 +123,7 @@ export function EventCalendar({ year, month, events, onEventClick, onDayClick, w
                   );
                 })}
                 {dayEvents.length > 3 && (
-                  <div style={{ color: "#4B5563", fontSize: 10 }}>{t("moreEvents", { count: dayEvents.length - 3 })}</div>
+                  <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 10 }}>{t("moreEvents", { count: dayEvents.length - 3 })}</div>
                 )}
               </div>
             </div>

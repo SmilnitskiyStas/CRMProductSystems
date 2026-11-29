@@ -22,7 +22,7 @@ interface Props {
 function DetailField({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div style={{ minWidth: 0 }}>
-      <div style={{ color: "#4B5563", fontSize: 10, marginBottom: 2, textTransform: "uppercase", letterSpacing: "0.04em" }}>
+      <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 10, marginBottom: 2, textTransform: "uppercase", letterSpacing: "0.04em" }}>
         {label}
       </div>
       <div style={{ color: "#E8EDF5", fontSize: 12, wordBreak: "break-word" }}>{children}</div>
@@ -61,7 +61,7 @@ export function MovementLog({ movements, lineMeta, intlLocale, hoveredId, onHove
         display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, flexWrap: "wrap",
         marginBottom: 8, paddingBottom: 6, borderBottom: "1px solid #1F2937",
       }}>
-        <span style={{ color: "#4B5563", fontSize: 11, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.05em" }}>
+        <span style={{ color: "hsl(var(--muted-foreground))", fontSize: 11, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.05em" }}>
           {t("eventLog")} <span style={{ color: "#374151" }}>· {filtered.length}</span>
         </span>
 
@@ -77,7 +77,7 @@ export function MovementLog({ movements, lineMeta, intlLocale, hoveredId, onHove
                   fontSize: 11, padding: "2px 9px", borderRadius: 999, cursor: "pointer",
                   background: active ? `${color}22` : "transparent",
                   border: `1px solid ${active ? color : "#1F2937"}`,
-                  color: active ? "#E8EDF5" : "#6B7280",
+                  color: active ? "#E8EDF5" : "var(--text-secondary)",
                 }}
               >
                 {type ? lineMeta[type]?.label ?? type : tl("all")}
@@ -114,7 +114,7 @@ export function MovementLog({ movements, lineMeta, intlLocale, hoveredId, onHove
                 onClick={() => setExpandedId(expanded ? null : m.id)}
                 style={{ display: "flex", alignItems: "center", gap: 10, padding: "7px 12px", cursor: "pointer" }}
               >
-                {expanded ? <ChevronDown size={13} color="#4B5563" /> : <ChevronRight size={13} color="#4B5563" />}
+                {expanded ? <ChevronDown size={13} color="hsl(var(--muted-foreground))" /> : <ChevronRight size={13} color="hsl(var(--muted-foreground))" />}
                 <div style={{ width: 8, height: 8, borderRadius: "50%", flexShrink: 0, background: color }} />
 
                 {/* When it happened — date and time, always visible without expanding */}
@@ -137,17 +137,17 @@ export function MovementLog({ movements, lineMeta, intlLocale, hoveredId, onHove
                   overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap",
                 }}>
                   {store}
-                  {m.performedByName && <span style={{ color: "#4B5563" }}> · {m.performedByName}</span>}
+                  {m.performedByName && <span style={{ color: "hsl(var(--muted-foreground))" }}> · {m.performedByName}</span>}
                 </span>
 
                 {m.quantityBefore != null && m.quantityAfter != null ? (
-                  <span style={{ color: "#4B5563", fontSize: 11, flexShrink: 0, whiteSpace: "nowrap" }}>
+                  <span style={{ color: "hsl(var(--muted-foreground))", fontSize: 11, flexShrink: 0, whiteSpace: "nowrap" }}>
                     <span style={{ fontFamily: "monospace" }}>{m.quantityBefore}</span>
                     <span style={{ margin: "0 4px" }}>→</span>
                     <span style={{ fontFamily: "monospace", color: "#38BDF8" }}>{m.quantityAfter}</span>
                   </span>
                 ) : m.quantityAfter != null ? (
-                  <span style={{ color: "#4B5563", fontSize: 11, flexShrink: 0 }}>
+                  <span style={{ color: "hsl(var(--muted-foreground))", fontSize: 11, flexShrink: 0 }}>
                     {t("balancePrefix")} <span style={{ fontFamily: "monospace", color: "#38BDF8" }}>{m.quantityAfter}</span>
                   </span>
                 ) : null}
@@ -179,7 +179,7 @@ export function MovementLog({ movements, lineMeta, intlLocale, hoveredId, onHove
                   <DetailField label={tl("batch")}>
                     {m.batchNumber ?? "—"}
                     {m.batchExpiryDate && (
-                      <span style={{ color: "#6B7280" }}>
+                      <span style={{ color: "var(--text-secondary)" }}>
                         {" "}· {tl("expires")} {new Date(m.batchExpiryDate).toLocaleDateString(intlLocale)}
                       </span>
                     )}
@@ -193,7 +193,7 @@ export function MovementLog({ movements, lineMeta, intlLocale, hoveredId, onHove
                           : m.referenceType === "stock_transfer_cancellation" ? tl("transferCancellation")
                           : m.referenceType}
                         {m.referenceId && (
-                          <span style={{ color: "#6B7280", fontFamily: "monospace", fontSize: 11 }}>
+                          <span style={{ color: "var(--text-secondary)", fontFamily: "monospace", fontSize: 11 }}>
                             {" "}#{m.referenceId.slice(0, 8)}
                           </span>
                         )}

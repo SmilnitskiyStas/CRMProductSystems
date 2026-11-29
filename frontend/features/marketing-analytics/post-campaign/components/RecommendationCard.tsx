@@ -96,7 +96,7 @@ export function RecommendationCard({
       {/* No-control-group caveat — mandatory per source doc §17.8/§28: the causal language in the
           copy above ("кампанія підняла продажі", etc.) is not statistically proven without a
           holdout/control audience. */}
-      <p style={{ color: "#4B5563", fontSize: 10.5, lineHeight: 1.5, margin: 0, fontStyle: "italic" }}>{t("noControlGroupNote")}</p>
+      <p style={{ color: "hsl(var(--muted-foreground))", fontSize: 10.5, lineHeight: 1.5, margin: 0, fontStyle: "italic" }}>{t("noControlGroupNote")}</p>
     </div>
   );
 }

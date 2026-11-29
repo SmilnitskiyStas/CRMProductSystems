@@ -63,7 +63,7 @@ export interface CreateWriteOffRequest {
 // the status/reason value itself. Colors stay here since they're not language-dependent.
 
 export const WRITE_OFF_STATUS_COLOR: Record<WriteOffStatus, { bg: string; text: string }> = {
-  draft: { bg: "#111827", text: "#6B7280" },
+  draft: { bg: "#111827", text: "var(--text-secondary)" },
   pending_approval: { bg: "#2D2208", text: "#FBBF24" },
   approved: { bg: "#052E16", text: "#4ADE80" },
   rejected: { bg: "#1F0A0A", text: "#F87171" },

@@ -246,6 +246,26 @@ public sealed class UserService : IUserService
         if (requestedRank > actingRank)
             return (null, $"You do not have permission to invite a role higher than your own ('{actingUser.Role}').");
 
+        var locationIds = request.LocationIds?.Distinct().ToArray() ?? [];
+        if ((locationIds.Length > 0 || request.TenantRoleId.HasValue) && actingUser.Role != AppRoles.EnterpriseAdmin)
+            return (null, "You do not have permission to assign locations or a role template during invitation.");
+
+        if (locationIds.Length > 0 && (!LocationScopedRoles.Contains(request.Role) || request.StoreId.HasValue))
+            return (null, "Вкажіть список локацій лише для ролі з доступом до окремих локацій і без окремої основної локації.");
+
+        if (request.TenantRoleId is Guid templateId)
+        {
+            var template = await _tenantRoles.GetByIdAsync(tenantId, templateId, ct);
+            if (template is null || !template.IsActive)
+                return (null, "Шаблон ролі не знайдено або він неактивний.");
+        }
+
+        foreach (var locationId in locationIds)
+        {
+            if (!await _locations.BelongsToTenantAsync(tenantId, locationId, ct))
+                return (null, "Вказана локація не належить цьому тенанту.");
+        }
+
         var existing = await _users.GetByEmailAsync(request.Email.ToLowerInvariant(), ct);
         if (existing is not null)
             return (null, $"Email '{request.Email}' is already registered.");
@@ -266,6 +286,8 @@ public sealed class UserService : IUserService
 
         if (request.LegalEntityId.HasValue)
             user.SetLegalEntity(request.LegalEntityId);
+        if (request.TenantRoleId.HasValue)
+            user.SetTenantRole(request.TenantRoleId);
 
         await _users.AddAsync(user, ct);
 
@@ -273,7 +295,22 @@ public sealed class UserService : IUserService
         // User.StoreId (network_manager/enterprise_admin/supplier_admin are untouched here —
         // see SingleLocationRoles). Safe to reference user.Id already — User.Create assigns
         // it synchronously, no DB round-trip needed before this write.
-        await SyncSingleLocationAsync(tenantId, user.Id, request.Role, request.StoreId, actingUserId, ct);
+        if (locationIds.Length > 0)
+        {
+            await _userLocations.ReplaceForUserAsync(tenantId, user.Id, locationIds, actingUserId, ct);
+            await LogAsync(tenantId, actingUserId, "user.locations_updated", "User", user.Id,
+                System.Text.Json.JsonSerializer.Serialize(new { locationIds }), ct);
+        }
+        else
+        {
+            await SyncSingleLocationAsync(tenantId, user.Id, request.Role, request.StoreId, actingUserId, ct);
+        }
+
+        if (request.TenantRoleId.HasValue)
+        {
+            await LogAsync(tenantId, user.Id, "user.tenant_role_assigned", "User", user.Id,
+                System.Text.Json.JsonSerializer.Serialize(new { tenantRoleId = request.TenantRoleId }), ct);
+        }
 
         await LogAsync(tenantId, user.Id, "user.invited",
             entityType: "User", entityId: user.Id,

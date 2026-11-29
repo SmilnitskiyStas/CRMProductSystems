@@ -33,7 +33,7 @@ export default function ProviderTeamPage() {
   if (isLoading) {
     return (
       <div style={{ display: "flex", alignItems: "center", justifyContent: "center", height: "60vh" }}>
-        <div style={{ color: "#4B5563", fontSize: 14 }}>{t("loading")}</div>
+        <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 14 }}>{t("loading")}</div>
       </div>
     );
   }

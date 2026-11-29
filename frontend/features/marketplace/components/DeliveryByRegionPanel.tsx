@@ -23,7 +23,7 @@ export function DeliveryByRegionPanel({ stats }: Props) {
 
   if (!stats || stats.length === 0) {
     return (
-      <div style={{ color: "#4B5563", fontSize: 12, padding: "10px 2px" }}>
+      <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 12, padding: "10px 2px" }}>
         {t("empty")}
       </div>
     );
@@ -59,7 +59,7 @@ export function DeliveryByRegionPanel({ stats }: Props) {
           <span style={{ color: "#E8EDF5", fontSize: 13, fontWeight: 600, whiteSpace: "nowrap" }}>
             {t("days", { days: fmtDays(s.avgDeliveryDays) })}
           </span>
-          <span style={{ color: "#4B5563", fontSize: 11, whiteSpace: "nowrap" }}>
+          <span style={{ color: "hsl(var(--muted-foreground))", fontSize: 11, whiteSpace: "nowrap" }}>
             {t("sample", { n: s.sampleSize })}
           </span>
         </div>

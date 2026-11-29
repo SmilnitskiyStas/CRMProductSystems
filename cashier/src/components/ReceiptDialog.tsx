@@ -57,15 +57,17 @@ export function ReceiptDialog({ sale, onDone }: { sale: SaleReceipt; onDone: () 
             </div>
           ))}
         </div>
-        {sale.customerName && (
+        {sale.benefit && (
+          <p className="text-sm text-slate-300">Пільговий код: {sale.benefit.name} ({sale.benefit.code})</p>
+        )}
+        {sale.customerName && <p className="text-sm text-slate-300">Клієнт: {sale.customerName}</p>}
+        {sale.loyaltyAccrued != null ? (
           <p className="text-sm text-slate-300">
-            Клієнт: {sale.customerName}
-            {sale.loyaltyAccrued != null
-              ? ` · Нараховано бонусів: ${formatMoney(sale.loyaltyAccrued).replace(' ₴', '')}${sale.loyaltyBalance != null ? ` · Баланс: ${formatMoney(sale.loyaltyBalance).replace(' ₴', '')}` : ''}`
-              : sale.local
-                ? ' · Бонуси будуть нараховані після синхронізації'
-                : ''}
+            Нараховано бонусів: {formatMoney(sale.loyaltyAccrued).replace(' ₴', '')}
+            {sale.loyaltyBalance != null && ` · Баланс: ${formatMoney(sale.loyaltyBalance).replace(' ₴', '')}`}
           </p>
+        ) : sale.local && (sale.loyaltyAccrualPending ?? Boolean(sale.customerName)) && (
+          <p className="text-sm text-slate-300">Бонуси будуть нараховані після синхронізації</p>
         )}
         {repriced && (
           <p className="rounded-lg bg-amber-500/10 px-4 py-3 text-amber-300">
@@ -74,6 +76,12 @@ export function ReceiptDialog({ sale, onDone }: { sale: SaleReceipt; onDone: () 
         )}
 
         <div className="space-y-1 text-lg">
+          {(sale.benefitDiscountAmount ?? 0) > 0 && (
+            <div className="flex justify-between">
+              <span className="text-slate-400">Пільгова знижка</span>
+              <span>−{formatMoney(sale.benefitDiscountAmount!)}</span>
+            </div>
+          )}
           <div className="flex justify-between">
             <span className="text-slate-400">Сума</span>
             <span className="font-bold">{formatMoney(sale.subtotal)}</span>

@@ -96,7 +96,7 @@ export function CustomerTable({
             : <span style={{ color: "#374151", fontSize: 12 }}>—</span>
           }
           {c.tags.length > 3 && (
-            <span style={{ color: "#4B5563", fontSize: 11 }}>+{c.tags.length - 3}</span>
+            <span style={{ color: "hsl(var(--muted-foreground))", fontSize: 11 }}>+{c.tags.length - 3}</span>
           )}
         </div>
       ),
@@ -119,7 +119,7 @@ export function CustomerTable({
       key: "createdAt",
       header: t("headerCreatedAt"),
       render: (c) => (
-        <span style={{ color: "#4B5563", fontSize: 12 }}>{formatDate(c.createdAt, intlLocale)}</span>
+        <span style={{ color: "hsl(var(--muted-foreground))", fontSize: 12 }}>{formatDate(c.createdAt, intlLocale)}</span>
       ),
     },
     {

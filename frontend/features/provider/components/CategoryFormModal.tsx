@@ -204,7 +204,7 @@ export function CategoryFormModal({ category, presetParentId, allCategories, onC
             ))}
           </div>
           {businessTypes.length === 0 && (
-            <p style={{ color: "#6B7280", fontSize: 11, margin: "6px 0 0" }}>{t("modal.businessTypesAllHint")}</p>
+            <p style={{ color: "var(--text-secondary)", fontSize: 11, margin: "6px 0 0" }}>{t("modal.businessTypesAllHint")}</p>
           )}
         </div>
 
@@ -224,7 +224,7 @@ export function CategoryFormModal({ category, presetParentId, allCategories, onC
           <div style={{ color: "#9CA3AF", fontSize: 12, fontWeight: 600, marginBottom: 4 }}>
             {t("modal.defaultsTitle")}
           </div>
-          <p style={{ color: "#6B7280", fontSize: 11, margin: "0 0 10px" }}>{t("modal.defaultsHint")}</p>
+          <p style={{ color: "var(--text-secondary)", fontSize: 11, margin: "0 0 10px" }}>{t("modal.defaultsHint")}</p>
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
             <div>
               <label style={labelStyle}>{tForm("vatRateLabel")}</label>

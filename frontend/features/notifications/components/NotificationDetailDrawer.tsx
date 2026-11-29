@@ -1,8 +1,9 @@
 "use client";
 
-import { useTranslations, useLocale } from "next-intl";
+import { useFormatter, useTranslations, useLocale } from "next-intl";
 import { CheckCircle, Clock, Send, AlertTriangle, RotateCcw } from "lucide-react";
 import type { NotificationHistoryItem } from "../types";
+import { notificationMessage } from "../notificationMessage";
 import {
   getEventTypeLabel,
   getChannelLabel,
@@ -29,11 +30,6 @@ function formatDateFull(iso: string, locale: string): string {
   });
 }
 
-function parsePayload(raw: string | null): Record<string, unknown> | null {
-  if (!raw) return null;
-  try { return JSON.parse(raw) as Record<string, unknown>; } catch { return null; }
-}
-
 const STATUS_ICON: Record<string, { icon: React.ReactNode; color: string }> = {
   sent:    { icon: <CheckCircle size={14} />, color: "#4ADE80" },
   failed:  { icon: <AlertTriangle size={14} />, color: "#F87171" },
@@ -49,6 +45,8 @@ export function NotificationDetailDrawer({ item, onClose, onMarkUnread }: Props)
   const tStatus = useTranslations("Dashboard.notifications.status");
   const tEventSource = useTranslations("Dashboard.notifications.eventSource");
   const locale = useLocale();
+  const tPayload = useTranslations("Dashboard.notifications.history.payload");
+  const format = useFormatter();
   const intlLocale = locale === "en" ? "en-US" : "uk-UA";
   if (!item) return null;
 
@@ -59,7 +57,7 @@ export function NotificationDetailDrawer({ item, onClose, onMarkUnread }: Props)
   const statusKey  = item.status in STATUS_ICON ? item.status : "pending";
   const statusIcon = STATUS_ICON[statusKey];
   const statusLabel = tStatus(statusKey);
-  const parsed    = parsePayload(item.payload);
+  const message = notificationMessage(tPayload, item.eventType, item.payload, item.title, format.number);
 
   return (
     <DetailDrawer
@@ -122,20 +120,9 @@ export function NotificationDetailDrawer({ item, onClose, onMarkUnread }: Props)
 
           {/* Message / Payload */}
           <Section title={t("messageSectionTitle")}>
-            {parsed ? (
-              <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-                {Object.entries(parsed).map(([k, v]) => (
-                  <Row key={k} label={k} value={String(v)} />
-                ))}
-              </div>
-            ) : (
-              <div style={{
-                background: "#111827", borderRadius: 8, padding: "10px 12px",
-                color: "#D1D5DB", fontSize: 13, lineHeight: 1.5,
-              }}>
-                {item.payload ?? t("noPayload")}
-              </div>
-            )}
+            <div className="break-words px-3 py-2.5 text-sm leading-relaxed">
+              {message}
+            </div>
           </Section>
 
           {/* ID (for debugging / support) */}
@@ -152,7 +139,7 @@ export function NotificationDetailDrawer({ item, onClose, onMarkUnread }: Props)
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div>
-      <div style={{ color: "#4B5563", fontSize: 11, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 8 }}>
+      <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 11, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 8 }}>
         {title}
       </div>
       <div style={{ background: "#111827", borderRadius: 8, padding: "4px 0", border: "1px solid #1F2937" }}>
@@ -174,7 +161,7 @@ function Row({ label, value, icon, valueStyle }: {
       padding: "8px 12px", gap: 12,
       borderBottom: "1px solid #1F2937",
     }}>
-      <span style={{ color: "#6B7280", fontSize: 12, flexShrink: 0 }}>{label}</span>
+      <span style={{ color: "var(--text-secondary)", fontSize: 12, flexShrink: 0 }}>{label}</span>
       <span style={{ color: "#D1D5DB", fontSize: 12, textAlign: "right", display: "flex", alignItems: "center", gap: 4, ...valueStyle }}>
         {icon}{value}
       </span>

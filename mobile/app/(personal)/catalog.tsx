@@ -19,6 +19,7 @@ import type { ConsumerCatalogItem } from '@/features/consumer-content/types';
 import type { NewsPromotionProduct } from '@/features/loyalty/news';
 import { useMobileConfig } from '@/features/mobile-config/MobileConfigProvider';
 import { ConfiguredRetailPage } from '@/features/server-driven-ui/ConfiguredRetailPage';
+import { consumerContentErrorMessage } from '@/features/consumer-content/errors';
 
 function formatPrice(value: number | null) {
   if (value === null) return 'Ціну уточнюйте';
@@ -151,7 +152,7 @@ function StaticConsumerCatalogScreen() {
       ) : catalogQuery.isError ? (
         <View className="flex-1 items-center justify-center px-7">
           <Ionicons name="cloud-offline-outline" size={44} color="#9ca3af" />
-          <Text className="mt-4 text-lg font-bold text-gray-900">Не вдалося завантажити каталог</Text>
+          <Text className="mt-4 text-center text-lg font-bold text-gray-900">{consumerContentErrorMessage(catalogQuery.error, 'Не вдалося завантажити каталог')}</Text>
           <Pressable onPress={() => void catalogQuery.refetch()} className="mt-5 rounded-xl bg-green-700 px-5 py-3">
             <Text className="font-bold text-white">Спробувати ще раз</Text>
           </Pressable>

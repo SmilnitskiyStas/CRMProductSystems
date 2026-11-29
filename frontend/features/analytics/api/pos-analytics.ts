@@ -1,6 +1,8 @@
 import { api } from "@/lib/api";
 import type {
   PosAnalyticsSummaryDto,
+  PosCustomerCoverageRowDto,
+  PosLoyaltySalesRowDto,
   PosAnalyticsSummaryCompareDto,
   PosRevenueTrendDto,
   PosRevenueTrendCompareDto,
@@ -105,6 +107,18 @@ function getProductSalesTrend(
 
 export const posAnalyticsApi = {
   getSummary,
+
+  getCustomerCoverage: (params: PosDateRangeParams, signal?: AbortSignal) =>
+    api.get<PosCustomerCoverageRowDto[]>(
+      `/api/analytics/pos/customer-coverage${buildQs(rangeEntries(params))}`,
+      { signal },
+    ),
+
+  getLoyaltySales: (params: PosDateRangeParams, signal?: AbortSignal) =>
+    api.get<PosLoyaltySalesRowDto[]>(
+      `/api/analytics/pos/loyalty-sales${buildQs(rangeEntries(params))}`,
+      { signal },
+    ),
 
   getRevenueTrend,
 

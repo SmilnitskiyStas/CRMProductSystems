@@ -19,7 +19,7 @@ export function AccessDenied({ title }: AccessDeniedProps) {
         justifyContent: "center",
         gap: 16,
         minHeight: 320,
-        color: "#4B5563",
+        color: "hsl(var(--muted-foreground))",
         textAlign: "center",
       }}
     >

@@ -77,24 +77,24 @@ export function PosDayDetailPanel({ date, storeId, onClose }: Props) {
       </div>
 
       {summaryLoading ? (
-        <div style={{ color: "#4B5563", fontSize: 13 }}>{tCommon("loading")}</div>
+        <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 13 }}>{tCommon("loading")}</div>
       ) : summary ? (
         <PosSummaryCards data={summary} />
       ) : (
-        <div style={{ color: "#4B5563", fontSize: 13 }}>{t("noData")}</div>
+        <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 13 }}>{t("noData")}</div>
       )}
 
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
         <div>
           {topLoading ? (
-            <div style={{ color: "#4B5563", fontSize: 13 }}>{tCommon("loading")}</div>
+            <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 13 }}>{tCommon("loading")}</div>
           ) : topProducts ? (
             <PosTopProductsTable data={topProducts} />
           ) : null}
         </div>
         <div>
           {cashiersLoading ? (
-            <div style={{ color: "#4B5563", fontSize: 13 }}>{tCommon("loading")}</div>
+            <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 13 }}>{tCommon("loading")}</div>
           ) : cashiers ? (
             <PosCashierStatsTable data={cashiers} />
           ) : null}

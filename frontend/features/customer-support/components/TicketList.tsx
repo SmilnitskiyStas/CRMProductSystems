@@ -93,16 +93,16 @@ export function TicketList({ selectedId, onSelect, customerIdFilter, onClearCust
 
       {/* Count */}
       {!isLoading && (
-        <div style={{ color: "#4B5563", fontSize: 12 }}>
+        <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 12 }}>
           {t("countLabel", { count: totalCount })}
         </div>
       )}
 
       {/* List */}
       {isLoading ? (
-        <div style={{ color: "#4B5563", fontSize: 13, padding: "20px 0" }}>{t("loading")}</div>
+        <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 13, padding: "20px 0" }}>{t("loading")}</div>
       ) : tickets.length === 0 ? (
-        <div style={{ color: "#4B5563", fontSize: 13, padding: "40px 0", textAlign: "center" }}>
+        <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 13, padding: "40px 0", textAlign: "center" }}>
           {t("empty")}
         </div>
       ) : (
@@ -135,7 +135,7 @@ export function TicketList({ selectedId, onSelect, customerIdFilter, onClearCust
                     {ticket.consumerName}
                     {ticket.customerName ? ` · ${ticket.customerName}` : ""}
                   </span>
-                  <span style={{ color: "#4B5563", fontSize: 11, marginLeft: "auto" }}>
+                  <span style={{ color: "hsl(var(--muted-foreground))", fontSize: 11, marginLeft: "auto" }}>
                     {new Date(ticket.updatedAt).toLocaleString(intlLocale, {
                       day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit",
                     })}

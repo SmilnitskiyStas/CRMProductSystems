@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Eye, ShieldCheck, BarChart2, Trash2, SlidersHorizontal } from "lucide-react";
+import { Eye, ShieldCheck, BarChart2, Trash2, SlidersHorizontal, Tag } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTranslations, useLocale } from "next-intl";
 import type { ProductStockDto, BatchStatus, StockSortBy } from "../types";
@@ -26,6 +26,7 @@ interface Props {
   onVerify?: (id: string) => void;
   onWriteOff?: (batch: ProductStockDto) => void;
   onAdjust?: (batch: ProductStockDto) => void;
+  onSetEventPrice?: (batch: ProductStockDto) => void;
   sortBy: StockSortBy;
   sortDescending: boolean;
   onSort: (key: StockSortBy) => void;
@@ -65,7 +66,7 @@ function StockDetail({ item }: { item: ProductStockDto }) {
           <DrawerField
             label={t("barcode")}
             value={
-              <span style={{ fontFamily: "monospace", color: "#4B5563" }}>
+              <span style={{ fontFamily: "monospace", color: "hsl(var(--muted-foreground))" }}>
                 {item.productBarcode ?? "—"}
               </span>
             }
@@ -107,7 +108,7 @@ function StockDetail({ item }: { item: ProductStockDto }) {
           <DrawerField
             label={t("quantityInitial")}
             value={
-              <span style={{ fontFamily: "monospace", color: "#4B5563" }}>
+              <span style={{ fontFamily: "monospace", color: "hsl(var(--muted-foreground))" }}>
                 {item.quantityInitial.toLocaleString(intlLocale)}
               </span>
             }
@@ -183,6 +184,7 @@ export function StockTable({
   onVerify,
   onWriteOff,
   onAdjust,
+  onSetEventPrice,
   sortBy,
   sortDescending,
   onSort,
@@ -192,11 +194,12 @@ export function StockTable({
   const tStatus = useTranslations("Dashboard.shelf.status");
   const locale = useLocale();
   const intlLocale = locale === "en" ? "en-US" : "uk-UA";
+  const priceFormat = new Intl.NumberFormat(intlLocale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const [selected, setSelected] = useState<ProductStockDto | null>(null);
 
   if (isLoading) {
     return (
-      <div style={{ padding: 40, textAlign: "center", color: "#4B5563", fontSize: 13 }}>
+      <div style={{ padding: 40, textAlign: "center", color: "hsl(var(--muted-foreground))", fontSize: 13 }}>
         {t("loading")}
       </div>
     );
@@ -204,7 +207,7 @@ export function StockTable({
 
   if (items.length === 0) {
     return (
-      <div style={{ padding: 40, textAlign: "center", color: "#4B5563", fontSize: 13 }}>
+      <div style={{ padding: 40, textAlign: "center", color: "hsl(var(--muted-foreground))", fontSize: 13 }}>
         {t("empty")}
       </div>
     );
@@ -257,7 +260,7 @@ export function StockTable({
           <div style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }} title={item.productName}>
             {item.productName}
           </div>
-          <div style={{ color: "#4B5563", fontSize: 11, marginTop: 1 }}>{item.storeName}</div>
+          <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 11, marginTop: 1 }}>{item.storeName}</div>
         </>
       ),
     },
@@ -285,6 +288,20 @@ export function StockTable({
       sortKey: "quantity",
       cellStyle: { color: "#E8EDF5", whiteSpace: "nowrap" },
       render: (item) => item.quantity.toLocaleString(intlLocale),
+    },
+    {
+      key: "storeRetailPrice",
+      header: t("headers.storeRetailPrice"),
+      cellStyle: { fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" },
+      render: (item) => item.storeRetailPrice == null ? "—" : priceFormat.format(item.storeRetailPrice),
+    },
+    {
+      key: "storeDiscountedPrice",
+      header: t("headers.storeDiscountedPrice"),
+      cellStyle: { fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" },
+      render: (item) => item.storeDiscountedPrice == null ? "—" : (
+        <span className="font-medium text-green-400">{priceFormat.format(item.storeDiscountedPrice)}</span>
+      ),
     },
     {
       key: "expiry",
@@ -321,6 +338,7 @@ export function StockTable({
       render: (item) => (
         <ActionMenu
           items={[
+            ...(onSetEventPrice ? [{ label: t("actionMenu.setEventPrice"), icon: <Tag size={13} />, onClick: () => onSetEventPrice(item) }] : []),
             ...(onAdjust ? [{ label: t("adjustBatch"), icon: <SlidersHorizontal size={13} />, onClick: () => onAdjust(item) }] : []),
             ...(onWriteOff ? [{
               label: t("writeOffBatch"),

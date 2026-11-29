@@ -45,7 +45,7 @@ export function ChatInboxTab() {
         )}
       </div>
 
-      {isLoading && <div style={{ color: "#4B5563", fontSize: 13 }}>{t("loading")}</div>}
+      {isLoading && <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 13 }}>{t("loading")}</div>}
       {isError && <div style={{ color: "#F87171", fontSize: 13 }}>{t("errorLoad")}</div>}
 
       {!isLoading && !isError && (
@@ -74,7 +74,7 @@ export function ChatInboxTab() {
                 </div>
                 <div
                   style={{
-                    color: "#6B7280",
+                    color: "var(--text-secondary)",
                     fontSize: 12,
                     overflow: "hidden",
                     textOverflow: "ellipsis",
@@ -86,7 +86,7 @@ export function ChatInboxTab() {
               </div>
               <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 4, flexShrink: 0 }}>
                 {session.lastMessageAt && (
-                  <div style={{ color: "#4B5563", fontSize: 11 }}>
+                  <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 11 }}>
                     {new Date(session.lastMessageAt).toLocaleString(intlLocale, {
                       day: "2-digit",
                       month: "2-digit",
@@ -116,7 +116,7 @@ export function ChatInboxTab() {
           ))}
 
           {(!sessions || sessions.length === 0) && (
-            <div style={{ color: "#4B5563", fontSize: 13, textAlign: "center", padding: "24px 0" }}>
+            <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 13, textAlign: "center", padding: "24px 0" }}>
               {t("empty")}
             </div>
           )}

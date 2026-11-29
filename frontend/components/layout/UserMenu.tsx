@@ -102,7 +102,7 @@ export function UserMenu() {
             <div style={{ color: "#E8EDF5", fontSize: 13, fontWeight: 500, lineHeight: 1.2 }}>
               {user?.fullName ?? "…"}
             </div>
-            <div style={{ color: "#4B5563", fontSize: 11, lineHeight: 1.2 }}>
+            <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 11, lineHeight: 1.2 }}>
               {getRoleLabel(tRoles, user?.role)}
             </div>
           </div>
@@ -113,7 +113,7 @@ export function UserMenu() {
               marginLeft: 4,
               transform: open ? "rotate(180deg)" : "rotate(0deg)",
               transition: "transform 0.2s",
-              color: "#4B5563",
+              color: "hsl(var(--muted-foreground))",
             }}
           >
             <path d="M2 4l4 4 4-4" stroke="currentColor" strokeWidth="1.5"
@@ -148,7 +148,7 @@ export function UserMenu() {
               <div style={{ color: "#E8EDF5", fontSize: 13, fontWeight: 600 }}>
                 {user?.fullName ?? "…"}
               </div>
-              <div style={{ color: "#4B5563", fontSize: 11, marginTop: 2 }}>
+              <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 11, marginTop: 2 }}>
                 {user?.email ?? ""}
               </div>
             </div>
@@ -193,7 +193,7 @@ export function UserMenu() {
 
             {/* Logout */}
             <button
-              style={{ ...menuItemStyle, color: "#6B7280" }}
+              style={{ ...menuItemStyle, color: "var(--text-secondary)" }}
               onClick={() => { setOpen(false); logout.mutate(); }}
               onMouseEnter={(e) => {
                 (e.currentTarget as HTMLElement).style.background = "#2a0a0a";
@@ -201,7 +201,7 @@ export function UserMenu() {
               }}
               onMouseLeave={(e) => {
                 (e.currentTarget as HTMLElement).style.background = "transparent";
-                (e.currentTarget as HTMLElement).style.color = "#6B7280";
+                (e.currentTarget as HTMLElement).style.color = "var(--text-secondary)";
               }}
             >
               <LogOut size={15} />

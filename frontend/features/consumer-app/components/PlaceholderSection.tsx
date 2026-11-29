@@ -30,7 +30,7 @@ export function PlaceholderSection({ icon: Icon }: PlaceholderSectionProps) {
         justifyContent: "center",
         gap: 16,
         minHeight: 280,
-        color: "#4B5563",
+        color: "hsl(var(--muted-foreground))",
         textAlign: "center",
         border: "1px dashed #2A3441",
         borderRadius: 12,

@@ -1,0 +1,17 @@
+[Unit]
+Description=AgruSystems append-only remote file backup on APP
+After=network-online.target
+OnFailure=agrusystems-alert.service
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/agrusystems/shelfguard/files.env
+ExecStart=/usr/bin/bash /opt/agrusystems/infra/topology/backup/files-backup.sh
+StateDirectory=agrusystems
+CacheDirectory=agrusystems-restic
+Environment=RESTIC_CACHE_DIR=/var/cache/agrusystems-restic
+UMask=0077
+Nice=10
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/agrusystems /var/cache/agrusystems-restic /run

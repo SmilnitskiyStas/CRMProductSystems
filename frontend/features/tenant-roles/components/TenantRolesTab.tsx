@@ -2,7 +2,8 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
-import { Plus, Pencil, Archive, Shield, ChevronDown, ChevronRight } from "lucide-react";
+import { ANALYTICS_DIRECTIONS, normalizeLegacyAnalyticsTabs, type AnalyticsDirection } from "@/features/analytics/reportCatalog";
+import { Pencil, Archive, Shield, ChevronDown, ChevronRight } from "lucide-react";
 import {
   useTenantRoles,
   useTenantRoleCapabilities,
@@ -12,6 +13,8 @@ import {
   useArchiveTenantRole,
 } from "../hooks/useTenantRoles";
 import { useUsers } from "@/features/users/hooks/useUsers";
+import { useModules } from "@/features/modules/hooks/useModules";
+import { toggleRoleTabSelection, visibleRoleTabGroups } from "../roleTabModules";
 import type { TenantRoleDto, TenantTabDto, TenantTabGroupDto } from "../types";
 import { Btn } from "@/components/ui/Btn";
 import { Modal } from "@/components/ui/Modal";
@@ -23,13 +26,12 @@ import { inputStyle } from "@/components/ui/fieldStyles";
  * Rendered as the "Шаблони ролей" tab on /users — caller (page.tsx) gates visibility to
  * enterprise_admin+, mirroring backend's AtLeastEnterpriseAdmin-only TenantRolesController.
  */
-export function TenantRolesTab() {
+export function TenantRolesTab({ creating, onCreateClose }: { creating: boolean; onCreateClose: () => void }) {
   const t = useTranslations("Dashboard.tenantRoles.tab");
   const [showArchived, setShowArchived] = useState(false);
   const { data: roles, isLoading, isError } = useTenantRoles(showArchived);
   const { data: users } = useUsers();
   const [editRole, setEditRole] = useState<TenantRoleDto | null>(null);
-  const [creating, setCreating] = useState(false);
   const archiveRole = useArchiveTenantRole();
 
   // Assigned-user count per template — cheap to derive client-side from the already-fetched
@@ -72,7 +74,7 @@ export function TenantRolesTab() {
           )}
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-          <label style={{ display: "flex", alignItems: "center", gap: 6, color: "#6B7280", fontSize: 12, cursor: "pointer" }}>
+          <label style={{ display: "flex", alignItems: "center", gap: 6, color: "var(--text-secondary)", fontSize: 12, cursor: "pointer" }}>
             <input
               type="checkbox"
               checked={showArchived}
@@ -81,18 +83,15 @@ export function TenantRolesTab() {
             />
             {t("showArchived")}
           </label>
-          <Btn icon={<Plus size={14} />} onClick={() => setCreating(true)}>
-            {t("newTemplate")}
-          </Btn>
         </div>
       </div>
 
-      <p style={{ color: "#4B5563", fontSize: 13, marginTop: -10, marginBottom: 18 }}>
+      <p style={{ color: "hsl(var(--muted-foreground))", fontSize: 13, marginTop: -10, marginBottom: 18 }}>
         {t("description")}
       </p>
 
       {isLoading && (
-        <div style={{ color: "#4B5563", fontSize: 13 }}>{t("loading")}</div>
+        <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 13 }}>{t("loading")}</div>
       )}
 
       {isError && (
@@ -115,14 +114,14 @@ export function TenantRolesTab() {
           ))}
 
           {(!roles || roles.length === 0) && (
-            <div style={{ color: "#4B5563", fontSize: 13 }}>
+            <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 13 }}>
               {showArchived ? t("emptyArchived") : t("emptyActive")}
             </div>
           )}
         </div>
       )}
 
-      {creating && <TenantRoleFormModal onClose={() => setCreating(false)} />}
+      {creating && <TenantRoleFormModal onClose={onCreateClose} />}
       {editRole && <TenantRoleFormModal role={editRole} onClose={() => setEditRole(null)} />}
     </div>
   );
@@ -191,9 +190,9 @@ function TenantRoleCard({ role, assignedCount, onEdit, onArchive, archivePending
           <button
             onClick={onEdit}
             title={t("editTitle")}
-            style={{ background: "none", border: "none", color: "#4B5563", cursor: "pointer", padding: 5 }}
+            style={{ background: "none", border: "none", color: "hsl(var(--muted-foreground))", cursor: "pointer", padding: 5 }}
             onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.color = "#60A5FA"; }}
-            onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.color = "#4B5563"; }}
+            onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.color = "hsl(var(--muted-foreground))"; }}
           >
             <Pencil size={14} />
           </button>
@@ -201,9 +200,9 @@ function TenantRoleCard({ role, assignedCount, onEdit, onArchive, archivePending
             onClick={onArchive}
             disabled={archivePending}
             title={t("archiveTitle")}
-            style={{ background: "none", border: "none", color: "#4B5563", cursor: archivePending ? "not-allowed" : "pointer", padding: 5 }}
+            style={{ background: "none", border: "none", color: "hsl(var(--muted-foreground))", cursor: archivePending ? "not-allowed" : "pointer", padding: 5 }}
             onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.color = "#F87171"; }}
-            onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.color = "#4B5563"; }}
+            onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.color = "hsl(var(--muted-foreground))"; }}
           >
             <Archive size={14} />
           </button>
@@ -223,13 +222,17 @@ interface FormModalProps {
 function TenantRoleFormModal({ role, onClose }: FormModalProps) {
   const t = useTranslations("Dashboard.tenantRoles.formModal");
   const { data: groups, isLoading: groupsLoading } = useTenantRoleCapabilities();
-  const { data: tabs, isLoading: tabsLoading } = useTenantRoleTabs();
+  const { data: tabs, isLoading: tabsLoading, isError: tabsError } = useTenantRoleTabs();
+  const { data: modules, isLoading: modulesLoading, isError: modulesError } = useModules();
+  const visibleTabs = tabs && modules ? visibleRoleTabGroups(tabs, modules.modules) : undefined;
   const create = useCreateTenantRole();
   const update = useUpdateTenantRole();
 
   const [name, setName] = useState(role?.name ?? "");
   const [capabilities, setCapabilities] = useState<Set<string>>(new Set(role?.capabilities ?? []));
-  const [allowedTabs, setAllowedTabs] = useState<Set<string>>(new Set(role?.allowedTabs ?? []));
+  const analyticsT = useTranslations("Dashboard.analyticsHub");
+  const [analyticsDirections, setAnalyticsDirections] = useState<AnalyticsDirection[] | null>(role?.analyticsDirections ?? null);
+  const [allowedTabs, setAllowedTabs] = useState(() => normalizeLegacyAnalyticsTabs(role?.allowedTabs ?? []));
   const [error, setError] = useState<string | null>(null);
 
   const isEdit = !!role;
@@ -244,80 +247,29 @@ function TenantRoleFormModal({ role, onClose }: FormModalProps) {
     });
   }
 
-  /**
-   * Toggles a single item-level tab (TASK-399 — per-item granularity, was per-group-only).
-   * An item reads as "checked" either because its own key is in `allowedTabs` OR because the
-   * whole group is bulk-granted via `group.groupKey` (backward compat with pre-TASK-398
-   * "select all" templates — see TenantRoleTabs.cs). Toggling has to account for both:
-   *
-   * - Unchecking an item that's only checked via the group key must EXPAND that coarse grant
-   *   into individual item keys for every sibling except the one being unchecked — "select all"
-   *   = whole group visible; unchecking one item must leave the rest visible, not the whole group.
-   * - Checking an item that completes the group (every sibling now individually checked)
-   *   COLLAPSES back into the single coarse `groupKey` — keeps `allowedTabs` tidy and matches
-   *   how a "select all" template is actually stored (same shape a pre-TASK-398 template has).
-   * - `group.groupKey === null` (the standalone Dashboard pseudo-group) skips both group-key
-   *   branches entirely — Dashboard's single item is just added/removed directly, matching how
-   *   its bare "dashboard" key already served both roles before TASK-398.
-   */
-  function toggleTabItem(group: TenantTabGroupDto, item: TenantTabDto) {
-    setAllowedTabs((prev) => {
-      const next = new Set(prev);
-      const { groupKey } = group;
-      const viaGroup = groupKey != null && next.has(groupKey);
-      const currentlyChecked = next.has(item.key) || viaGroup;
-
-      if (currentlyChecked) {
-        if (viaGroup && groupKey != null) {
-          next.delete(groupKey);
-          for (const it of group.items) {
-            if (it.key !== item.key) next.add(it.key);
-          }
-        } else {
-          next.delete(item.key);
-        }
-      } else {
-        next.add(item.key);
-        if (groupKey != null && group.items.every((it) => next.has(it.key))) {
-          for (const it of group.items) next.delete(it.key);
-          next.add(groupKey);
-        }
-      }
-      return next;
-    });
-  }
-
-  /** "Select all" checkbox for a group header — grants/revokes every item in the group at
-   *  once. Collapses to the single coarse `groupKey` when checking (same rationale as
-   *  `toggleTabItem`'s collapse branch); clears both the group key and any partial item-level
-   *  entries when unchecking. */
-  function toggleTabGroupAll(group: TenantTabGroupDto) {
-    setAllowedTabs((prev) => {
-      const next = new Set(prev);
-      const { groupKey } = group;
-      const checkedCount = group.items.filter(
-        (item) => next.has(item.key) || (groupKey != null && next.has(groupKey)),
-      ).length;
-      const allChecked = checkedCount === group.items.length;
-
-      for (const it of group.items) next.delete(it.key);
-      if (groupKey != null) next.delete(groupKey);
-
-      if (!allChecked) {
-        if (groupKey != null) next.add(groupKey);
-        else for (const it of group.items) next.add(it.key);
-      }
-      return next;
-    });
+  function toggleTabs(group: TenantTabGroupDto, itemKeys: string[]) {
+    const fullGroup = tabs?.find((entry) => entry.groupKey === group.groupKey) ?? group;
+    setAllowedTabs((previous) => toggleRoleTabSelection(previous, fullGroup, itemKeys));
   }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (!visibleTabs) return;
     setError(null);
-    const req = { name: name.trim(), capabilities: [...capabilities], allowedTabs: [...allowedTabs] };
+    const req = {
+      name: name.trim(),
+      capabilities: [...capabilities],
+      allowedTabs: [...allowedTabs],
+    };
     try {
-      if (isEdit) await update.mutateAsync({ id: role.id, data: req });
-      else await create.mutateAsync(req);
+      if (isEdit) {
+        const directionUpdate = analyticsDirections === (role.analyticsDirections ?? null)
+          ? {}
+          : { analyticsDirections, resetAnalyticsDirections: analyticsDirections === null };
+        await update.mutateAsync({ id: role.id, data: { ...req, ...directionUpdate } });
+      } else {
+        await create.mutateAsync({ ...req, analyticsDirections });
+      }
       onClose();
     } catch (err) {
       setError((err as Error)?.message ?? t("saveError"));
@@ -337,9 +289,9 @@ function TenantRoleFormModal({ role, onClose }: FormModalProps) {
           />
 
           <div>
-            <div style={{ color: "#6B7280", fontSize: 12, marginBottom: 8 }}>{t("capabilitiesLabel")}</div>
+            <div style={{ color: "var(--text-secondary)", fontSize: 12, marginBottom: 8 }}>{t("capabilitiesLabel")}</div>
             {groupsLoading && (
-              <div style={{ color: "#4B5563", fontSize: 13 }}>{t("loading")}</div>
+              <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 13 }}>{t("loading")}</div>
             )}
             <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
               {groups?.map((group) => (
@@ -362,7 +314,7 @@ function TenantRoleFormModal({ role, onClose }: FormModalProps) {
                           onChange={() => toggleCap(cap.key)}
                           style={{ width: 14, height: 14, cursor: "pointer", accentColor: "#3B82F6" }}
                         />
-                        <span style={{ color: capabilities.has(cap.key) ? "#E8EDF5" : "#4B5563", fontSize: 13 }}>
+                        <span style={{ color: capabilities.has(cap.key) ? "#E8EDF5" : "hsl(var(--muted-foreground))", fontSize: 13 }}>
                           {cap.labelUa}
                         </span>
                       </label>
@@ -373,17 +325,52 @@ function TenantRoleFormModal({ role, onClose }: FormModalProps) {
             </div>
           </div>
 
-          <div>
-            <div style={{ color: "#6B7280", fontSize: 12, marginBottom: 8 }}>{t("tabsLabel")}</div>
-            {tabsLoading && (
-              <div style={{ color: "#4B5563", fontSize: 13 }}>{t("loading")}</div>
+          <fieldset className="grid gap-2 rounded-lg border border-border p-3 text-sm">
+            <legend className="px-1 font-medium">{analyticsT("directionsTitle")}</legend>
+            <label className="flex items-center gap-2">
+              <input
+                type="checkbox"
+                checked={analyticsDirections === null}
+                onChange={(event) => setAnalyticsDirections(event.target.checked ? null : [])}
+              />
+              {analyticsT("inherit")}
+            </label>
+            {analyticsDirections !== null && (
+              <>
+                <p className="text-xs text-muted-foreground">{analyticsT("directionsHelp")}</p>
+                {ANALYTICS_DIRECTIONS.map((direction) => (
+                  <label key={direction} className="flex items-center gap-2">
+                    <input
+                      type="checkbox"
+                      checked={analyticsDirections.includes(direction)}
+                      onChange={(event) => {
+                        const checked = event.target.checked;
+                        setAnalyticsDirections((previous) => checked
+                          ? [...(previous ?? []), direction]
+                          : (previous ?? []).filter((item) => item !== direction));
+                      }}
+                    />
+                    {analyticsT(`directions.${direction}`)}
+                  </label>
+                ))}
+              </>
             )}
-            {tabs && (
+          </fieldset>
+
+          <div>
+            <div style={{ color: "var(--text-secondary)", fontSize: 12, marginBottom: 8 }}>{t("tabsLabel")}</div>
+            {(tabsLoading || modulesLoading) && (
+              <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 13 }}>{t("loading")}</div>
+            )}
+            {(tabsError || modulesError) && (
+              <p role="alert" className="text-sm text-red-400">{t("tabsLoadError")}</p>
+            )}
+            {visibleTabs && (
               <TabsTree
-                groups={tabs}
+                groups={visibleTabs}
                 allowedTabs={allowedTabs}
-                onToggleItem={toggleTabItem}
-                onToggleGroupAll={toggleTabGroupAll}
+                onToggleItem={(group, item) => toggleTabs(group, [item.key])}
+                onToggleGroupAll={(group) => toggleTabs(group, group.items.map(({ key }) => key))}
               />
             )}
           </div>
@@ -397,7 +384,7 @@ function TenantRoleFormModal({ role, onClose }: FormModalProps) {
             </div>
           )}
 
-          <Btn type="submit" fullWidth disabled={isPending} style={{ marginTop: 4 }}>
+          <Btn type="submit" fullWidth disabled={isPending || !visibleTabs} style={{ marginTop: 4 }}>
             {isPending ? t("savingButton") : (isEdit ? t("saveChangesButton") : t("createButton"))}
           </Btn>
         </form>
@@ -444,7 +431,7 @@ function TabsTree({ groups, allowedTabs, onToggleItem, onToggleGroupAll }: TabsT
             onChange={() => onToggleItem(dashboardGroup, item)}
             style={{ width: 14, height: 14, cursor: "pointer", accentColor: "#3B82F6" }}
           />
-          <span style={{ color: allowedTabs.has(item.key) ? "#E8EDF5" : "#4B5563", fontSize: 13, fontWeight: 600 }}>
+          <span style={{ color: allowedTabs.has(item.key) ? "#E8EDF5" : "hsl(var(--muted-foreground))", fontSize: 13, fontWeight: 600 }}>
             {item.labelUa}
           </span>
         </label>
@@ -473,8 +460,7 @@ interface TabGroupSectionProps {
 /**
  * One collapsible group section — header (expand toggle + group label + "select all") plus
  * its per-page item checkboxes. An item reads as checked when its own key is granted OR the
- * whole group is (backward-compat bulk grant, see `toggleTabItem`'s doc comment on the parent
- * modal for the full checked/collapse semantics). Defaults to expanded — unlike Sidebar.tsx's
+ * whole group is (backward-compatible group grant). Defaults to expanded — unlike Sidebar.tsx's
  * nav (which auto-collapses inactive groups to save space), this is a config editor where an
  * admin benefits from seeing everything they're about to grant.
  */
@@ -511,7 +497,7 @@ function TabGroupSection({ group, allowedTabs, onToggleItem, onToggleGroupAll }:
           {expanded ? <ChevronDown size={13} /> : <ChevronRight size={13} />}
           {group.groupLabelUa}
         </button>
-        <label style={{ display: "flex", alignItems: "center", gap: 6, cursor: "pointer", color: "#6B7280", fontSize: 11 }}>
+        <label style={{ display: "flex", alignItems: "center", gap: 6, cursor: "pointer", color: "var(--text-secondary)", fontSize: 11 }}>
           <input
             ref={selectAllRef}
             type="checkbox"
@@ -535,7 +521,7 @@ function TabGroupSection({ group, allowedTabs, onToggleItem, onToggleGroupAll }:
                   onChange={() => onToggleItem(group, item)}
                   style={{ width: 14, height: 14, cursor: "pointer", accentColor: "#3B82F6" }}
                 />
-                <span style={{ color: checked ? "#E8EDF5" : "#4B5563", fontSize: 13 }}>
+                <span style={{ color: checked ? "#E8EDF5" : "hsl(var(--muted-foreground))", fontSize: 13 }}>
                   {item.labelUa}
                 </span>
               </label>

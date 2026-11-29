@@ -41,7 +41,10 @@ public sealed class TenantRoleRepository : ITenantRoleRepository
 
     public Task UpdateAsync(TenantRole role, CancellationToken ct = default)
     {
-        _db.TenantRoles.Update(role);
+        // The service loads a tracked row. Save only its changed fields so an unrelated
+        // update cannot overwrite analytics directions changed by another request.
+        if (_db.Entry(role).State == EntityState.Detached)
+            _db.TenantRoles.Update(role);
         return Task.CompletedTask;
     }
 

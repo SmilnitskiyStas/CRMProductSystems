@@ -35,7 +35,7 @@ export default function AdminPage() {
   if (meLoading) {
     return (
       <div style={{ display: "flex", alignItems: "center", justifyContent: "center", height: "60vh" }}>
-        <div style={{ color: "#4B5563", fontSize: 14 }}>{t("loading")}</div>
+        <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 14 }}>{t("loading")}</div>
       </div>
     );
   }
@@ -138,7 +138,7 @@ export default function AdminPage() {
               <div style={{ color: s.color, opacity: 0.8 }}>{s.icon}</div>
               <div>
                 <div style={{ color: s.color, fontSize: 24, fontWeight: 700, lineHeight: 1 }}>{s.value}</div>
-                <div style={{ color: "#4B5563", fontSize: 12, marginTop: 4 }}>{s.label}</div>
+                <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 12, marginTop: 4 }}>{s.label}</div>
               </div>
             </div>
           ))}

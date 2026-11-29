@@ -40,7 +40,7 @@ const rowStyle: React.CSSProperties = {
   boxSizing: "border-box",
 };
 
-const hintStyle: React.CSSProperties = { color: "#4B5563", fontSize: 12, margin: "6px 0 0" };
+const hintStyle: React.CSSProperties = { color: "hsl(var(--muted-foreground))", fontSize: 12, margin: "6px 0 0" };
 
 /**
  * Search-driven, single-pick product finder sourced from the inventory catalog
@@ -67,12 +67,13 @@ export function EventProductPicker({ excludeIds, onPick }: Props) {
       <div style={{ position: "relative" }}>
         <Search
           size={13}
-          style={{ position: "absolute", left: 10, top: "50%", transform: "translateY(-50%)", color: "#6B7280" }}
+          style={{ position: "absolute", left: 10, top: "50%", transform: "translateY(-50%)", color: "var(--text-secondary)" }}
         />
         <input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder={t("productPickerPlaceholder")}
+          aria-label={t("productPickerPlaceholder")}
           style={inputStyle}
         />
       </div>
@@ -98,7 +99,7 @@ export function EventProductPicker({ excludeIds, onPick }: Props) {
               {product.name}
             </span>
             {product.priceRetail != null && (
-              <span style={{ color: "#6B7280", fontSize: 11, flexShrink: 0 }}>
+              <span style={{ color: "var(--text-secondary)", fontSize: 11, flexShrink: 0 }}>
                 {product.priceRetail.toLocaleString("uk-UA", { maximumFractionDigits: 2 })} ₴
               </span>
             )}

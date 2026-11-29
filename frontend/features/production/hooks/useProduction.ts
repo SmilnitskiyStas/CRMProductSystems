@@ -155,10 +155,11 @@ export function useShipOrderRequests(id: string) {
 
 // ─── Selectors ────────────────────────────────────────────────────────────────
 
-export function useProductionItems() {
+export function useProductionItems(purpose: "output" | "ingredient" = "output", search = "", selectedId?: string, enabled = true) {
   return useQuery({
-    queryKey: PRODUCTION_KEYS.items,
-    queryFn: productionApi.getItems,
+    queryKey: [...PRODUCTION_KEYS.items, purpose, search, selectedId],
+    queryFn: () => productionApi.getItems(purpose, search, selectedId),
+    enabled,
     staleTime: 60_000,
   });
 }

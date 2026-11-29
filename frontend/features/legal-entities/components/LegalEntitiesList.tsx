@@ -18,7 +18,7 @@ export function LegalEntitiesList({ entities, isLoading, canManage, onEdit, onDe
 
   if (isLoading) {
     return (
-      <div style={{ color: "#4B5563", fontSize: 13, textAlign: "center", padding: "48px 0" }}>
+      <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 13, textAlign: "center", padding: "48px 0" }}>
         {t("loading")}
       </div>
     );
@@ -26,7 +26,7 @@ export function LegalEntitiesList({ entities, isLoading, canManage, onEdit, onDe
 
   if (!entities.length) {
     return (
-      <div style={{ color: "#4B5563", fontSize: 13, textAlign: "center", padding: "48px 0" }}>
+      <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 13, textAlign: "center", padding: "48px 0" }}>
         {t("emptyPrefix")} {canManage && t("emptyHint")}
       </div>
     );
@@ -59,7 +59,7 @@ export function LegalEntitiesList({ entities, isLoading, canManage, onEdit, onDe
         <span
           style={{
             background: entity.isVatPayer ? "#1D2D4A" : "transparent",
-            color: entity.isVatPayer ? "#60A5FA" : "#4B5563",
+            color: entity.isVatPayer ? "#60A5FA" : "hsl(var(--muted-foreground))",
             borderRadius: 6,
             padding: "2px 8px",
             fontSize: 11,
@@ -76,7 +76,7 @@ export function LegalEntitiesList({ entities, isLoading, canManage, onEdit, onDe
       render: (entity) => (
         <span
           style={{
-            color: entity.isActive ? "#22c55e" : "#6B7280",
+            color: entity.isActive ? "#22c55e" : "var(--text-secondary)",
             fontSize: 12,
             fontWeight: 600,
           }}

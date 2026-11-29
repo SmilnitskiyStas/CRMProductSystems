@@ -75,7 +75,7 @@ function AddSlotModal({ onClose }: AddSlotModalProps) {
           </select>
 
           <div>
-            <div style={{ color: "#6B7280", fontSize: 12, marginBottom: 6 }}>{t("daysOfWeekLabel")}</div>
+            <div style={{ color: "var(--text-secondary)", fontSize: 12, marginBottom: 6 }}>{t("daysOfWeekLabel")}</div>
             <div style={{ display: "flex", gap: 6 }}>
               {DAY_KEYS.map((dayKey, i) => {
                 const selected = form.daysOfWeek.includes(i);
@@ -99,7 +99,7 @@ function AddSlotModal({ onClose }: AddSlotModalProps) {
                       width: 32, height: 32, borderRadius: 6,
                       background: selected ? "#1D3461" : "#0D1117",
                       border: `1px solid ${selected ? "#3B82F6" : "#1F2937"}`,
-                      color: selected ? "#93C5FD" : "#6B7280",
+                      color: selected ? "#93C5FD" : "var(--text-secondary)",
                       fontSize: 11, fontWeight: 600,
                       cursor: "pointer", padding: 0, flexShrink: 0,
                       transition: "background 0.15s, border-color 0.15s, color 0.15s",
@@ -114,7 +114,7 @@ function AddSlotModal({ onClose }: AddSlotModalProps) {
 
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
             <div>
-              <div style={{ color: "#6B7280", fontSize: 12, marginBottom: 4 }}>{t("startTimeLabel")}</div>
+              <div style={{ color: "var(--text-secondary)", fontSize: 12, marginBottom: 4 }}>{t("startTimeLabel")}</div>
               <input
                 type="time"
                 value={form.startTime}
@@ -123,7 +123,7 @@ function AddSlotModal({ onClose }: AddSlotModalProps) {
               />
             </div>
             <div>
-              <div style={{ color: "#6B7280", fontSize: 12, marginBottom: 4 }}>{t("endTimeLabel")}</div>
+              <div style={{ color: "var(--text-secondary)", fontSize: 12, marginBottom: 4 }}>{t("endTimeLabel")}</div>
               <input
                 type="time"
                 value={form.endTime}
@@ -168,15 +168,15 @@ function SlotPill({ slot, onDelete }: { slot: ProviderScheduleSlotDto; onDelete:
         <div style={{ color: "#E8EDF5", fontSize: 12, fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
           {slot.userFullName}
         </div>
-        <div style={{ color: "#6B7280", fontSize: 11 }}>
+        <div style={{ color: "var(--text-secondary)", fontSize: 11 }}>
           {slot.startTime} – {slot.endTime}
         </div>
       </div>
       <button
         onClick={onDelete}
-        style={{ background: "transparent", border: "none", color: "#4B5563", cursor: "pointer", padding: 2, flexShrink: 0, transition: "color 0.15s" }}
+        style={{ background: "transparent", border: "none", color: "hsl(var(--muted-foreground))", cursor: "pointer", padding: 2, flexShrink: 0, transition: "color 0.15s" }}
         onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.color = "#F87171"; }}
-        onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.color = "#4B5563"; }}
+        onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.color = "hsl(var(--muted-foreground))"; }}
         title={t("deleteTitle")}
       >
         <Trash2 size={12} />
@@ -215,7 +215,7 @@ export function ScheduleTab() {
       </div>
 
       {isLoading ? (
-        <div style={{ color: "#4B5563", fontSize: 14 }}>{t("loading")}</div>
+        <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 14 }}>{t("loading")}</div>
       ) : (
         <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: 10 }}>
           {DAY_KEYS.map((dayKey, i) => (

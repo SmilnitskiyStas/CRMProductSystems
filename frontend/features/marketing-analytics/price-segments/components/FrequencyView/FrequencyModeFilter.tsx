@@ -102,7 +102,7 @@ export function FrequencyModeFilter({
               </div>
 
               <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11, marginTop: 2 }}>
-                <span style={{ color: "#4B5563" }}>{t("ltvLabel")}</span>
+                <span style={{ color: "hsl(var(--muted-foreground))" }}>{t("ltvLabel")}</span>
                 <span style={{ color: "#9CA3AF", fontFamily: "monospace" }}>{a.averageLtv.toLocaleString(intlLocale, { maximumFractionDigits: 0 })} ₴</span>
               </div>
             </button>

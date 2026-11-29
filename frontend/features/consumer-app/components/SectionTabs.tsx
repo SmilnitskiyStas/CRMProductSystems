@@ -38,12 +38,12 @@ export function SectionTabs<TKey extends string>({
               role="tab"
               aria-selected={active}
               onClick={() => onChange(item.key)}
-              style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 7, minHeight: 42, padding: "8px 14px", marginBottom: -1, border: 0, borderBottom: active ? "2px solid #3B82F6" : "2px solid transparent", background: "transparent", color: active ? "#3B82F6" : "#6B7280", fontSize: 12, fontWeight: active ? 700 : 500, cursor: "pointer", whiteSpace: "nowrap", transition: "color 150ms ease, border-color 150ms ease" }}
+              style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 7, minHeight: 42, padding: "8px 14px", marginBottom: -1, border: 0, borderBottom: active ? "2px solid #3B82F6" : "2px solid transparent", background: "transparent", color: active ? "#3B82F6" : "var(--text-secondary)", fontSize: 12, fontWeight: active ? 700 : 500, cursor: "pointer", whiteSpace: "nowrap", transition: "color 150ms ease, border-color 150ms ease" }}
             >
               {item.icon}
               <span>{item.label}</span>
               {item.count !== undefined && (
-                <span style={{ minWidth: 20, padding: "1px 6px", borderRadius: 999, background: active ? "rgba(59,130,246,.14)" : "#1F2937", color: active ? "#60A5FA" : "#6B7280", fontSize: 10, fontWeight: 700, textAlign: "center" }}>
+                <span style={{ minWidth: 20, padding: "1px 6px", borderRadius: 999, background: active ? "rgba(59,130,246,.14)" : "#1F2937", color: active ? "#60A5FA" : "var(--text-secondary)", fontSize: 10, fontWeight: 700, textAlign: "center" }}>
                   {item.count}
                 </span>
               )}

@@ -10,6 +10,7 @@ import type {
   OperatorInfo,
   PrintResult,
   PromotionsState,
+  LoyaltyIdentifierType,
   LoyaltyMember,
   PrintSettings,
   QueueEntry,
@@ -18,11 +19,13 @@ import type {
   Result,
   SaleGatewayResult,
   SaleSubmitRequest,
+  BenefitGrant,
   ShiftInfo,
 } from '@shared/types';
-import { MemoryCatalogStore, type CatalogStore, type SyncCatalogPageWire } from './catalogStore';
+import type { CatalogStore } from './catalogStore';
+import { ScopedCatalogStore, catalogRefreshDelay, type ScopedCatalogPage } from './scopedCatalogStore';
 import { ConnectivityMonitor } from './connectivity';
-import { httpRequest, normalizeServerUrl, setNetworkErrorListener, toApiError, toResult } from './http';
+import { httpRequest, normalizeServerUrl, SERVER_URL_ERROR, setNetworkErrorListener, toApiError, toResult } from './http';
 import {
   closeShiftBlockReason,
   OutboxService,
@@ -85,8 +88,6 @@ const mapShift = (s: ShiftWire): ShiftInfo => ({
   cashDiscrepancy: s.cashDiscrepancy,
 });
 
-const CATALOG_PAGE_LIMIT = 500;
-const CATALOG_REFRESH_MS = 5 * 60 * 1000;
 const PROMOTIONS_REFRESH_MS = 60 * 1000;
 const OUTBOX_TICK_MS = 15_000;
 const SALE_SYNC_WAIT_MS = 5_000;
@@ -106,6 +107,7 @@ export interface ServiceEvents {
  * bridge - never a token.
  */
 export class CashierService {
+  private disposed = false;
   private readonly config = new SecureConfigStore();
   /** Operator JWT: memory + safeStorage-encrypted on disk until it expires (offline restart resumes). */
   private operator: { info: OperatorInfo; token: string } | null = null;
@@ -131,10 +133,12 @@ export class CashierService {
 
     this.db = openDatabase(join(app.getPath('userData'), 'cashier.db'));
     this.kv = new SqliteKv(this.db);
-    this.catalog = new MemoryCatalogStore(
+    this.catalog = new ScopedCatalogStore(
       new SqliteCatalogPersistence(this.db, this.kv),
       (cursor) => this.fetchCatalogPage(cursor),
-      (s) => this.events.catalogChange(s),
+      () => { const c = this.config.snapshot; return c.register ? { serverUrl: c.serverUrl,
+        registerId: c.register.registerId, storeId: c.register.storeId } : null; },
+      (s) => { this.events.catalogChange(s); if (!s.syncing) this.scheduleCatalog(s); },
     );
     await this.catalog.load(); // barcode lookup works offline straight after start
 
@@ -160,11 +164,12 @@ export class CashierService {
       () => {
         const reg = this.config.snapshot.register;
         if (!reg || !this.operator) return null;
-        return { storeId: reg.storeId, cashierId: this.operator.info.cashierId, registerNumber: reg.number, registerName: reg.name, storeName: reg.storeName, cashierName: this.operator.info.cashierName };
+        return { storeId: reg.storeId, registerId: reg.registerId, cashierId: this.operator.info.cashierId, registerNumber: reg.number, registerName: reg.name, storeName: reg.storeName, cashierName: this.operator.info.cashierName };
       },
       Date.now,
       () => this.promotions.state().rules,
       () => this.promotions.state().storeTimeZone,
+      () => this.promotions.state(),
     );
 
     this.printSettings = new PrintSettingsStore(join(app.getPath('userData'), 'print-settings.json'));
@@ -196,6 +201,7 @@ export class CashierService {
   }
 
   dispose(): void {
+    this.disposed = true;
     this.monitor?.stop();
     setNetworkErrorListener(null);
     if (this.outboxTimer) clearInterval(this.outboxTimer);
@@ -247,7 +253,7 @@ export class CashierService {
   /** One-off reachability check of an arbitrary URL (activation screen, before anything is saved). */
   async checkServer(urlRaw: string): Promise<{ reachable: boolean; message: string | null }> {
     const url = normalizeServerUrl(urlRaw);
-    if (!url) return { reachable: false, message: 'Некоректна адреса сервера (потрібно http:// або https://).' };
+    if (!url) return { reachable: false, message: SERVER_URL_ERROR };
     const res = await httpRequest<unknown>(url, '/health/live', { timeoutMs: 3_000, probe: true });
     return res.networkError
       ? { reachable: false, message: 'Сервер недоступний (немає відповіді). Перевірте адресу та що API запущено.' }
@@ -256,8 +262,6 @@ export class CashierService {
 
   private startBackgroundWork(): void {
     void this.catalog.sync();
-    if (this.catalogTimer) clearInterval(this.catalogTimer);
-    this.catalogTimer = setInterval(() => void this.catalog.sync(), CATALOG_REFRESH_MS);
     void this.promotions.sync();
     if (this.promoTimer) clearInterval(this.promoTimer);
     this.promoTimer = setInterval(() => void this.promotions.sync(), PROMOTIONS_REFRESH_MS); // cheap: etag / notModified
@@ -268,7 +272,7 @@ export class CashierService {
   async activate(serverUrlRaw: string, activationCode: string): Promise<Result<RegisterInfo>> {
     const serverUrl = normalizeServerUrl(serverUrlRaw);
     if (!serverUrl) {
-      return { ok: false, error: { kind: 'validation', message: 'Некоректна адреса сервера (потрібно http:// або https://).' } };
+      return { ok: false, error: { kind: 'validation', message: SERVER_URL_ERROR } };
     }
     const code = activationCode.trim();
     if (!code) {
@@ -434,12 +438,16 @@ export class CashierService {
   }
 
   // ── catalog ──────────────────────────────────────────────────────────────
+  private scheduleCatalog(status: CatalogStatus): void {
+    if (this.catalogTimer) clearTimeout(this.catalogTimer);
+    if (!this.operator || this.disposed) return;
+    this.catalogTimer = setTimeout(() => void this.catalog.sync(), catalogRefreshDelay(status, Date.now()));
+  }
+  quoteSale = (request: Omit<SaleSubmitRequest, 'clientTransactionId'>): Promise<SaleGatewayResult> => this.sales.quote(request);
 
-  private async fetchCatalogPage(cursor: { since: string | null; afterId: string | null }): Promise<SyncCatalogPageWire> {
-    const q = new URLSearchParams({ limit: String(CATALOG_PAGE_LIMIT) });
-    if (cursor.since) q.set('since', cursor.since);
-    if (cursor.afterId) q.set('afterId', cursor.afterId);
-    const res = await this.operatorCall<SyncCatalogPageWire>(`/api/pos/sync/catalog?${q}`, 'GET');
+  private async fetchCatalogPage(cursor: string | null): Promise<ScopedCatalogPage> {
+    const q = new URLSearchParams(); if (cursor) q.set('cursor', cursor);
+    const res = await this.operatorCall<ScopedCatalogPage>(`/api/pos/sync/catalog-v2?${q}`, 'GET');
     if (res.networkError || res.status !== 200 || !res.body) {
       throw new Error(res.networkError ? 'Немає зв’язку з сервером' : toApiError(res).message);
     }
@@ -489,12 +497,21 @@ export class CashierService {
     return toLoyaltyResult(res, 'code');
   }
 
-  async resolveLoyaltyIdentifier(type: 'phone' | 'account' | 'card', value: string): Promise<Result<LoyaltyMember>> {
-    const res = await this.operatorCall<LoyaltyResolveWire>('/api/loyalty/resolve-identifier', 'POST', {
-      identifierType: type,
-      // the backend accepts digits only: strip +, spaces, dashes, brackets typed by the cashier
-      value: value.replace(/\D/g, ''),
+  async resolveBenefitCode(code: string): Promise<Result<BenefitGrant | null>> {
+    const res = await this.operatorCall<BenefitGrant>('/api/pos/benefit-codes/resolve', 'POST', {
+      code: code.trim(), pricingVersion: 1,
     });
+    if (res.status === 404) return { ok: true, data: null };
+    if (res.status === 200 && res.body) return { ok: true, data: res.body };
+    return { ok: false, error: toApiError(res) };
+  }
+
+  async resolveLoyaltyIdentifier(type: LoyaltyIdentifierType, value: string): Promise<Result<LoyaltyMember>> {
+    const res = type === 'physical-card'
+      ? await this.operatorCall<LoyaltyResolveWire>('/api/loyalty/physical-card/resolve', 'POST', { code: value.trim() })
+      : await this.operatorCall<LoyaltyResolveWire>('/api/loyalty/resolve-identifier', 'POST', {
+        identifierType: type, value: value.replace(/\D/g, ''),
+      });
     return toLoyaltyResult(res, 'identifier');
   }
 

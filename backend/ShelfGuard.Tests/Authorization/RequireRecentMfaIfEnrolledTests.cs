@@ -95,6 +95,31 @@ public sealed class RequireRecentMfaIfEnrolledTests
     public void Other_controllers_keep_strict_attribute() =>
         Assert.NotEmpty(typeof(ProviderRolesController).GetMethods().SelectMany(m => m.GetCustomAttributes<RequireRecentMfaAttribute>()));
 
+    [Fact]
+    public void Staff_invite_uses_enrollment_aware_mfa_and_existing_access_edits_stay_strict()
+    {
+        var invite = typeof(UsersController).GetMethod(nameof(UsersController.Invite))!;
+        Assert.NotNull(invite.GetCustomAttribute<RequireRecentMfaIfEnrolledAttribute>());
+        Assert.Null(invite.GetCustomAttribute<RequireRecentMfaAttribute>());
+        Assert.NotNull(typeof(UsersController).GetMethod(nameof(UsersController.UpdateLocations))!
+            .GetCustomAttribute<RequireRecentMfaAttribute>());
+        Assert.NotNull(typeof(UsersController).GetMethod(nameof(UsersController.AssignTenantRole))!
+            .GetCustomAttribute<RequireRecentMfaAttribute>());
+    }
+
+    [Fact]
+    public void Role_template_creation_uses_enrollment_aware_mfa_and_existing_templates_stay_strict()
+    {
+        var controller = typeof(TenantRolesController);
+        var create = controller.GetMethod(nameof(TenantRolesController.Create))!;
+        Assert.NotNull(create.GetCustomAttribute<RequireRecentMfaIfEnrolledAttribute>());
+        Assert.Null(create.GetCustomAttribute<RequireRecentMfaAttribute>());
+        Assert.NotNull(controller.GetMethod(nameof(TenantRolesController.Update))!
+            .GetCustomAttribute<RequireRecentMfaAttribute>());
+        Assert.NotNull(controller.GetMethod(nameof(TenantRolesController.Deactivate))!
+            .GetCustomAttribute<RequireRecentMfaAttribute>());
+    }
+
     private sealed class FixedTime : TimeProvider
     {
         public override DateTimeOffset GetUtcNow() => new(2026, 10, 23, 12, 0, 0, TimeSpan.Zero);

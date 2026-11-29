@@ -22,7 +22,7 @@ import {
 function Kpi({ href, label, value, accent }: { href: string; label: string; value: number; accent: string }) {
   return (
     <Link href={href} style={{ ...cardStyle, textDecoration: "none", display: "block" }}>
-      <div style={{ color: "#6B7280", fontSize: 11, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.05em" }}>{label}</div>
+      <div style={{ color: "var(--text-secondary)", fontSize: 11, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.05em" }}>{label}</div>
       <div style={{ color: value > 0 ? accent : "#E8EDF5", fontSize: 28, fontWeight: 700, marginTop: 6 }}>{value}</div>
     </Link>
   );

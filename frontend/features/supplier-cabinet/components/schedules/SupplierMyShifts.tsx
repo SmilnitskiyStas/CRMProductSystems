@@ -41,7 +41,7 @@ export function SupplierMyShifts() {
   const { data: shifts = [], isLoading } = useSupplierMyShifts(from, to);
 
   if (isLoading) {
-    return <p style={{ color: "#4B5563", fontSize: 13, padding: "24px 0" }}>{t("loading")}</p>;
+    return <p style={{ color: "hsl(var(--muted-foreground))", fontSize: 13, padding: "24px 0" }}>{t("loading")}</p>;
   }
 
   if (shifts.length === 0) {
@@ -50,7 +50,7 @@ export function SupplierMyShifts() {
         style={{
           padding: "48px 0",
           textAlign: "center",
-          color: "#4B5563",
+          color: "hsl(var(--muted-foreground))",
           fontSize: 13,
         }}
       >
@@ -86,13 +86,13 @@ export function SupplierMyShifts() {
               <div style={{ color: "#9CA3AF", fontSize: 12, marginTop: 2 }}>
                 {formatTime(shift.startTime)} – {formatTime(shift.endTime)}
                 {shift.breakMinutes > 0 && (
-                  <span style={{ color: "#4B5563", marginLeft: 8 }}>
+                  <span style={{ color: "hsl(var(--muted-foreground))", marginLeft: 8 }}>
                     {t("breakSuffix", { minutes: shift.breakMinutes })}
                   </span>
                 )}
               </div>
               {shift.notes && (
-                <div style={{ color: "#4B5563", fontSize: 11, marginTop: 4 }}>{shift.notes}</div>
+                <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 11, marginTop: 4 }}>{shift.notes}</div>
               )}
             </div>
             <span style={{ color: STATUS_COLOR[shift.status], fontSize: 11, fontWeight: 600, whiteSpace: "nowrap" }}>

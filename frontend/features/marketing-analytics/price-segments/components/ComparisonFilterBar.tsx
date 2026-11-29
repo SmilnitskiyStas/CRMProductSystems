@@ -32,7 +32,7 @@ function presetBtnStyle(active: boolean): React.CSSProperties {
     border: "1px solid #1F2937",
     cursor: "pointer",
     background: active ? "#1D3461" : "#0D1117",
-    color: active ? "#93C5FD" : "#6B7280",
+    color: active ? "#93C5FD" : "var(--text-secondary)",
     transition: "background 0.1s, color 0.1s",
     whiteSpace: "nowrap",
   };

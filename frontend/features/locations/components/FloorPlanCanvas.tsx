@@ -11,7 +11,7 @@ import {
   type DragEndEvent,
 } from "@dnd-kit/core";
 import { createSnapModifier } from "@dnd-kit/modifiers";
-import { Maximize2, ZoomIn, ZoomOut } from "lucide-react";
+import { GripHorizontal, Maximize2, ZoomIn, ZoomOut } from "lucide-react";
 import type {
   FloorPlanLayout,
   FloorPlanZonePlacement,
@@ -21,12 +21,16 @@ import type {
 } from "../types";
 import { ZONE_TYPE_META, zoneTypeMeta } from "../lib/zoneTypes";
 import { PrivateImage } from "@/components/ui/PrivateImage";
+import { EquipmentPreview } from "./EquipmentPreview";
+import { parseShelfPlan } from "../hooks/useFloorPlan";
 
 const ZOOM_MIN = 0.4;
 const ZOOM_MAX = 2;
 const ZOOM_STEP = 0.1;
 const WHEEL_ZOOM_SENSITIVITY = 0.001;
 const FIT_VIEW_PADDING = 0.92;
+const VIEWPORT_MIN_HEIGHT = 320;
+const VIEWPORT_MAX_HEIGHT = 2000;
 
 // Labels moved to i18n messages under `Dashboard.locations.zoneStatus` (i18n Block 2b,
 // TASK-380) — render via `useTranslations("Dashboard.locations.zoneStatus")` keyed by the
@@ -35,8 +39,8 @@ export const STATUS_CONFIG: Record<ZoneStatus | "empty", { color: string; bg: st
   safe:     { color: "#22c55e", bg: "#0d2818", border: "#166534" },
   warning:  { color: "#f59e0b", bg: "#261c05", border: "#854d0e" },
   critical: { color: "#ef4444", bg: "#2a0a0a", border: "#991b1b" },
-  expired:  { color: "#6b7280", bg: "#141414", border: "#374151" },
-  empty:    { color: "#4B5563", bg: "#10141d", border: "#1F2937" },
+  expired:  { color: "#F87171", bg: "#2D0F0F", border: "#991B1B" },
+  empty:    { color: "hsl(var(--muted-foreground))", bg: "#10141d", border: "#1F2937" },
 };
 
 export const ZONE_TYPE_ICONS: Record<string, string> = Object.fromEntries(
@@ -85,6 +89,9 @@ export function FloorPlanCanvas({
   const [snap, setSnap] = useState(10);
   const [zoom, setZoom] = useState(1);
   const wrapperRef = useRef<HTMLDivElement>(null);
+  const [viewportHeight, setViewportHeight] = useState<number | null>(null);
+  const viewportDrag = useRef<{ pointerId: number; y: number; height: number } | null>(null);
+  const resizeViewport = (height: number) => setViewportHeight(Math.min(VIEWPORT_MAX_HEIGHT, Math.max(VIEWPORT_MIN_HEIGHT, height)));
 
   const clampZoom = (z: number) => Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, z));
   const setZoomClamped = (z: number) => setZoom(Math.round(clampZoom(z) * 100) / 100);
@@ -128,7 +135,7 @@ export function FloorPlanCanvas({
         ref={wrapperRef}
         onWheel={handleWheel}
         style={{
-          height: 600,
+          height: viewportHeight ?? "max(420px, calc(100dvh - 260px))",
           overflow: "auto",
           border: "1px solid #1F2937",
           borderRadius: 12,
@@ -210,7 +217,7 @@ export function FloorPlanCanvas({
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
-                    color: "#4B5563",
+                    color: "hsl(var(--muted-foreground))",
                     fontSize: 13,
                   }}
                 >
@@ -226,7 +233,7 @@ export function FloorPlanCanvas({
       <div
         style={{
           position: "absolute",
-          bottom: 12,
+          bottom: 36,
           right: 12,
           zIndex: 300,
           display: "flex",
@@ -291,6 +298,46 @@ export function FloorPlanCanvas({
           <Maximize2 size={15} />
         </ToolbarButton>
       </div>
+      <div
+        role="separator"
+        aria-label={t("resizeViewport")}
+        aria-orientation="horizontal"
+        aria-valuemin={VIEWPORT_MIN_HEIGHT}
+        aria-valuemax={VIEWPORT_MAX_HEIGHT}
+        aria-valuenow={viewportHeight ?? undefined}
+        tabIndex={0}
+        title={t("resizeViewportHint")}
+        onPointerDown={(e) => {
+          if (e.button !== 0) return;
+          e.preventDefault();
+          e.currentTarget.focus();
+          viewportDrag.current = { pointerId: e.pointerId, y: e.clientY, height: wrapperRef.current?.getBoundingClientRect().height ?? 600 };
+          e.currentTarget.setPointerCapture(e.pointerId);
+        }}
+        onPointerMove={(e) => {
+          const drag = viewportDrag.current;
+          if (drag?.pointerId === e.pointerId) resizeViewport(drag.height + e.clientY - drag.y);
+        }}
+        onPointerUp={(e) => {
+          if (e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId);
+          viewportDrag.current = null;
+        }}
+        onLostPointerCapture={() => { viewportDrag.current = null; }}
+        onPointerCancel={() => { viewportDrag.current = null; }}
+        onKeyDown={(e) => {
+          const height = wrapperRef.current?.getBoundingClientRect().height ?? 600;
+          if (e.key === "ArrowDown") resizeViewport(height + 40);
+          else if (e.key === "ArrowUp") resizeViewport(height - 40);
+          else if (e.key === "Home") resizeViewport(VIEWPORT_MIN_HEIGHT);
+          else if (e.key === "End") resizeViewport(VIEWPORT_MAX_HEIGHT);
+          else return;
+          e.preventDefault();
+        }}
+        style={{ height: 24, display: "flex", alignItems: "center", justifyContent: "center", gap: 6, cursor: "row-resize", touchAction: "none", userSelect: "none", color: "hsl(var(--muted-foreground))", fontSize: 11 }}
+      >
+        <GripHorizontal size={16} aria-hidden="true" />
+        {t("resizeViewport")}
+      </div>
     </div>
   );
 }
@@ -346,6 +393,7 @@ interface ZoneBoxProps {
 const SNAP_STEPS = [5, 10, 20];
 
 function ZoneBox({ zone, placement, counts, grid, hasBackground, zoom, selected, onSelect, onResize, mode, onOpen }: ZoneBoxProps) {
+  const equipment = parseShelfPlan(zone.position).equipment;
   const t = useTranslations("Dashboard.locations.zoneStatus");
   const tTypes = useTranslations("Dashboard.locations.zoneTypes");
   const viewOnly = mode === "view";
@@ -402,6 +450,8 @@ function ZoneBox({ zone, placement, counts, grid, hasBackground, zoom, selected,
       }}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
+      onFocus={() => setHovered(true)}
+      onBlur={() => setHovered(false)}
       style={{
         position: "absolute",
         left: placement.x,
@@ -431,6 +481,7 @@ function ZoneBox({ zone, placement, counts, grid, hasBackground, zoom, selected,
       }}
       title={compact ? `${zone.name} · ${typeLabel}` : undefined}
     >
+      {equipment && <div aria-hidden="true" style={{ position: "absolute", inset: 0, opacity: 0.35, pointerEvents: "none" }}><EquipmentPreview equipment={equipment} showLabels={false} /></div>}
       {hasBackground && compact && !markerOnly && (
         <span
           style={{
@@ -491,8 +542,11 @@ function ZoneBox({ zone, placement, counts, grid, hasBackground, zoom, selected,
           <TooltipRow label={t("safe")} value={counts?.safe ?? 0} color="#22c55e" />
           <TooltipRow label={t("warning")} value={counts?.warning ?? 0} color="#f59e0b" />
           <TooltipRow label={t("critical")} value={counts?.critical ?? 0} color="#ef4444" />
-          {(counts?.expired ?? 0) > 0 && (
-            <TooltipRow label={t("expired")} value={counts!.expired} color="#6b7280" />
+          <TooltipRow label={t("expired")} value={counts?.expired ?? 0} color="#F87171" />
+          {(counts?.unplaced ?? 0) > 0 && (
+            <div style={{ marginTop: 6, maxWidth: 220, whiteSpace: "normal", color: "#CBD5E1", fontSize: 11, lineHeight: 1.4 }}>
+              {t("unplacedStock", { count: counts!.unplaced! })}
+            </div>
           )}
         </div>
       )}

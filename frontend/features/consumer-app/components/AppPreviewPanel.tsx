@@ -330,7 +330,7 @@ export function AppPreviewPanel({ pages, navigation, activePage, registryByType,
   );
 
   if (themeQuery.isLoading) {
-    return <div style={{ ...cardStyle, color: "#4B5563", fontSize: 13 }}>{t("loading")}</div>;
+    return <div style={{ ...cardStyle, color: "hsl(var(--muted-foreground))", fontSize: 13 }}>{t("loading")}</div>;
   }
   if (themeQuery.isError || !themeQuery.data) {
     return <div style={{ ...cardStyle, color: "#F87171", fontSize: 13 }}>{t("loadError")}</div>;
@@ -500,7 +500,7 @@ export function AppPreviewPanel({ pages, navigation, activePage, registryByType,
           )}
         </div>
       </PhoneFrame>
-      {!storeId && <p style={{ color: "#4B5563", fontSize: 11, marginTop: 10 }}>{t("noStoreHint")}</p>}
+      {!storeId && <p style={{ color: "hsl(var(--muted-foreground))", fontSize: 11, marginTop: 10 }}>{t("noStoreHint")}</p>}
     </div>
   );
 }

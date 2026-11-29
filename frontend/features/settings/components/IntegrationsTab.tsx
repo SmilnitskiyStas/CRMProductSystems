@@ -38,7 +38,7 @@ export function IntegrationsTab() {
 
   if (summariesLoading || prroLoading) {
     return (
-      <div style={{ color: "#4B5563", fontSize: 13, padding: "16px 0" }}>
+      <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 13, padding: "16px 0" }}>
         {t("loading")}
       </div>
     );
@@ -50,7 +50,7 @@ export function IntegrationsTab() {
         <h2 style={{ color: "#E8EDF5", fontSize: 16, fontWeight: 600, margin: 0 }}>
           {t("title")}
         </h2>
-        <p style={{ color: "#4B5563", fontSize: 13, marginTop: 6 }}>
+        <p style={{ color: "hsl(var(--muted-foreground))", fontSize: 13, marginTop: 6 }}>
           {t("subtitle")}
         </p>
       </div>
@@ -137,7 +137,7 @@ function AiAgentRow({ connected }: { connected: boolean }) {
               padding: "2px 8px",
               borderRadius: 4,
               background: connected ? "#052e16" : "#1c1917",
-              color: connected ? "#4ADE80" : "#6B7280",
+              color: connected ? "#4ADE80" : "var(--text-secondary)",
               fontSize: 11,
               fontWeight: 600,
             }}
@@ -145,7 +145,7 @@ function AiAgentRow({ connected }: { connected: boolean }) {
             {connected ? t("aiAgentConnected") : t("aiAgentNotConnected")}
           </span>
         </div>
-        <p style={{ color: "#4B5563", fontSize: 12, margin: 0, lineHeight: 1.5 }}>
+        <p style={{ color: "hsl(var(--muted-foreground))", fontSize: 12, margin: 0, lineHeight: 1.5 }}>
           {t("aiAgentDescription")}
         </p>
       </div>
@@ -220,9 +220,9 @@ function PrroCard({ provider, summary, onConfigure }: PrroCardProps) {
             {providerLabel}
           </span>
         </div>
-        <p style={{ color: "#4B5563", fontSize: 12, margin: 0, lineHeight: 1.5 }}>
+        <p style={{ color: "hsl(var(--muted-foreground))", fontSize: 12, margin: 0, lineHeight: 1.5 }}>
           {t("prroDescriptionPrefix")}{" "}
-          <span style={{ color: isConfigured ? "#93C5FD" : "#6B7280" }}>
+          <span style={{ color: isConfigured ? "#93C5FD" : "var(--text-secondary)" }}>
             {isConfigured ? t("providerCheckbox") : t("providerNotConnected")}
           </span>
           .

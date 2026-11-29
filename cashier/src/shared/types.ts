@@ -74,9 +74,12 @@ export interface CatalogItem {
   unit: string;
   /** Target of category-wide promotion rules (catalog schema v2). */
   categoryId?: string | null;
+  priceSnapshot?: string | null;
+  priceSnapshotExpiresAt?: string | null;
 }
 
 export interface CatalogStatus {
+  nextBoundary?: string | null;
   count: number;
   lastSyncAt: string | null;
   syncing: boolean;
@@ -92,7 +95,12 @@ export interface SaleLineRequest {
 
 /** Loyalty member identified at the till (result of resolve-code / resolve-identifier). */
 export interface LoyaltyMember {
-  membershipId: string;
+  loyaltySnapshot?: string | null;
+  loyaltySnapshotExpiresAt?: string | null;
+  loyaltyEnabled?: boolean | null;
+  loyaltyIdentificationProof?: string;
+  loyaltyIdentificationExpiresAt?: string;
+  membershipId: string | null;
   customerId: string | null;
   customerName: string | null;
   maskedPhone: string | null;
@@ -103,7 +111,28 @@ export interface LoyaltyMember {
   tierDiscountPercent: number | null;
 }
 
+export type LoyaltyIdentifierType = 'phone' | 'account' | 'card' | 'physical-card';
+
+export interface BenefitIdentity {
+  id: string;
+  code: string;
+  name: string;
+}
+
+export interface BenefitGrant {
+  benefit: BenefitIdentity & {
+    discountPercent?: number;
+    stackWithLoyaltyDiscount?: boolean;
+    allowBonusRedemption?: boolean;
+    allowBonusAccrual?: boolean;
+  };
+  proof: string;
+  expiresAt: string;
+}
+
 export interface SaleSubmitRequest {
+  quoteId?: string;
+  expectedTotal?: number;
   clientTransactionId: string;
   shiftId: string;
   items: SaleLineRequest[];
@@ -111,9 +140,12 @@ export interface SaleSubmitRequest {
   paymentAmount: number;
   /** Attached member: ids go to the server; tier data is used for local (offline) pricing and the receipt. */
   loyaltyMember?: LoyaltyMember | null;
+  benefitGrant?: BenefitGrant | null;
 }
 
 export interface SaleReceipt {
+  benefit?: BenefitIdentity | null;
+  benefitDiscountAmount?: number | null;
   transactionId: string;
   receiptNumber: string;
   subtotal: number;
@@ -134,6 +166,8 @@ export interface SaleReceipt {
     promoLabel?: string | null;
     /** Shelf price per unit before promotions (struck through in the UI). */
     regularUnitPrice?: number;
+    vatRate?: number | null;
+    vatAmount?: number | null;
   }[];
   customerName?: string | null;
   tierName?: string | null;
@@ -141,6 +175,7 @@ export interface SaleReceipt {
   loyaltyAccrued?: number | null;
   loyaltyRedeemed?: number | null;
   loyaltyBalance?: number | null;
+  loyaltyAccrualPending?: boolean;
   /** Set when the server re-priced an offline/provisional sale: the total the cashier saw first. */
   localTotal?: number;
   /** True while the receipt number is the provisional local one (L-<register>-<seq>) and not yet confirmed by the server. */
@@ -156,7 +191,7 @@ export interface SaleReceipt {
 /** Outcome of a sale submit, classified like mobile/features/pos/saleSubmission.ts. */
 export type SaleFailureKind = 'conflict' | 'locked' | 'uncertain' | 'failed' | 'unauthorized';
 export type SaleGatewayResult =
-  | { ok: true; sale: SaleReceipt }
+  | { ok: true; sale: SaleReceipt; quoteId?: string; quoteExpiresAt?: string }
   | { ok: false; kind: SaleFailureKind; message: string };
 
 export type OutboxStatus = 'pending' | 'sending' | 'synced' | 'rejected' | 'dismissed';
@@ -215,6 +250,8 @@ export interface PrintResult {
 }
 
 export interface PromotionsState {
+  promotionSnapshot?: string | null;
+  promotionSnapshotExpiresAt?: string | null;
   rules: PromotionRule[];
   etag: string | null;
   fetchedAt: string | null;
@@ -252,6 +289,7 @@ export interface CashierApi {
   lookupBarcode(barcode: string): Promise<CatalogItem | null>;
   searchCatalog(query: string): Promise<CatalogItem[]>;
   submitSale(request: SaleSubmitRequest): Promise<SaleGatewayResult>;
+  quoteSale(request: Omit<SaleSubmitRequest, 'clientTransactionId'>): Promise<SaleGatewayResult>;
   queueList(): Promise<QueueEntry[]>;
   queueSummary(): Promise<QueueSummary>;
   queueSyncNow(): Promise<QueueSummary>;
@@ -264,7 +302,8 @@ export interface CashierApi {
   printReceipt(clientTransactionId: string): Promise<PrintResult>;
   openDrawer(): Promise<PrintResult>;
   resolveLoyaltyCode(code: string): Promise<Result<LoyaltyMember>>;
-  resolveLoyaltyIdentifier(type: 'phone' | 'account' | 'card', value: string): Promise<Result<LoyaltyMember>>;
+  resolveBenefitCode(code: string): Promise<Result<BenefitGrant | null>>;
+  resolveLoyaltyIdentifier(type: LoyaltyIdentifierType, value: string): Promise<Result<LoyaltyMember>>;
   getPromotions(): Promise<PromotionsState>;
   syncPromotions(): Promise<PromotionsState>;
   onPromotionsChange(cb: (state: PromotionsState) => void): () => void;

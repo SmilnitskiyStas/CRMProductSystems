@@ -4,6 +4,8 @@ import {
   getLoyaltyCode,
   getAvailableNetworks,
   getLoyaltyHistory,
+  getConsumerPurchases,
+  getConsumerReceipt,
   getLoyaltyTierProgress,
   getLoyaltyTierLadder,
   getMemberships,
@@ -87,11 +89,29 @@ export function useLoyaltyCode(tenantId: string | null, enabled: boolean) {
   });
 }
 
-export function useLoyaltyHistory(tenantId: string | null, page: number, pageSize = 50) {
+export function useConsumerReceipt(tenantId: string, purchaseId: string) {
+  return useQuery({
+    queryKey: ['loyalty', 'receipt', tenantId, purchaseId],
+    queryFn: () => getConsumerReceipt(tenantId, purchaseId),
+    enabled: !!tenantId && !!purchaseId,
+    retry: (count, error: unknown) =>
+      (error as { response?: { status?: number } })?.response?.status !== 404 && count < 1,
+  });
+}
+
+export function useConsumerPurchases(tenantId: string | null, storeId: string | null, page: number) {
+  return useQuery({
+    queryKey: ['loyalty', 'purchases', tenantId, storeId, page],
+    queryFn: () => getConsumerPurchases(tenantId!, storeId, page),
+    enabled: !!tenantId,
+  });
+}
+
+export function useLoyaltyHistory(tenantId: string | null, page: number, pageSize = 50, enabled = true) {
   return useQuery({
     queryKey: ['loyalty', 'history', tenantId, page, pageSize],
     queryFn: () => getLoyaltyHistory(tenantId as string, page, pageSize),
-    enabled: !!tenantId,
+    enabled: !!tenantId && enabled,
   });
 }
 

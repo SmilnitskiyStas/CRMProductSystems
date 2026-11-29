@@ -56,7 +56,7 @@ export function TicketList({ selectedId, onSelect }: Props) {
               left: 10,
               top: "50%",
               transform: "translateY(-50%)",
-              color: "#4B5563",
+              color: "hsl(var(--muted-foreground))",
             }}
           />
           <input
@@ -94,20 +94,20 @@ export function TicketList({ selectedId, onSelect }: Props) {
 
       {/* Count */}
       {!isLoading && (
-        <div style={{ color: "#4B5563", fontSize: 12 }}>
+        <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 12 }}>
           {t("countLabel", { count: totalCount })}
         </div>
       )}
 
       {/* List */}
       {isLoading ? (
-        <div style={{ color: "#4B5563", fontSize: 13, padding: "20px 0" }}>
+        <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 13, padding: "20px 0" }}>
           {t("loading")}
         </div>
       ) : tickets.length === 0 ? (
         <div
           style={{
-            color: "#4B5563",
+            color: "hsl(var(--muted-foreground))",
             fontSize: 13,
             padding: "40px 0",
             textAlign: "center",

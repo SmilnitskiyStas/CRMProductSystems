@@ -1,11 +1,15 @@
 export type EventType = "holiday" | "promo" | "local_event" | "season_start" | "custom";
 
+export type EventStorePrice = { price: number; storeIds: string[] };
+
 export interface EventCoefficient {
   id: string;
   scopeType: "category" | "segment" | "product";
   scopeId: string | null;
   coefficient: number;
   source: string;
+  promoPrice?: number | null;
+  storePrices?: EventStorePrice[] | null;
 }
 
 export interface DemandEvent {
@@ -34,12 +38,12 @@ export interface UpsertEventPayload {
   endsAt: string;
   isRecurring: boolean;
   notes: string | null;
-}
-
-export interface CreateCoefficientPayload {
-  scopeType: string;
-  scopeId: string | null;
-  coefficient: number;
+  productChanges?: Array<{
+    productId: string;
+    coefficient: number | null;
+    promoPrice?: number;
+    clearPromoPrice?: boolean;
+  }>;
 }
 
 /**

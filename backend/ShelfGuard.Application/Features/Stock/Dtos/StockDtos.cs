@@ -22,7 +22,10 @@ public sealed record ProductStockDto(
     decimal? PricePurchase,
     decimal? PriceRetail,
     string? DefaultReimbursementType,
-    decimal? DefaultReimbursementValue
+    decimal? DefaultReimbursementValue,
+    decimal? StoreRetailPrice = null,
+    string? StoreTimeZone = null,
+    decimal? StoreDiscountedPrice = null
 );
 
 public sealed record CreateStockRequest(

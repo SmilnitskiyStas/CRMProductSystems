@@ -38,6 +38,8 @@ export interface InviteUserRequest {
   password: string;
   storeId?: string | null;
   legalEntityId?: string | null;
+  locationIds?: string[];
+  tenantRoleId?: string;
 }
 
 export interface UpdateUserRequest {

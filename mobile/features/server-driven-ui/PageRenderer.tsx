@@ -21,6 +21,7 @@ import { useAvailableNetworks } from '@/features/loyalty/hooks/useLoyalty';
 import { resolvePage } from './resolveBlocks';
 import { useAuthStore } from '@/features/auth/store';
 import { mergeStoreNetworks } from '@/features/loyalty/selection';
+import { consumerContentErrorMessage } from '@/features/consumer-content/errors';
 
 interface PageBlockListProps {
   page: MobilePageConfig;
@@ -98,7 +99,9 @@ export function PageRenderer({ pageKey }: { pageKey: string }) {
     if (promotions.isError || promotionCampaigns.isError) {
       return (
         <View className="items-center px-7 py-20">
-          <Text className="text-center text-gray-500">Не вдалося завантажити акції</Text>
+          <Text className="text-center text-gray-500">{consumerContentErrorMessage(
+            promotions.error ?? promotionCampaigns.error, 'Не вдалося завантажити акції',
+          )}</Text>
           <Pressable
             onPress={() => void Promise.all([promotions.refetch(), promotionCampaigns.refetch()])}
             className="mt-4 rounded-xl bg-green-700 px-5 py-3"
@@ -114,6 +117,28 @@ export function PageRenderer({ pageKey }: { pageKey: string }) {
     ];
     if (promotionItems.length === 0) {
       return <Text className="py-20 text-center text-gray-500">Активних акцій поки немає</Text>;
+    }
+  }
+  if (pageKey === 'catalog') {
+    if (membershipsQuery.isLoading || catalog.isLoading || catalogByIds.isLoading) {
+      return <View className="items-center py-20"><ActivityIndicator size="large" color="#16a34a" /></View>;
+    }
+    if (!context) {
+      return <Text className="py-20 text-center text-gray-500">Оберіть мережу та магазин, щоб побачити товари.</Text>;
+    }
+    if (catalog.isError || catalogByIds.isError) {
+      return <View className="items-center px-7 py-20">
+        <Text className="text-center text-gray-500">{consumerContentErrorMessage(
+          catalog.error ?? catalogByIds.error, 'Не вдалося завантажити каталог',
+        )}</Text>
+        <Pressable accessibilityRole="button" onPress={() => void Promise.all([catalog.refetch(), catalogByIds.refetch()])} className="mt-4 rounded-xl bg-green-700 px-5 py-3">
+          <Text className="font-bold text-white">Спробувати ще раз</Text>
+        </Pressable>
+      </View>;
+    }
+    const items = [...(catalog.data?.items ?? []), ...(catalogByIds.data ?? [])];
+    if (!items.some((item) => item.priceRetail !== null)) {
+      return <Text className="py-20 text-center text-gray-500">У цьому магазині поки немає доступних товарів у каталозі.</Text>;
     }
   }
   // Builder blocks need the same reconciled store source as the static Home. Memberships carry

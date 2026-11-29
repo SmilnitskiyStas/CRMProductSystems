@@ -45,7 +45,7 @@ function UsageCard({ icon, label, value, color }: { icon: React.ReactNode; label
       <div style={{ color, opacity: 0.8 }}>{icon}</div>
       <div>
         <div style={{ color, fontSize: 18, fontWeight: 700, lineHeight: 1 }}>{value}</div>
-        <div style={{ color: "#4B5563", fontSize: 11, marginTop: 3 }}>{label}</div>
+        <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 11, marginTop: 3 }}>{label}</div>
       </div>
     </div>
   );
@@ -135,18 +135,18 @@ export function TenantDetailDrawer({ tenantId, onClose }: Props) {
         </div>
         <button
           onClick={onClose}
-          style={{ background: "none", border: "none", color: "#6B7280", cursor: "pointer", padding: 4 }}
+          style={{ background: "none", border: "none", color: "var(--text-secondary)", cursor: "pointer", padding: 4 }}
         >
           <X size={18} />
         </button>
       </div>
 
       {isLoading && (
-        <div style={{ color: "#4B5563", fontSize: 13, padding: 24 }}>{t("loading")}</div>
+        <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 13, padding: 24 }}>{t("loading")}</div>
       )}
 
       {!isLoading && !tenant && (
-        <div style={{ color: "#4B5563", fontSize: 13, padding: 24 }}>{t("notFound")}</div>
+        <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 13, padding: 24 }}>{t("notFound")}</div>
       )}
 
       {tenant && (
@@ -162,7 +162,7 @@ export function TenantDetailDrawer({ tenantId, onClose }: Props) {
                 {tenant.isActive ? t("statusActive") : t("statusDeactivated")}
               </StatusPill>
             </div>
-            <div style={{ color: "#4B5563", fontSize: 12 }}>
+            <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 12 }}>
               {tenant.slug} · {t("registeredPrefix")} {formatDate(tenant.createdAt, intlLocale)}
             </div>
           </div>
@@ -204,7 +204,7 @@ export function TenantDetailDrawer({ tenantId, onClose }: Props) {
                           cursor: "pointer",
                           background: active ? c.bg : "#111827",
                           border: `1px solid ${active ? c.border : "#374151"}`,
-                          color: active ? c.text : "#6B7280",
+                          color: active ? c.text : "var(--text-secondary)",
                         }}
                       >
                         {tPlans(p)}
@@ -266,7 +266,7 @@ export function TenantDetailDrawer({ tenantId, onClose }: Props) {
                           onChange={() => toggleMod(m)}
                           style={{ accentColor: "#3B82F6", width: 14, height: 14, cursor: "pointer" }}
                         />
-                        <span style={{ color: active ? "#93C5FD" : "#6B7280", fontSize: 13 }}>
+                        <span style={{ color: active ? "#93C5FD" : "var(--text-secondary)", fontSize: 13 }}>
                           {tModules(m)}
                         </span>
                       </label>
@@ -285,7 +285,7 @@ export function TenantDetailDrawer({ tenantId, onClose }: Props) {
             ) : (
               <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
                 {tenant.modules.length === 0 ? (
-                  <span style={{ color: "#4B5563", fontSize: 13 }}>{t("noModulesConnected")}</span>
+                  <span style={{ color: "hsl(var(--muted-foreground))", fontSize: 13 }}>{t("noModulesConnected")}</span>
                 ) : tenant.modules.map((m) => (
                   <span
                     key={m}

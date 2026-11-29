@@ -162,7 +162,7 @@ export function UserPermissionsEditor({ user, editorRole }: Props) {
         <div style={{ color: "#9CA3AF", fontSize: 11, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 6 }}>
           {t("headerTitle")}
         </div>
-        <div style={{ color: "#4B5563", fontSize: 12 }}>
+        <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 12 }}>
           {canEdit
             ? t("headerDescriptionEditable")
             : t("headerDescriptionReadonly")}
@@ -237,7 +237,7 @@ export function UserPermissionsEditor({ user, editorRole }: Props) {
                       const active = override === val;
                       const colors: Record<Override, { bg: string; border: string; color: string }> = {
                         grant:   { bg: "#052e16", border: "#166534", color: "#4ADE80" },
-                        default: { bg: "#111827", border: "#374151", color: "#6B7280" },
+                        default: { bg: "#111827", border: "#374151", color: "var(--text-secondary)" },
                         deny:    { bg: "#2d0a0a", border: "#7F1D1D", color: "#F87171" },
                       };
                       const c = colors[val];
@@ -292,7 +292,7 @@ export function UserPermissionsEditor({ user, editorRole }: Props) {
                     fontWeight: 600,
                     color: override === "grant" ? "#4ADE80"
                          : override === "deny"  ? "#F87171"
-                         : "#4B5563",
+                         : "hsl(var(--muted-foreground))",
                   }}>
                     {override === "grant" ? t("effectiveGranted") : override === "deny" ? t("effectiveDenied") : t("effectiveByRole")}
                   </div>
@@ -303,7 +303,7 @@ export function UserPermissionsEditor({ user, editorRole }: Props) {
               {canEdit && pickerOpen && (
                 <div style={{ display: "flex", alignItems: "flex-end", gap: 8, flexWrap: "wrap", paddingTop: 4, borderTop: "1px solid #1F2937" }}>
                   <div>
-                    <label style={{ display: "block", color: "#6B7280", fontSize: 10, marginBottom: 3 }}>
+                    <label style={{ display: "block", color: "var(--text-secondary)", fontSize: 10, marginBottom: 3 }}>
                       {t("tempExpiresLabel", { days: MAX_GRANT_DURATION_DAYS })}
                     </label>
                     <input
@@ -367,7 +367,7 @@ export function UserPermissionsEditor({ user, editorRole }: Props) {
                     <div style={{ color: "#E8EDF5", fontSize: 12, fontWeight: 500 }}>
                       {t("activeGrantUntil", { label: pageLabel, date: formatGrantDate(grant.expiresAt, intlLocale) })}
                     </div>
-                    <div style={{ color: "#6B7280", fontSize: 11, marginTop: 2 }}>
+                    <div style={{ color: "var(--text-secondary)", fontSize: 11, marginTop: 2 }}>
                       {t("activeGrantGrantedBy", { name: grant.grantedByName ?? "—", date: formatGrantDate(grant.grantedAt, intlLocale) })}
                     </div>
                   </div>
@@ -394,13 +394,13 @@ export function UserPermissionsEditor({ user, editorRole }: Props) {
         <div style={{ display: "flex", gap: 12, marginBottom: 16, flexWrap: "wrap" }}>
           {[
             { sym: "✓", label: t("legendGrant"), color: "#4ADE80" },
-            { sym: "—", label: t("legendDefault"), color: "#6B7280" },
+            { sym: "—", label: t("legendDefault"), color: "var(--text-secondary)" },
             { sym: "✕", label: t("legendDeny"), color: "#F87171" },
             { sym: "⏱", label: t("legendTemp"), color: "#FBBF24" },
           ].map((l) => (
             <div key={l.sym} style={{ display: "flex", alignItems: "center", gap: 4 }}>
               <span style={{ color: l.color, fontSize: 11, fontWeight: 700 }}>{l.sym}</span>
-              <span style={{ color: "#4B5563", fontSize: 11 }}>{l.label}</span>
+              <span style={{ color: "hsl(var(--muted-foreground))", fontSize: 11 }}>{l.label}</span>
             </div>
           ))}
         </div>

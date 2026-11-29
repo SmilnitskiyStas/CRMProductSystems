@@ -66,6 +66,7 @@ public sealed class AppDbContext : DbContext
 
     // Products (v1 tenant-aware)
     public DbSet<Item> Items => Set<Item>();
+    public DbSet<CompetitorPreference> CompetitorPreferences => Set<CompetitorPreference>();
     public DbSet<ProductSupplierSetting> ProductSupplierSettings => Set<ProductSupplierSetting>();
     // TASK-714: product ↔ store-zone tags (floor-plan canvas groundwork, TASK-715/716)
     public DbSet<ItemZoneAssignment> ItemZoneAssignments => Set<ItemZoneAssignment>();
@@ -459,6 +460,21 @@ public sealed class AppDbContext : DbContext
              .HasForeignKey(s => s.LegalEntityId).OnDelete(DeleteBehavior.SetNull).IsRequired(false);
         });
 
+        builder.Entity<CompetitorPreference>(e =>
+        {
+            e.ToTable("competitor_preferences");
+            e.HasKey(row => row.Id);
+            e.Property(row => row.Id).HasDefaultValueSql("gen_random_uuid()");
+            e.Property(row => row.City).HasMaxLength(120);
+            e.Property(row => row.RetailerIds).HasColumnType("text[]").IsRequired();
+            e.Property(row => row.UpdatedAt).HasDefaultValueSql("NOW()");
+            e.HasIndex(row => new { row.TenantId, row.LocationId }).IsUnique().AreNullsDistinct(false)
+                .HasDatabaseName("uq_competitor_preferences_scope");
+            e.HasOne<Tenant>().WithMany().HasForeignKey(row => row.TenantId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne<Location>().WithMany().HasForeignKey(row => new { row.TenantId, row.LocationId })
+                .HasPrincipalKey(location => new { location.TenantId, location.Id }).OnDelete(DeleteBehavior.Cascade);
+        });
+
         // ── LocationZone (v4: mapped to "location_zones" table) ─────────────
         builder.Entity<LocationZone>(e =>
         {
@@ -555,6 +571,8 @@ public sealed class AppDbContext : DbContext
             e.Property(p => p.Unit).HasMaxLength(20).HasDefaultValue("шт");
             e.Property(p => p.ManagementType).HasMaxLength(10).HasDefaultValue("MTS");
             e.Property(p => p.ItemType).HasMaxLength(50).HasDefaultValue("product");
+            e.Property(p => p.IsOwnProduction).HasDefaultValue(false);
+            e.Property(p => p.CanUseInProduction).HasDefaultValue(false);
             // Matches hand-written migration AddItemPerishabilityClass (varchar(20) DEFAULT 'standard')
             e.Property(p => p.PerishabilityClass).HasMaxLength(20).HasDefaultValue("standard");
             e.Property(p => p.MinStock).HasColumnType("decimal(10,2)");
@@ -1239,6 +1257,8 @@ public sealed class AppDbContext : DbContext
             e.Property(c => c.Id).HasDefaultValueSql("gen_random_uuid()");
             e.Property(c => c.ScopeType).HasMaxLength(20).IsRequired();
             e.Property(c => c.Coefficient).HasColumnType("decimal(5,2)").HasDefaultValue(1.00m);
+            e.Property(c => c.PromoPrice).HasColumnType("numeric(18,2)");
+            e.Property(c => c.StorePricesJson).HasColumnType("jsonb");
             e.Property(c => c.Source).HasMaxLength(20).HasDefaultValue("manual");
             e.HasIndex(c => c.EventId);
         });
@@ -1537,6 +1557,7 @@ public sealed class AppDbContext : DbContext
             e.Property(r => r.CreatedAt).HasDefaultValueSql("NOW()");
             e.Property(r => r.UpdatedAt).HasDefaultValueSql("NOW()");
             e.HasIndex(r => new { r.TenantId, r.Status });
+            e.HasIndex(r => new { r.TenantId, r.DemandEventId }).HasFilter("\"DemandEventId\" IS NOT NULL");
             e.HasOne<Tenant>().WithMany()
              .HasForeignKey(r => r.TenantId).OnDelete(DeleteBehavior.Cascade);
             // Circular pointers into the version table: NO ACTION (checked at statement end) so a
@@ -2280,9 +2301,40 @@ public sealed class AppDbContext : DbContext
              .HasForeignKey(t => t.CustomerId).OnDelete(DeleteBehavior.SetNull).IsRequired(false);
         });
 
+        builder.Entity<PhysicalLoyaltyCard>(e =>
+        {
+            e.ToTable("physical_loyalty_cards");
+            e.HasKey(c => new { c.TenantId, c.CustomerId });
+            e.Property(c => c.Code).HasMaxLength(64);
+            e.HasIndex(c => new { c.TenantId, c.Code }).IsUnique().HasDatabaseName("ux_physical_loyalty_cards_tenant_code");
+            e.HasOne(c => c.Customer).WithMany()
+                .HasForeignKey(c => new { c.TenantId, c.CustomerId })
+                .HasPrincipalKey(c => new { c.TenantId, c.Id }).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        builder.Entity<PosBenefitCode>(e =>
+        {
+            e.ToTable("pos_benefit_codes", table =>
+                table.HasCheckConstraint("ck_pos_benefit_codes_discount_percent", "\"DiscountPercent\" BETWEEN 0 AND 100"));
+            e.Property(c => c.Code).HasMaxLength(12);
+            e.Property(c => c.Name).HasMaxLength(120);
+            e.Property(c => c.DiscountPercent).HasPrecision(5, 2).HasDefaultValue(0m);
+            e.Property(c => c.StackWithLoyaltyDiscount).HasDefaultValue(false);
+            e.Property(c => c.AllowBonusRedemption).HasDefaultValue(true);
+            e.Property(c => c.AllowBonusAccrual).HasDefaultValue(true);
+            e.Property<uint>("xmin").IsRowVersion();
+            e.HasIndex(c => new { c.TenantId, c.Code }).IsUnique()
+                .HasDatabaseName("ux_pos_benefit_codes_tenant_code");
+            e.HasOne<Tenant>().WithMany().HasForeignKey(c => c.TenantId).OnDelete(DeleteBehavior.Cascade);
+        });
+
         // ── PosTransaction — customer FK index ──────────────────────────────
         builder.Entity<PosTransaction>(e =>
         {
+            e.Property(t => t.BenefitCode).HasMaxLength(12);
+            e.Property(t => t.BenefitName).HasMaxLength(120);
+            e.Property(t => t.BenefitProofHash).HasMaxLength(64);
+            e.Property(t => t.BenefitDiscountAmount).HasPrecision(12, 2);
             e.HasIndex(t => t.CustomerId)
              .HasDatabaseName("idx_pos_tx_customer")
              .HasFilter("\"CustomerId\" IS NOT NULL");
@@ -2963,6 +3015,7 @@ public sealed class AppDbContext : DbContext
             // required so the additive migration can backfill this NOT NULL column on the
             // tenant_roles rows that already exist in every deployed environment.
             e.Property(r => r.AllowedTabs).HasColumnType("text[]").IsRequired().HasDefaultValueSql("'{}'");
+            e.Property(r => r.AnalyticsDirections).HasColumnType("text[]").IsRequired(false);
             e.Property(r => r.IsActive).HasDefaultValue(true);
             e.Property(r => r.CreatedByUserId).IsRequired(false);
             e.Property(r => r.CreatedAt).HasDefaultValueSql("NOW()");

@@ -12,7 +12,7 @@ interface Props {
 }
 
 const emptyStyle: React.CSSProperties = {
-  color: "#4B5563",
+  color: "hsl(var(--muted-foreground))",
   fontSize: 12,
   margin: 0,
 };

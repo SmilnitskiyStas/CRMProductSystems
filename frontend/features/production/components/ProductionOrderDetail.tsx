@@ -70,7 +70,7 @@ export function ProductionOrderDetail({ id }: Props) {
 
   if (isLoading) {
     return (
-      <PageContainer style={{ color: "#6B7280", fontSize: 13 }}>
+      <PageContainer style={{ color: "var(--text-secondary)", fontSize: 13 }}>
         {tCommon("loading")}
       </PageContainer>
     );
@@ -185,13 +185,13 @@ export function ProductionOrderDetail({ id }: Props) {
     {
       key: "batch",
       header: t("consumptionsHeaderBatch"),
-      cellStyle: { fontFamily: "monospace", fontSize: 12, color: "#6B7280" },
+      cellStyle: { fontFamily: "monospace", fontSize: 12, color: "var(--text-secondary)" },
       render: (c) => c.batchNumber ?? "—",
     },
     {
       key: "consumedAt",
       header: t("consumptionsHeaderConsumedAt"),
-      cellStyle: { color: "#6B7280", fontSize: 12 },
+      cellStyle: { color: "var(--text-secondary)", fontSize: 12 },
       render: (c) => formatDateTime(c.consumedAt, intlLocale),
     },
   ];
@@ -222,7 +222,7 @@ export function ProductionOrderDetail({ id }: Props) {
             {t("shipped")}
           </Link>
         ) : (
-          <span style={{ color: "#6B7280", fontSize: 12 }}>{t("notShipped")}</span>
+          <span style={{ color: "var(--text-secondary)", fontSize: 12 }}>{t("notShipped")}</span>
         ),
     },
     ...(isDone
@@ -476,7 +476,7 @@ export function ProductionOrderDetail({ id }: Props) {
               borderRadius: 10,
               padding: "32px 16px",
               textAlign: "center",
-              color: "#4B5563",
+              color: "hsl(var(--muted-foreground))",
               fontSize: 13,
             }}
           >

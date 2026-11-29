@@ -1,10 +1,13 @@
+import { registerMfaPrompt } from '@/features/auth/mfaPrompt';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { readPendingReceiving, receiveReviewedReceipt } from '@/features/receipt/api/receiptReceiving';
 import axios from 'axios';
 import MockAdapter from 'axios-mock-adapter';
 import * as SecureStore from 'expo-secure-store';
 import { useAuthStore } from '@/features/auth/store';
 import { queryClient } from '@/lib/query-client';
 import { terminateSession } from '@/features/auth/session';
-import { API_TIMEOUT_MS, apiClient, personalApiClient, resolveApiAssetUrl } from '../api-client';
+import { API_TIMEOUT_MS, apiClient, personalApiClient, resolveApiAssetUrl, workspaceRequestConfig } from '../api-client';
 
 jest.mock('expo-secure-store', () => ({
   deleteItemAsync: jest.fn(),
@@ -74,6 +77,59 @@ describe('apiClient authentication lifecycle', () => {
     personalApiMock.restore();
     refreshMock.restore();
     queryClient.clear();
+  });
+
+  test('confirms MFA once and retries the critical action using the verified token', async () => {
+    const unregister = registerMfaPrompt(async () => '123456');
+    try {
+      apiMock.onPost('/critical').replyOnce(403, { code: 'mfa_step_up_required' }).onPost('/critical').reply(200, { done: true });
+      apiMock.onPost('/auth/2fa/step-up').reply(200, { accessToken: 'verified' });
+      await expect(apiClient.post('/critical')).resolves.toMatchObject({ data: { done: true } });
+      expect(apiMock.history.post.filter(r => r.url === '/auth/2fa/step-up')).toHaveLength(1);
+      expect(storedWorkspaceToken).toBe('verified');
+      expect(refreshMock.history.post).toHaveLength(0);
+    } finally { unregister(); }
+  });
+
+  test('cancelled MFA does not replay a write or terminate a session', async () => {
+    const unregister = registerMfaPrompt(async () => null);
+    try {
+      apiMock.onPost('/critical').reply(403, { code: 'mfa_step_up_required' });
+      await expect(apiClient.post('/critical')).rejects.toThrow('MFA_CONFIRMATION_CANCELLED');
+      expect(apiMock.history.post).toHaveLength(1);
+      expect(storedWorkspaceToken).toBe('old-token');
+    } finally { unregister(); }
+  });
+
+  test('receiving MFA retry keeps the persisted reviewed body unchanged', async () => {
+    const who = { tenantId: 'tenant-1', userId: 'user-1', locationId: 'location-1', expectedFingerprint: 'a'.repeat(64) };
+    const unregister = registerMfaPrompt(async () => '123456');
+    await AsyncStorage.clear();
+    try {
+      apiMock.onGet('/erp/receipts/receipt/receiving').reply(200, { receiptId: 'receipt', locationId: 'location-1', fingerprint: who.expectedFingerprint, configured: true, fenced: true, canReceive: true });
+      apiMock.onPost('/erp/receipts/receipt/receive').replyOnce(403, { code: 'mfa_step_up_required' }).onPost('/erp/receipts/receipt/receive').reply(200, {
+        id: 'receipt', destinationStoreId: 'location-1', status: 'received', erpDocumentId: 'document', erpPostingId: 'posting',
+      });
+      apiMock.onPost('/auth/2fa/step-up').reply(200, { accessToken: 'verified' });
+      const legacy = jest.fn();
+      await receiveReviewedReceipt('receipt', who, legacy);
+      const attempts = apiMock.history.post.filter((request) => request.url === '/erp/receipts/receipt/receive');
+      expect(attempts).toHaveLength(2);
+      expect(attempts.map((request) => JSON.parse(request.data))).toEqual([{ expectedFingerprint: who.expectedFingerprint }, { expectedFingerprint: who.expectedFingerprint }]);
+      expect(legacy).not.toHaveBeenCalled(); expect(await readPendingReceiving('receipt', who)).toBeNull();
+    } finally { unregister(); await AsyncStorage.clear(); }
+  });
+
+  test('scoped receiving is not dispatched under an account changed while reading SecureStore', async () => {
+    const config = workspaceRequestConfig({ tenantId: 'tenant-1', userId: 'user-1' });
+    apiMock.onPost('/scoped-receiving').reply(200, {});
+    mockGet.mockImplementationOnce(async () => {
+      const user = useAuthStore.getState().user!;
+      useAuthStore.setState({ user: { ...user, id: 'other' }, workspaceAccessToken: 'other-token' });
+      return 'other-token';
+    });
+    await expect(apiClient.post('/scoped-receiving', { expectedFingerprint: 'a'.repeat(64) }, config)).rejects.toThrow('WORKSPACE_REQUEST_SCOPE_CHANGED');
+    expect(apiMock.history.post).toHaveLength(0);
   });
 
   test('refreshes once, persists the token, and retries the original request', async () => {
@@ -298,13 +354,11 @@ describe('personalApiClient', () => {
     expect(personalApiMock.history.get[0]?.headers?.Authorization).toBe('Bearer personal-token');
   });
 
-  test('does not attempt a refresh on a personal-session 401 — there is no refresh token for a consumer session', async () => {
+  test('does not fall back to a workspace refresh when a legacy personal session has no refresh proof', async () => {
     const refreshMockLocal = new MockAdapter(axios);
     personalApiMock.onGet('/consumer/loyalty/memberships').reply(401);
 
-    await expect(personalApiClient.get('/consumer/loyalty/memberships')).rejects.toMatchObject({
-      response: { status: 401 },
-    });
+    await expect(personalApiClient.get('/consumer/loyalty/memberships')).rejects.toThrow('REFRESH_TOKEN_MISSING');
 
     expect(refreshMockLocal.history.post).toHaveLength(0);
     refreshMockLocal.restore();

@@ -50,13 +50,13 @@ export default function AiOrdersPage() {
           <h1 style={{ color: "#E8EDF5", fontSize: 22, fontWeight: 700, margin: 0 }}>
             {t("title")}
           </h1>
-          <p style={{ color: "#4B5563", fontSize: 13, marginTop: 6, marginBottom: 0 }}>
+          <p style={{ color: "hsl(var(--muted-foreground))", fontSize: 13, marginTop: 6, marginBottom: 0 }}>
             {t("subtitle")}
           </p>
         </div>
         <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
           {!primaryStoreId && (
-            <span style={{ color: "#6B7280", fontSize: 12 }}>{t("selectStoreHint")}</span>
+            <span style={{ color: "var(--text-secondary)", fontSize: 12 }}>{t("selectStoreHint")}</span>
           )}
           <Btn icon={<Sparkles size={15} />} disabled={generate.isPending || !primaryStoreId} onClick={handleGenerate}>
             {generate.isPending ? t("generating") : t("generate")}
@@ -66,9 +66,9 @@ export default function AiOrdersPage() {
 
       {/* History list */}
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 20 }}>
-        {isLoading && <span style={{ color: "#4B5563", fontSize: 13 }}>{tCommon("loading")}</span>}
+        {isLoading && <span style={{ color: "hsl(var(--muted-foreground))", fontSize: 13 }}>{tCommon("loading")}</span>}
         {!isLoading && list.length === 0 && (
-          <span style={{ color: "#4B5563", fontSize: 13 }}>
+          <span style={{ color: "hsl(var(--muted-foreground))", fontSize: 13 }}>
             {t("emptyHistory")}
           </span>
         )}
@@ -90,7 +90,7 @@ export default function AiOrdersPage() {
               </div>
               <div style={{ fontSize: 11, marginTop: 2 }}>
                 <span style={{ color: meta.color }}>{tStatus.has(o.status) ? tStatus(o.status) : o.status}</span>
-                <span style={{ color: "#4B5563" }}> · {o.itemsCount} {t("itemsAbbrev")}</span>
+                <span style={{ color: "hsl(var(--muted-foreground))" }}> · {o.itemsCount} {t("itemsAbbrev")}</span>
               </div>
             </button>
           );

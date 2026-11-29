@@ -27,6 +27,10 @@ public sealed class ShelfInsightTests : IDisposable
         _zone = new LocationZone { LocationId = _location.Id, Name = "Z", Location = _location };
         _locations.GetZoneWithLocationAsync(_zone.Id, Arg.Any<CancellationToken>()).Returns(_zone);
         _locations.GetByIdAsync(_location.Id, Arg.Any<CancellationToken>()).Returns(_location);
+        _repo.GetItemImagesAsync(Arg.Any<IEnumerable<Guid>>(), Arg.Any<CancellationToken>()).Returns([]);
+        _repo.GetStockAggregatesAsync(Arg.Any<IEnumerable<Guid>>(), Arg.Any<CancellationToken>()).Returns([]);
+        _repo.GetSalesAggregatesAsync(Arg.Any<Guid>(), Arg.Any<IEnumerable<Guid>>(), Arg.Any<DateOnly>(), Arg.Any<CancellationToken>()).Returns([]);
+        _repo.GetAduAsync(Arg.Any<Guid>(), Arg.Any<IEnumerable<Guid>>(), Arg.Any<CancellationToken>()).Returns(new Dictionary<Guid, decimal>());
     }
 
     public void Dispose()
@@ -104,6 +108,27 @@ public sealed class ShelfInsightTests : IDisposable
 
         Assert.Equal(1m, list[0].Adu);
         Assert.Equal(6m, list[0].DaysOfCover);
+    }
+
+    [Fact]
+    public async Task Insights_UsesPrimaryCatalogPhoto_WithLegacyFallback()
+    {
+        var catalogId = Guid.NewGuid();
+        var legacyId = Guid.NewGuid();
+        var noPhotoId = Guid.NewGuid();
+        _repo.GetItemImagesAsync(Arg.Any<IEnumerable<Guid>>(), Arg.Any<CancellationToken>()).Returns(
+        [
+            new ItemImage { ItemId = catalogId, ImageUrl = "/uploads/side.jpg", SortOrder = 0 },
+            new ItemImage { ItemId = catalogId, ImageUrl = "/uploads/primary.webp", IsPrimary = true, SortOrder = 5 },
+            new ItemImage { ItemId = legacyId, ImageUrl = " " },
+        ]);
+        var legacy = new ShelfItem { ItemId = legacyId, Item = new Item { Name = "Legacy", ImageUrl = "/uploads/legacy.jpg" } };
+        var items = await Insights().BuildAsync(_location.Id, _zone.Id, [Row(catalogId), legacy, Row(noPhotoId)]);
+
+        Assert.Equal("/uploads/primary.webp", items.Single(i => i.ItemId == catalogId).ImageUrl);
+        Assert.Equal("/uploads/legacy.jpg", items.Single(i => i.ItemId == legacyId).ImageUrl);
+        Assert.Null(items.Single(i => i.ItemId == noPhotoId).ImageUrl);
+        await _repo.Received(1).GetItemImagesAsync(Arg.Is<IEnumerable<Guid>>(ids => ids.Count() == 3), Arg.Any<CancellationToken>());
     }
 
     [Fact]

@@ -7,6 +7,13 @@ const withNextIntl = createNextIntlPlugin('./i18n/request.ts');
 /** @type {import('next').NextConfig} */
 const config = {
   output: 'standalone',
+  async redirects() {
+    return [
+      { source: '/production/analytics', destination: '/analytics/production', permanent: false },
+      { source: '/consumer-app/analytics', destination: '/analytics/mobile-app', permanent: false },
+      { source: '/marketing-analytics/:path*', destination: '/analytics/marketing/:path*', permanent: false },
+    ];
+  },
 };
 
 module.exports = (phase) => {

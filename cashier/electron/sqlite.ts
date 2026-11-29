@@ -48,6 +48,8 @@ export function openDatabase(file: string): Db {
   // additive migration: catalog_items.category_id (catalog schema v2)
   const cols = db.prepare('PRAGMA table_info(catalog_items)').all() as { name: string }[];
   if (!cols.some((c) => c.name === 'category_id')) db.exec('ALTER TABLE catalog_items ADD COLUMN category_id TEXT');
+  if (!cols.some((c) => c.name === 'price_snapshot')) db.exec('ALTER TABLE catalog_items ADD COLUMN price_snapshot TEXT');
+  if (!cols.some((c) => c.name === 'price_snapshot_expires_at')) db.exec('ALTER TABLE catalog_items ADD COLUMN price_snapshot_expires_at TEXT');
   return db;
 }
 
@@ -62,6 +64,13 @@ export class SqliteKv {
       .prepare('INSERT INTO kv(key, value) VALUES(?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value')
       .run(key, value);
   }
+  /** One crash-consistent cache replacement; rules and their lease must never be saved separately. */
+  setMany(values: Record<string, string | null>): void {
+    this.db.transaction(() => {
+      for (const [key, value] of Object.entries(values)) this.set(key, value);
+    })();
+  }
+
 }
 
 export class SqliteCatalogPersistence implements CatalogPersistence {
@@ -72,8 +81,8 @@ export class SqliteCatalogPersistence implements CatalogPersistence {
 
   load(): PersistedCatalog {
     const rows = this.db
-      .prepare('SELECT id, name, barcodes, price, vat_rate, unit, category_id FROM catalog_items WHERE active = 1')
-      .all() as { id: string; name: string; barcodes: string; price: number | null; vat_rate: number; unit: string; category_id: string | null }[];
+      .prepare('SELECT id, name, barcodes, price, vat_rate, unit, category_id, price_snapshot, price_snapshot_expires_at FROM catalog_items WHERE active = 1')
+      .all() as { id: string; name: string; barcodes: string; price: number | null; vat_rate: number; unit: string; category_id: string | null; price_snapshot: string | null; price_snapshot_expires_at: string | null }[];
     const items: CatalogItem[] = rows.map((r) => ({
       id: r.id,
       name: r.name,
@@ -82,6 +91,8 @@ export class SqliteCatalogPersistence implements CatalogPersistence {
       vatRate: r.vat_rate,
       unit: r.unit,
       categoryId: r.category_id,
+      priceSnapshot: r.price_snapshot,
+      priceSnapshotExpiresAt: r.price_snapshot_expires_at,
     }));
     // items stay usable offline; an old schema version forces one full resync (cursor dropped)
     const version = Number(this.kv.get('catalog.schemaVersion') ?? '0');
@@ -89,14 +100,16 @@ export class SqliteCatalogPersistence implements CatalogPersistence {
       items,
       cursor: effectiveCursor(version, this.kv.get('catalog.cursor')),
       lastSyncAt: this.kv.get('catalog.lastSyncAt'),
+      scoped: JSON.parse(this.kv.get('catalog.scopedContext') ?? 'null'),
     };
   }
 
-  applyDelta(upserts: CatalogItem[], removedIds: string[], cursor: string | null, lastSyncAt: string | null): void {
+  applyDelta(upserts: CatalogItem[], removedIds: string[], cursor: string | null, lastSyncAt: string | null, scoped: import('./scopedCatalogStore').ScopedCatalogContext | null = null): void {
     const up = this.db.prepare(
-      `INSERT INTO catalog_items(id, name, barcodes, price, vat_rate, unit, category_id, active, updated_at)
-       VALUES(@id, @name, @barcodes, @price, @vat, @unit, @categoryId, 1, @updatedAt)
-       ON CONFLICT(id) DO UPDATE SET name=@name, barcodes=@barcodes, price=@price, vat_rate=@vat, unit=@unit, category_id=@categoryId, active=1, updated_at=@updatedAt`,
+      `INSERT INTO catalog_items(id, name, barcodes, price, vat_rate, unit, category_id, active, updated_at, price_snapshot, price_snapshot_expires_at)
+       VALUES(@id, @name, @barcodes, @price, @vat, @unit, @categoryId, 1, @updatedAt, @priceSnapshot, @priceSnapshotExpiresAt)
+       ON CONFLICT(id) DO UPDATE SET name=@name, barcodes=@barcodes, price=@price, vat_rate=@vat, unit=@unit, category_id=@categoryId, active=1, updated_at=@updatedAt,
+         price_snapshot=@priceSnapshot, price_snapshot_expires_at=@priceSnapshotExpiresAt`,
     );
     const del = this.db.prepare('DELETE FROM catalog_items WHERE id = ?');
     this.db.transaction(() => {
@@ -110,18 +123,22 @@ export class SqliteCatalogPersistence implements CatalogPersistence {
           vat: it.vatRate,
           unit: it.unit,
           categoryId: it.categoryId ?? null,
+          priceSnapshot: it.priceSnapshot ?? null,
+          priceSnapshotExpiresAt: it.priceSnapshotExpiresAt ?? null,
           updatedAt: cursor,
         });
       }
       this.kv.set('catalog.cursor', cursor);
       this.kv.set('catalog.lastSyncAt', lastSyncAt);
       this.kv.set('catalog.schemaVersion', String(CATALOG_SCHEMA_VERSION));
+      this.kv.set('catalog.scopedContext', JSON.stringify(scoped));
     })();
   }
 
   clear(): void {
     this.db.transaction(() => {
       this.db.exec('DELETE FROM catalog_items');
+      this.kv.set('catalog.scopedContext', null);
       this.kv.set('catalog.cursor', null);
       this.kv.set('catalog.lastSyncAt', null);
     })();
@@ -248,6 +265,10 @@ export class SqlitePromotionsPersistence implements PromotionsPersistence {
   constructor(private readonly kv: SqliteKv) {}
 
   load(): StoredPromotions | null {
+    const snapshot = this.kv.get('promotions.snapshot.v1');
+    if (snapshot) {
+      try { return JSON.parse(snapshot) as StoredPromotions; } catch { return null; }
+    }
     const raw = this.kv.get('promotions.rules');
     if (!raw) return null;
     try {
@@ -263,16 +284,22 @@ export class SqlitePromotionsPersistence implements PromotionsPersistence {
   }
 
   save(s: StoredPromotions): void {
-    this.kv.set('promotions.rules', JSON.stringify(s.rules));
-    this.kv.set('promotions.etag', s.etag);
-    this.kv.set('promotions.fetchedAt', s.fetchedAt);
-    this.kv.set('promotions.storeTimeZone', s.storeTimeZone ?? null);
+    this.kv.setMany({
+      'promotions.snapshot.v1': JSON.stringify(s),
+      'promotions.rules': null,
+      'promotions.etag': null,
+      'promotions.fetchedAt': null,
+      'promotions.storeTimeZone': null,
+    });
   }
 
   clear(): void {
-    this.kv.set('promotions.rules', null);
-    this.kv.set('promotions.etag', null);
-    this.kv.set('promotions.fetchedAt', null);
-    this.kv.set('promotions.storeTimeZone', null);
+    this.kv.setMany({
+      'promotions.snapshot.v1': null,
+      'promotions.rules': null,
+      'promotions.etag': null,
+      'promotions.fetchedAt': null,
+      'promotions.storeTimeZone': null,
+    });
   }
 }

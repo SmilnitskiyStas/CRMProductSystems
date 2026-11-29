@@ -40,7 +40,7 @@ export function ModuleGate({ moduleKey, children }: { moduleKey: ModuleKey; chil
     >
       <div style={{ fontSize: 40 }}>🔒</div>
       <h2 style={{ color: "#E8EDF5", fontSize: 20, fontWeight: 700, margin: 0 }}>{t("title")}</h2>
-      <p style={{ color: "#4B5563", fontSize: 14, maxWidth: 440, margin: 0 }}>{t("body")}</p>
+      <p style={{ color: "hsl(var(--muted-foreground))", fontSize: 14, maxWidth: 440, margin: 0 }}>{t("body")}</p>
     </div>
   );
 }

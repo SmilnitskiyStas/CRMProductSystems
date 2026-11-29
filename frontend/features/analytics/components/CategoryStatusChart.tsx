@@ -107,7 +107,7 @@ export function CategoryStatusChart({ data, onCategoryClick, selectedCategoryId 
             interval={0}
           />
           <YAxis
-            tick={{ fill: "#4B5563", fontSize: 11 }}
+            tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 11 }}
             axisLine={false}
             tickLine={false}
           />

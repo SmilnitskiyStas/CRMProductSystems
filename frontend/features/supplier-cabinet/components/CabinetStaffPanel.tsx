@@ -66,7 +66,7 @@ function StaffRow({ user }: { user: UserDto }) {
           {user.fullName}
         </div>
         <div style={{
-          color: "#4B5563", fontSize: 11,
+          color: "hsl(var(--muted-foreground))", fontSize: 11,
           whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis",
         }}>
           {user.email}
@@ -75,7 +75,7 @@ function StaffRow({ user }: { user: UserDto }) {
 
       <div style={{ display: "flex", alignItems: "center", flexShrink: 0 }}>
         <StatusDot isActive={user.isActive} />
-        <span style={{ color: user.isActive ? "#4ADE80" : "#6B7280", fontSize: 12 }}>
+        <span style={{ color: user.isActive ? "#4ADE80" : "var(--text-secondary)", fontSize: 12 }}>
           {user.isActive ? t("statusActive") : t("statusInactive")}
         </span>
       </div>
@@ -144,7 +144,7 @@ export function CabinetStaffPanel() {
           style={{
             textAlign: "center",
             padding: "32px 0",
-            color: "#4B5563",
+            color: "hsl(var(--muted-foreground))",
             fontSize: 13,
             background: "#0D1117",
             border: "1px solid #1F2937",

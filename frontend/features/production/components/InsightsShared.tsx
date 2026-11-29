@@ -14,7 +14,7 @@ export const cardStyle: CSSProperties = {
   padding: 16,
 };
 
-export const mutedText: CSSProperties = { color: "#6B7280", fontSize: 12 };
+export const mutedText: CSSProperties = { color: "var(--text-secondary)", fontSize: 12 };
 
 export function useIntlLocale() {
   return useLocale() === "en" ? "en-US" : "uk-UA";

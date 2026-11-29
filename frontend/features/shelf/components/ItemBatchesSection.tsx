@@ -84,7 +84,7 @@ export function ItemBatchesSection({ productId, productName, unit }: Props) {
     <>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 12 }}>
         <div>
-          <span style={{ color: "#4B5563", fontSize: 11 }}>{t("batchesTotal")}: </span>
+          <span style={{ color: "hsl(var(--muted-foreground))", fontSize: 11 }}>{t("batchesTotal")}: </span>
           <span style={{ color: "#E8EDF5", fontSize: 18, fontWeight: 700, fontFamily: "monospace" }}>
             {fmtQty(total)}
           </span>
@@ -93,7 +93,7 @@ export function ItemBatchesSection({ productId, productName, unit }: Props) {
       </div>
 
       {isLoading ? null : groups.length === 0 ? (
-        <div style={{ color: "#4B5563", fontSize: 12 }}>{t("batchesEmpty")}</div>
+        <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 12 }}>{t("batchesEmpty")}</div>
       ) : (
         <Table
           columns={columns}

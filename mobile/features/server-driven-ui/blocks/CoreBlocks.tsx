@@ -1,5 +1,7 @@
-import { useEffect, useState } from 'react';
-import { Image, Linking, Pressable, ScrollView, Text, View, type ImageStyle, type StyleProp } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { Image, Linking, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View, type ImageStyle, type StyleProp } from 'react-native';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { CompactBannerCard } from '@/features/consumer-content/components/CompactBannerCard';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useQueryClient } from '@tanstack/react-query';
@@ -44,41 +46,41 @@ function ImageOrPlaceholder({ imageUrl, height = 120 }: { imageUrl?: string; hei
 
 export function HeroBannerBlock({ block }: BlockComponentProps<HeroBannerProps>) {
   const theme = useRetailTheme();
-  const { title, subtitle, imageUrl, eyebrow, ctaLabel, ctaLink, heightPx } = block.props;
+  const [detailsOpen, setDetailsOpen] = useState(false);
+  const { title, subtitle, imageUrl, eyebrow, ctaLabel, ctaLink } = block.props;
   return (
-    <View
-      testID={`block-${block.id}`}
-      style={{
-        minHeight: heightPx ?? 190,
-        marginBottom: theme.spacing.md,
-        overflow: 'hidden',
-        borderRadius: theme.radius.card,
-        backgroundColor: theme.colors.primary,
-      }}
-    >
-      <SafeRemoteImage imageUrl={imageUrl} style={{ position: 'absolute', inset: 0 }} />
-      <View style={{ flex: 1, justifyContent: 'flex-end', padding: theme.spacing.lg, backgroundColor: imageUrl ? '#00000066' : 'transparent' }}>
-        {eyebrow ? <Text style={{ color: theme.colors.onPrimary, fontSize: 12, fontWeight: '700' }}>{eyebrow}</Text> : null}
-        <Text style={{ color: theme.colors.onPrimary, fontSize: 26, fontWeight: '800', marginTop: 4 }}>{title}</Text>
-        {subtitle ? <Text style={{ color: theme.colors.onPrimary, fontSize: 14, marginTop: 6 }}>{subtitle}</Text> : null}
-        {ctaLabel && ctaLink ? <Pressable onPress={() => void Linking.openURL(ctaLink)} style={{ alignSelf: 'flex-start', marginTop: theme.spacing.md, borderRadius: theme.radius.button, backgroundColor: theme.colors.surface, paddingHorizontal: theme.spacing.md, paddingVertical: theme.spacing.sm }}><Text style={{ color: theme.colors.primary, fontWeight: '700' }}>{ctaLabel}</Text></Pressable> : null}
-      </View>
-    </View>
+    <>
+      <CompactBannerCard testID={`block-${block.id}`} title={title} imageUrl={imageUrl} onPress={() => setDetailsOpen(true)} style={{ marginBottom: theme.spacing.md }} />
+      {detailsOpen ? <Modal visible animationType="slide" onRequestClose={() => setDetailsOpen(false)}>
+        <SafeAreaView style={{ flex: 1, backgroundColor: theme.colors.background }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', padding: 16 }}>
+            <Text style={{ flex: 1, color: theme.colors.textPrimary, fontSize: 20, fontWeight: '700' }}>Деталі банера</Text>
+            <Pressable accessibilityRole="button" accessibilityLabel="Закрити деталі банера" onPress={() => setDetailsOpen(false)} style={{ padding: 12 }}>
+              <Ionicons name="close" size={24} color={theme.colors.textPrimary} />
+            </Pressable>
+          </View>
+          <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 32 }}>
+            <SafeRemoteImage imageUrl={imageUrl} style={{ width: '100%', height: 220, borderRadius: theme.radius.card }} />
+            {eyebrow ? <Text style={{ color: theme.colors.textSecondary, marginTop: 16 }}>{eyebrow}</Text> : null}
+            <Text style={{ color: theme.colors.textPrimary, fontSize: 24, fontWeight: '800', marginTop: 12 }}>{title}</Text>
+            {subtitle ? <Text style={{ color: theme.colors.textPrimary, fontSize: 16, lineHeight: 24, marginTop: 12 }}>{subtitle}</Text> : null}
+            {ctaLabel && ctaLink ? <Pressable accessibilityRole="button" onPress={() => void Linking.openURL(ctaLink)} style={{ marginTop: 20, borderRadius: theme.radius.button, backgroundColor: theme.colors.primary, padding: 16 }}><Text style={{ color: theme.colors.onPrimary, fontWeight: '700', textAlign: 'center' }}>{ctaLabel}</Text></Pressable> : null}
+          </ScrollView>
+        </SafeAreaView>
+      </Modal> : null}
+    </>
   );
 }
 
 export function BannerCarouselBlock({ block }: BlockComponentProps<BannerCarouselProps>) {
   const theme = useRetailTheme();
+  const router = useRouter();
   return (
     <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: theme.spacing.md }}>
       {block.props.items.map((item) => (
-        <View key={item.id} testID={`banner-card-${item.id}`} style={{ width: block.props.cardWidthPx ?? 280, marginRight: theme.spacing.sm, overflow: 'hidden', borderRadius: theme.radius.card, backgroundColor: theme.colors.surface }}>
-          <ImageOrPlaceholder imageUrl={item.imageUrl} height={130} />
-          <View style={{ padding: theme.spacing.md }}>
-            <Text style={{ color: theme.colors.textPrimary, fontSize: 17, fontWeight: '700' }}>{item.title}</Text>
-            {item.subtitle ? <Text style={{ color: theme.colors.textSecondary, marginTop: 4 }}>{item.subtitle}</Text> : null}
-          </View>
-        </View>
+        <CompactBannerCard key={item.id} testID={`banner-card-${item.id}`} title={item.title} imageUrl={item.imageUrl}
+          onPress={() => router.push({ pathname: '/(personal)/news/[id]', params: { id: item.id } })}
+          style={{ width: block.props.cardWidthPx ?? 280, marginRight: theme.spacing.sm }} />
       ))}
     </ScrollView>
   );
@@ -244,6 +246,10 @@ export function NewsListBlock({ block }: BlockComponentProps<NewsListProps>) {
 export function StoreListBlock({ block }: BlockComponentProps<StoreListProps>) {
   const theme = useRetailTheme();
   const [expanded, setExpanded] = useState(false);
+  const anchorRef = useRef<View>(null);
+  const { width: screenWidth, height: screenHeight } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+  const [anchor, setAnchor] = useState({ x: 16, y: insets.top, width: screenWidth - 32, height: 72 });
   const hasPersonalAccess = useAuthStore((state) => state.personalAccessToken !== null);
   const { membership, membershipsQuery } = useSelectedConsumerContext(hasPersonalAccess);
   const queryClient = useQueryClient();
@@ -251,6 +257,11 @@ export function StoreListBlock({ block }: BlockComponentProps<StoreListProps>) {
 
   function toggleStoreList() {
     const opening = !expanded;
+    if (opening) anchorRef.current?.measureInWindow((x, y, width, height) => {
+      // Android's measured app-window origin excludes the status bar; the translucent
+      // modal covers it. Translate into the modal's full-screen coordinate system.
+      if (width > 0 && height > 0) setAnchor({ x, y: y + (Platform.OS === 'android' ? insets.top : 0), width, height });
+    });
     setExpanded(opening);
     if (opening && hasPersonalAccess) {
       void Promise.all([
@@ -266,8 +277,16 @@ export function StoreListBlock({ block }: BlockComponentProps<StoreListProps>) {
       .then(() => setExpanded(false))
       .catch(() => undefined);
   }
+  const availableBelow = screenHeight - anchor.y - anchor.height - insets.bottom - 12;
+  const opensAbove = availableBelow < Math.min(160, block.props.items.length * 56 + 12);
+  const dropdownMaxHeight = Math.min(280, Math.max(96,
+    opensAbove ? anchor.y - insets.top - 12 : availableBelow,
+  ));
+  const dropdownWidth = Math.min(anchor.width, screenWidth - 24);
   return (
     <View
+      ref={anchorRef}
+      collapsable={false}
       style={{
         marginBottom: theme.spacing.md,
         overflow: 'visible',
@@ -301,18 +320,28 @@ export function StoreListBlock({ block }: BlockComponentProps<StoreListProps>) {
         <Ionicons name={expanded ? 'chevron-up' : 'chevron-down'} size={21} color={theme.colors.textSecondary} />
       </Pressable>
       {expanded ? (
-        <View
+        <Modal testID="store-list-modal" transparent visible statusBarTranslucent navigationBarTranslucent animationType="none" onRequestClose={() => setExpanded(false)}>
+        <View style={{ flex: 1 }}>
+          <Pressable
+            testID="store-list-backdrop"
+            accessibilityRole="button"
+            accessibilityLabel="Закрити список магазинів натисканням поза вікном"
+            onPress={() => setExpanded(false)}
+            style={StyleSheet.absoluteFill}
+          />
+        <ScrollView
+          testID="store-list-dropdown"
+          showsVerticalScrollIndicator
+          keyboardShouldPersistTaps="handled"
+          contentContainerStyle={{ padding: 6, gap: 4 }}
           style={{
             position: 'absolute',
-            top: '100%',
-            left: 0,
-            right: 0,
-            zIndex: 101,
+            ...(opensAbove ? { bottom: screenHeight - anchor.y + 6 } : { top: anchor.y + anchor.height + 6 }),
+            left: Math.max(12, Math.min(anchor.x, screenWidth - dropdownWidth - 12)),
+            width: dropdownWidth,
+            maxHeight: dropdownMaxHeight,
             elevation: 14,
-            gap: theme.spacing.sm,
-            marginTop: theme.spacing.xs,
-            padding: theme.spacing.md,
-            borderRadius: theme.radius.card,
+            borderRadius: Math.min(theme.radius.card, 16),
             backgroundColor: theme.colors.surface,
             shadowColor: '#000000',
             shadowOffset: { width: 0, height: 8 },
@@ -325,21 +354,23 @@ export function StoreListBlock({ block }: BlockComponentProps<StoreListProps>) {
               key={item.id}
               accessibilityRole="button"
               accessibilityLabel={`Обрати магазин ${item.name}`}
-              accessibilityState={{ selected: membership?.preferredStoreId === item.id, disabled: !membership }}
+              accessibilityState={{ selected: membership?.preferredStoreId === item.id, disabled: !membership || preferredStore.isPending }}
               disabled={!membership || preferredStore.isPending}
               onPress={() => selectStore(item.id)}
-              style={{ borderRadius: theme.radius.button, padding: theme.spacing.md, backgroundColor: theme.colors.background, opacity: preferredStore.isPending ? 0.6 : 1 }}
+              style={{ minHeight: 48, borderRadius: Math.min(theme.radius.button, 12), paddingHorizontal: 10, paddingVertical: 8, backgroundColor: theme.colors.background, opacity: preferredStore.isPending ? 0.6 : 1 }}
             >
               <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                 <Ionicons name="location-outline" size={18} color={theme.colors.primary} />
-                <Text style={{ flex: 1, marginLeft: theme.spacing.sm, color: theme.colors.textPrimary, fontWeight: '700' }}>{item.name}</Text>
+                <Text numberOfLines={1} style={{ flex: 1, marginLeft: 8, color: theme.colors.textPrimary, fontSize: 14, fontWeight: '700' }}>{item.name}</Text>
                 {membership?.preferredStoreId === item.id ? <Ionicons name="checkmark-circle" size={20} color={theme.colors.primary} /> : null}
               </View>
-              {item.address ? <Text style={{ color: theme.colors.textSecondary, marginLeft: 18 + theme.spacing.sm, marginTop: 5 }}>{item.address}</Text> : null}
+              {item.address ? <Text numberOfLines={1} style={{ color: theme.colors.textSecondary, fontSize: 12, marginLeft: 26, marginTop: 2 }}>{item.address}</Text> : null}
             </Pressable>
           ))}
           {!block.props.items.length ? <Text style={{ paddingVertical: theme.spacing.md, textAlign: 'center', color: theme.colors.textSecondary }}>Магазини цієї мережі поки недоступні.</Text> : null}
+        </ScrollView>
         </View>
+        </Modal>
       ) : null}
     </View>
   );

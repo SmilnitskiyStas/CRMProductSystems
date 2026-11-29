@@ -1,0 +1,7 @@
+[Unit]
+Description=Root-only read-only Btrfs snapshots on BACKUP
+OnFailure=agrusystems-alert.service
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /opt/agrusystems/infra/topology/backup/maintenance.py protect
+UMask=0077

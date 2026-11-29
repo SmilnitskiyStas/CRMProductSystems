@@ -37,7 +37,7 @@ const ACTION_COLOR: Record<string, { dot: string; badge: string; text: string }>
   "provider.impersonate":     { dot: "#F9A8D4", badge: "#2D0A1A", text: "#F9A8D4" },
 };
 
-const DEFAULT_COLOR = { dot: "#374151", badge: "#111827", text: "#6B7280" };
+const DEFAULT_COLOR = { dot: "#374151", badge: "#111827", text: "var(--text-secondary)" };
 
 function getColor(action: string) {
   return ACTION_COLOR[action] ?? DEFAULT_COLOR;
@@ -68,7 +68,7 @@ function FilterSelect({
 }) {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-      <span style={{ color: "#4B5563", fontSize: 11, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.04em" }}>
+      <span style={{ color: "hsl(var(--muted-foreground))", fontSize: 11, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.04em" }}>
         {label}
       </span>
       <select
@@ -78,7 +78,7 @@ function FilterSelect({
           background: "#0D1117",
           border: "1px solid #1F2937",
           borderRadius: 7,
-          color: value ? "#E8EDF5" : "#4B5563",
+          color: value ? "#E8EDF5" : "hsl(var(--muted-foreground))",
           fontSize: 12,
           padding: "7px 10px",
           outline: "none",
@@ -95,7 +95,7 @@ function FilterSelect({
 function DateInput({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-      <span style={{ color: "#4B5563", fontSize: 11, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.04em" }}>
+      <span style={{ color: "hsl(var(--muted-foreground))", fontSize: 11, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.04em" }}>
         {label}
       </span>
       <input
@@ -106,7 +106,7 @@ function DateInput({ label, value, onChange }: { label: string; value: string; o
           background: "#0D1117",
           border: "1px solid #1F2937",
           borderRadius: 7,
-          color: value ? "#E8EDF5" : "#4B5563",
+          color: value ? "#E8EDF5" : "hsl(var(--muted-foreground))",
           fontSize: 12,
           padding: "7px 10px",
           outline: "none",
@@ -170,7 +170,7 @@ export function ProviderLogsPanel({ initialTenantId }: { initialTenantId?: strin
           borderRadius: 10,
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", gap: 6, color: "#4B5563", marginBottom: 2 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 6, color: "hsl(var(--muted-foreground))", marginBottom: 2 }}>
           <Filter size={13} />
           <span style={{ fontSize: 12, fontWeight: 600 }}>{t("filtersTitle")}</span>
         </div>
@@ -206,7 +206,7 @@ export function ProviderLogsPanel({ initialTenantId }: { initialTenantId?: strin
 
       {/* Stats row */}
       {data && (
-        <div style={{ color: "#4B5563", fontSize: 12 }}>
+        <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 12 }}>
           {t("foundPrefix")} <span style={{ color: "#E8EDF5", fontWeight: 600 }}>{data.total}</span> {t("foundSuffix")}
           {totalPages > 1 && (
             <span>{t("pageIndicator", { page, totalPages })}</span>
@@ -216,9 +216,9 @@ export function ProviderLogsPanel({ initialTenantId }: { initialTenantId?: strin
 
       {/* Log rows */}
       {isLoading ? (
-        <div style={{ color: "#4B5563", fontSize: 13, padding: "16px 0" }}>{t("loading")}</div>
+        <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 13, padding: "16px 0" }}>{t("loading")}</div>
       ) : !data?.items.length ? (
-        <div style={{ color: "#4B5563", fontSize: 13, padding: "16px 0" }}>
+        <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 13, padding: "16px 0" }}>
           {hasFilter ? t("emptyFiltered") : t("emptyAll")}
         </div>
       ) : (
@@ -290,7 +290,7 @@ export function ProviderLogsPanel({ initialTenantId }: { initialTenantId?: strin
 
                     {/* Tenant name */}
                     {tenantName && (
-                      <span style={{ color: "#4B5563", fontSize: 11 }}>
+                      <span style={{ color: "hsl(var(--muted-foreground))", fontSize: 11 }}>
                         {tenantName}
                       </span>
                     )}
@@ -298,7 +298,7 @@ export function ProviderLogsPanel({ initialTenantId }: { initialTenantId?: strin
 
                   {/* Meta */}
                   {log.meta && (
-                    <div style={{ color: "#6B7280", fontSize: 12, marginTop: 1, wordBreak: "break-word" }}>
+                    <div style={{ color: "var(--text-secondary)", fontSize: 12, marginTop: 1, wordBreak: "break-word" }}>
                       {log.meta}
                     </div>
                   )}

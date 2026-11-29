@@ -61,7 +61,7 @@ function CriticalModal({ items, onClose }: { items: AttentionItem[]; onClose: ()
                     <div style={{ color: "#E8EDF5", fontSize: 13, fontWeight: 500, marginBottom: 2 }}>
                       {item.name}
                     </div>
-                    <div style={{ color: "#6B7280", fontSize: 11 }}>
+                    <div style={{ color: "var(--text-secondary)", fontSize: 11 }}>
                       {item.zone !== "—" ? item.zone : t("zoneNotSpecified")} · {item.sku}
                     </div>
                   </div>
@@ -169,7 +169,7 @@ function WriteOffDrawer({ isOpen, items, storeId, onClose }: {
           <div style={{ color: "#E8EDF5", fontSize: 15, fontWeight: 600, marginBottom: 8 }}>
             {t("doneHeading")}
           </div>
-          <div style={{ color: "#6B7280", fontSize: 13, marginBottom: 24 }}>
+          <div style={{ color: "var(--text-secondary)", fontSize: 13, marginBottom: 24 }}>
             {t("doneBody")}
           </div>
           <Btn onClick={() => { router.push("/write-offs"); onClose(); }}>
@@ -182,7 +182,7 @@ function WriteOffDrawer({ isOpen, items, storeId, onClose }: {
         </div>
       ) : (
         <>
-          <p style={{ color: "#6B7280", fontSize: 13, margin: "0 0 16px", lineHeight: 1.6 }}>
+          <p style={{ color: "var(--text-secondary)", fontSize: 13, margin: "0 0 16px", lineHeight: 1.6 }}>
             {t("instructions")}
           </p>
           <div style={{ display: "flex", flexDirection: "column", gap: 6, marginBottom: 20 }}>
@@ -202,7 +202,7 @@ function WriteOffDrawer({ isOpen, items, storeId, onClose }: {
                   />
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ color: "#E8EDF5", fontSize: 13, fontWeight: 500 }}>{item.name}</div>
-                    <div style={{ color: "#6B7280", fontSize: 11 }}>
+                    <div style={{ color: "var(--text-secondary)", fontSize: 11 }}>
                       {item.zone !== "—" ? item.zone : ""} · {t("quantityPrefix")}: {item.quantity}
                     </div>
                   </div>
@@ -351,7 +351,7 @@ function OrderDrawer({ isOpen, storeId, onClose }: { isOpen: boolean; storeId: s
                 <div style={{ color: accent ?? "#E8EDF5", fontSize: 22, fontWeight: 700, fontFamily: "monospace" }}>
                   {value}
                 </div>
-                <div style={{ color: "#6B7280", fontSize: 10, marginTop: 4 }}>{label}</div>
+                <div style={{ color: "var(--text-secondary)", fontSize: 10, marginTop: 4 }}>{label}</div>
               </div>
             ))}
           </div>
@@ -364,7 +364,7 @@ function OrderDrawer({ isOpen, storeId, onClose }: { isOpen: boolean; storeId: s
       {state === "error" && (
         <div style={{ textAlign: "center", padding: "24px 0" }}>
           <div style={{ color: "#EF4444", fontSize: 14, marginBottom: 8 }}>{t("errorHeading")}</div>
-          <div style={{ color: "#6B7280", fontSize: 12, marginBottom: 20 }}>{errorMsg}</div>
+          <div style={{ color: "var(--text-secondary)", fontSize: 12, marginBottom: 20 }}>{errorMsg}</div>
           <Btn variant="ghost" onClick={() => setState("idle")}>
             {t("retry")}
           </Btn>
@@ -608,7 +608,7 @@ export function QuickActions({ items = [], isLoading, stats }: Props) {
           </div>
 
           <div style={{ borderTop: "1px solid #1F2937", paddingTop: 16 }}>
-            <div style={{ color: "#4B5563", fontSize: 11, fontWeight: 500, textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 12 }}>
+            <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 11, fontWeight: 500, textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 12 }}>
               {t("criticalItemsLabel")}
             </div>
 
@@ -658,7 +658,7 @@ export function QuickActions({ items = [], isLoading, stats }: Props) {
                         <div style={{ color: "#E8EDF5", fontSize: 13, fontWeight: 500, marginBottom: 2, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                           {item.name}
                         </div>
-                        <div style={{ color: "#6B7280", fontSize: 11 }}>
+                        <div style={{ color: "var(--text-secondary)", fontSize: 11 }}>
                           {item.zone !== "—" ? item.zone : item.category}
                         </div>
                       </div>

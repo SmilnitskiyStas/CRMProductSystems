@@ -1,0 +1,15 @@
+table inet agrusystems_backup {
+    chain host_services {
+        type filter hook input priority -10; policy accept;
+        tcp dport {8000,8432} iifname != "wg0" drop
+        tcp dport 8000 ip saddr != 10.70.0.2 drop
+        tcp dport 8432 ip saddr != 10.70.0.3 drop
+        meta nfproto ipv6 tcp dport {8000,8432} drop
+    }
+    chain docker_services {
+        type filter hook forward priority -10; policy accept;
+        ct direction original meta l4proto tcp ct status dnat ct original ip daddr 10.70.0.4 ct original proto-dst {8000,8432} iifname != "wg0" drop
+        ct direction original meta l4proto tcp ct status dnat ct original ip daddr 10.70.0.4 ct original proto-dst 8000 ip saddr != 10.70.0.2 drop
+        ct direction original meta l4proto tcp ct status dnat ct original ip daddr 10.70.0.4 ct original proto-dst 8432 ip saddr != 10.70.0.3 drop
+    }
+}

@@ -49,7 +49,9 @@ public sealed record CreateSaleRequest(
     // Omitted on pre-existing outbox rows; those retain the legacy protocol.
     string? PromotionSnapshot = null,
     IReadOnlyList<ExpectedPriceSegment>? ExpectedPriceSegments = null,
-    string? LoyaltySnapshot = null);
+    string? LoyaltySnapshot = null,
+    string? LoyaltyIdentificationProof = null,
+    string? BenefitProof = null);
 
 public sealed record ExpectedPriceSegment(int Line, decimal Quantity, decimal UnitPrice,
     Guid? RuleId = null, Guid? VersionId = null);
@@ -118,7 +120,9 @@ public sealed record SaleDto(
     // since TASK-405 but never mapped back into this DTO until now). Null when no customer
     // was attached at sale time.
     Guid? CustomerId = null,
-    string? CustomerName = null);
+    string? CustomerName = null,
+    PosReceiptBenefit? Benefit = null,
+    decimal? BenefitDiscountAmount = null);
 
 public sealed record SaleItemDto(
     Guid ProductId,

@@ -25,7 +25,7 @@ type Good = "up" | "down";
 function DeltaBadge({ delta, good }: { delta: SupplierPeriodMetric | null; good: Good }) {
   const t = useTranslations("Dashboard.supplierCabinet.performance");
   if (!delta || delta.percentChange == null) {
-    return <span style={{ color: "#6B7280", fontSize: 11, fontFamily: "monospace" }}>—</span>;
+    return <span style={{ color: "var(--text-secondary)", fontSize: 11, fontFamily: "monospace" }}>—</span>;
   }
   const pc = delta.percentChange;
   const improving = pc === 0 ? null : good === "up" ? pc > 0 : pc < 0;
@@ -70,7 +70,7 @@ function MetricRow({ title, value, delta, good, points, unit, color }: MetricRow
         <span style={{ color: "#E8EDF5", fontSize: 18, fontWeight: 700 }}>{value}</span>
         <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
           <DeltaBadge delta={delta} good={good} />
-          <span style={{ color: "#4B5563", fontSize: 11 }}>{t("vsPreviousPeriodShort")}</span>
+          <span style={{ color: "hsl(var(--muted-foreground))", fontSize: 11 }}>{t("vsPreviousPeriodShort")}</span>
         </span>
       </div>
       <SupplierMetricTrendChart points={points} unit={unit} label={title} color={color} />
@@ -144,18 +144,18 @@ export function SupplierPerformanceView() {
         }}
       >
         <div>
-          <div style={{ color: "#4B5563", fontSize: 12, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.05em" }}>
+          <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 12, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.05em" }}>
             {t("compositeTitle")}
           </div>
           <div style={{ display: "flex", alignItems: "baseline", gap: 8, marginTop: 6 }}>
             <span style={{ color: "#E8EDF5", fontSize: 40, fontWeight: 800, lineHeight: 1 }}>
               {metricsLoading ? "…" : composite100 ?? "—"}
             </span>
-            <span style={{ color: "#6B7280", fontSize: 14 }}>{t("outOf100")}</span>
+            <span style={{ color: "var(--text-secondary)", fontSize: 14 }}>{t("outOf100")}</span>
             <DeltaBadge delta={deltas?.compositeScore ?? null} good="up" />
           </div>
         </div>
-        <p style={{ color: "#6B7280", fontSize: 13, margin: 0, maxWidth: 460 }}>
+        <p style={{ color: "var(--text-secondary)", fontSize: 13, margin: 0, maxWidth: 460 }}>
           {t("compositeExplain")}
         </p>
       </div>
@@ -169,7 +169,7 @@ export function SupplierPerformanceView() {
             border: "1px solid #1F2937",
             borderRadius: 10,
             padding: "40px 20px",
-            color: "#4B5563",
+            color: "hsl(var(--muted-foreground))",
             fontSize: 13,
             textAlign: "center",
             marginTop: 16,
@@ -235,7 +235,7 @@ export function SupplierPerformanceView() {
       )}
 
       {metrics?.updatedAt && (
-        <div style={{ color: "#4B5563", fontSize: 12, marginTop: 8 }}>
+        <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 12, marginTop: 8 }}>
           {t("updatedAt", {
             date: new Date(metrics.updatedAt).toLocaleString(intlLocale, {
               day: "2-digit",

@@ -154,6 +154,16 @@ public sealed class ErpSchemaFixture : IAsyncLifetime
         var categoryWork = new AddReceiptCategoryWork();
         foreach (var command in generator.Generate(categoryWork.UpOperations, previous))
             await ExecuteGeneratedAsync(db, command.CommandText);
+        // Advance the hand-built legacy fixture only after checking the old snapshot.
+        foreach (Migration migration in new Migration[]
+        {
+            new AddItemProductionEligibility(), new AddTenantRoleAnalyticsDirections(),
+            new AddPosLoyaltyIdentification(), new AddPhysicalLoyaltyCards(), new AddPosBenefitCodes(),
+            new AddPosBenefitPricing(), new AddCompetitorPreferences(), new PreserveErpPosSnapshotV1(),
+        })
+            foreach (var command in generator.Generate(migration.UpOperations, previous))
+                await ExecuteGeneratedAsync(db, command.CommandText);
+
         var roleCommands = new[] { $"CREATE ROLE {ReaderRole} NOLOGIN NOSUPERUSER NOBYPASSRLS",
             $"GRANT USAGE ON SCHEMA public TO {ReaderRole}",
             $"GRANT SELECT,INSERT,UPDATE,DELETE,TRUNCATE ON ALL TABLES IN SCHEMA public TO {ReaderRole}" };
@@ -162,7 +172,7 @@ public sealed class ErpSchemaFixture : IAsyncLifetime
     }
 
     public async Task<string> FingerprintAsync(AppDbContext db) => await db.Database.SqlQuery<string>(
-        $"SELECT md5(jsonb_build_object('batch',to_jsonb(p),'item',to_jsonb(i),'location',to_jsonb(l),'tenant',to_jsonb(t))::text) AS \"Value\" FROM product_stock p JOIN items i ON i.\"Id\"=p.\"ProductId\" JOIN locations l ON l.\"Id\"=p.\"LocationId\" JOIN tenants t ON t.\"Id\"=p.\"TenantId\" WHERE p.\"Id\"={LegacyBatchId}").SingleAsync();
+        $"SELECT md5(jsonb_build_object('batch',to_jsonb(p),'item',to_jsonb(i)-'CanUseInProduction'-'IsOwnProduction','location',to_jsonb(l),'tenant',to_jsonb(t))::text) AS \"Value\" FROM product_stock p JOIN items i ON i.\"Id\"=p.\"ProductId\" JOIN locations l ON l.\"Id\"=p.\"LocationId\" JOIN tenants t ON t.\"Id\"=p.\"TenantId\" WHERE p.\"Id\"={LegacyBatchId}").SingleAsync();
 
     private static async Task ExecuteGeneratedAsync(AppDbContext db, string sql)
     {

@@ -43,7 +43,7 @@ const labelStyle: React.CSSProperties = {
 };
 
 const emptyHintStyle: React.CSSProperties = {
-  color: "#4B5563",
+  color: "hsl(var(--muted-foreground))",
   fontSize: 12,
   padding: "10px 4px",
 };
@@ -69,7 +69,7 @@ const badgeStyle: React.CSSProperties = {
   background: "#111827",
   border: "1px solid #1F2937",
   borderRadius: 20,
-  color: "#6B7280",
+  color: "var(--text-secondary)",
   fontSize: 11,
   fontWeight: 600,
   padding: "3px 8px",
@@ -89,7 +89,7 @@ const selectedRowStyle: React.CSSProperties = {
 const removeBtnStyle: React.CSSProperties = {
   background: "transparent",
   border: "none",
-  color: "#6B7280",
+  color: "var(--text-secondary)",
   fontSize: 18,
   lineHeight: 1,
   cursor: "pointer",
@@ -319,7 +319,7 @@ export function CreateTransferForm({ onSuccess, onCancel }: Props) {
                         >
                           {b.productName}
                         </div>
-                        <div style={{ color: "#4B5563", fontSize: 11, marginTop: 2 }}>
+                        <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 11, marginTop: 2 }}>
                           {b.batchNumber ? `${b.batchNumber} · ` : ""}
                           {new Date(b.expiryDate).toLocaleDateString(intlLocale)}
                         </div>
@@ -349,7 +349,7 @@ export function CreateTransferForm({ onSuccess, onCancel }: Props) {
                   <div style={{ color: "#E8EDF5", fontSize: 13, fontWeight: 500 }}>
                     {r.productName}
                   </div>
-                  <div style={{ color: "#4B5563", fontSize: 11, marginTop: 2 }}>
+                  <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 11, marginTop: 2 }}>
                     {r.batchNumber ? `${r.batchNumber} · ` : ""}
                     {new Date(r.expiryDate).toLocaleDateString(intlLocale)}
                   </div>

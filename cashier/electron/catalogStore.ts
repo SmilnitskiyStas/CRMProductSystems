@@ -27,6 +27,8 @@ export interface SyncCatalogItemWire {
   isActive: boolean;
   updatedAt: string;
   categoryId?: string | null;
+  priceSnapshot?: string | null;
+  priceSnapshotExpiresAt?: string | null;
 }
 
 export interface SyncCatalogPageWire {
@@ -45,6 +47,7 @@ export interface CatalogCursor {
 export type FetchCatalogPage = (cursor: CatalogCursor) => Promise<SyncCatalogPageWire>;
 
 export interface PersistedCatalog {
+  scoped?: import('./scopedCatalogStore').ScopedCatalogContext | null;
   cursor: string | null; // ISO updatedAt cursor to resume from (the overlap is applied on resume)
   lastSyncAt: string | null;
   items: CatalogItem[];
@@ -54,7 +57,7 @@ export interface PersistedCatalog {
 export interface CatalogPersistence {
   load(): PersistedCatalog;
   /** Applies one sync atomically: upsert changed items, delete removed ids, store the cursor. */
-  applyDelta(upserts: CatalogItem[], removedIds: string[], cursor: string | null, lastSyncAt: string | null): void;
+  applyDelta(upserts: CatalogItem[], removedIds: string[], cursor: string | null, lastSyncAt: string | null, scoped?: import('./scopedCatalogStore').ScopedCatalogContext | null): void;
   clear(): void;
 }
 
@@ -62,16 +65,19 @@ export class MemoryCatalogPersistence implements CatalogPersistence {
   private items = new Map<string, CatalogItem>();
   private cursor: string | null = null;
   private lastSyncAt: string | null = null;
+  private scoped: import('./scopedCatalogStore').ScopedCatalogContext | null = null;
   load(): PersistedCatalog {
-    return { cursor: this.cursor, lastSyncAt: this.lastSyncAt, items: [...this.items.values()] };
+    return { cursor: this.cursor, lastSyncAt: this.lastSyncAt, items: [...this.items.values()], scoped: this.scoped };
   }
-  applyDelta(upserts: CatalogItem[], removedIds: string[], cursor: string | null, lastSyncAt: string | null): void {
+  applyDelta(upserts: CatalogItem[], removedIds: string[], cursor: string | null, lastSyncAt: string | null, scoped: import('./scopedCatalogStore').ScopedCatalogContext | null = null): void {
+    this.scoped = scoped;
     for (const id of removedIds) this.items.delete(id);
     for (const it of upserts) this.items.set(it.id, it);
     this.cursor = cursor;
     this.lastSyncAt = lastSyncAt;
   }
   clear(): void {
+    this.scoped = null;
     this.items.clear();
     this.cursor = null;
     this.lastSyncAt = null;
@@ -79,11 +85,11 @@ export class MemoryCatalogPersistence implements CatalogPersistence {
 }
 
 /**
- * Catalog schema version. v2 added `categoryId` (promotion targets): rows synced by v1 lack it, so
- * after an upgrade ONE full resync (cursor reset) is forced; the version is stored with the first
- * successful sync that follows.
+ * v2 added promotion categories; v3 adds authenticated historical price snapshots.
+ * Upgrades force a full resync so previously cached rows receive the new fields.
+ * The version is stored with the first successful sync that follows.
  */
-export const CATALOG_SCHEMA_VERSION = 2;
+export const CATALOG_SCHEMA_VERSION = 4;
 
 export function effectiveCursor(storedVersion: number, cursor: string | null): string | null {
   return storedVersion >= CATALOG_SCHEMA_VERSION ? cursor : null;
@@ -148,8 +154,12 @@ export class MemoryCatalogStore implements CatalogStore {
 
   private async doSync(): Promise<void> {
     try {
+      // Renew unchanged rows before their server-authenticated price lease expires.
+      const renew = [...this.items.values()].some(i => !i.priceSnapshot || !i.priceSnapshotExpiresAt
+        || !Number.isFinite(Date.parse(i.priceSnapshotExpiresAt))
+        || Date.parse(i.priceSnapshotExpiresAt) <= Date.now() + 24 * 60 * 60 * 1000);
       let cursor: CatalogCursor = {
-        since: this.cursor && this.items.size > 0 ? new Date(new Date(this.cursor).getTime() - CURSOR_OVERLAP_MS).toISOString() : null,
+        since: !renew && this.cursor && this.items.size > 0 ? new Date(new Date(this.cursor).getTime() - CURSOR_OVERLAP_MS).toISOString() : null,
         afterId: null,
       };
       let lastNextSince: string | null = null;
@@ -168,6 +178,8 @@ export class MemoryCatalogStore implements CatalogStore {
               vatRate: w.vatRate,
               unit: w.unit,
               categoryId: w.categoryId ?? null,
+              priceSnapshot: w.priceSnapshot ?? null,
+              priceSnapshotExpiresAt: w.priceSnapshotExpiresAt ?? null,
             };
             this.index(item);
             upserts.set(w.id, item);

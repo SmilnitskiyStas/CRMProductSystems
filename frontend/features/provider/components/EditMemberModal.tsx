@@ -105,7 +105,7 @@ export function EditMemberModal({ member, onClose }: Props) {
   return (
     <Modal title={t("title")} onClose={onClose} width={500}>
 
-        <div style={{ color: "#4B5563", fontSize: 12, marginBottom: 16 }}>{member.email}</div>
+        <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 12, marginBottom: 16 }}>{member.email}</div>
 
         <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: 14 }}>
           <input
@@ -117,7 +117,7 @@ export function EditMemberModal({ member, onClose }: Props) {
           {/* Role selector */}
           {!isOwner && (
             <div>
-              <div style={{ color: "#6B7280", fontSize: 12, marginBottom: 6 }}>{t("roleLabel")}</div>
+              <div style={{ color: "var(--text-secondary)", fontSize: 12, marginBottom: 6 }}>{t("roleLabel")}</div>
               <select
                 value={form.selectedRoleId}
                 onChange={(e) => {
@@ -141,13 +141,13 @@ export function EditMemberModal({ member, onClose }: Props) {
             </div>
           )}
           {isOwner && (
-            <div style={{ color: "#6B7280", fontSize: 12 }}>{t("ownerRoleHint")}</div>
+            <div style={{ color: "var(--text-secondary)", fontSize: 12 }}>{t("ownerRoleHint")}</div>
           )}
 
           {/* Permissions */}
           {!isOwner && (
             <div style={{ background: "#0D1117", border: "1px solid #1F2937", borderRadius: 8, padding: "12px 14px" }}>
-              <div style={{ color: "#6B7280", fontSize: 12, marginBottom: 10 }}>
+              <div style={{ color: "var(--text-secondary)", fontSize: 12, marginBottom: 10 }}>
                 {t("permissionsLabel")}
                 <span style={{ color: "#374151", marginLeft: 6 }}>
                   {t("permissionsUncheckedHint")}
@@ -164,7 +164,7 @@ export function EditMemberModal({ member, onClose }: Props) {
                       onChange={() => togglePerm(p)}
                       style={{ width: 14, height: 14, cursor: "pointer", accentColor: "#3B82F6" }}
                     />
-                    <span style={{ color: checked ? "#E8EDF5" : "#4B5563", fontSize: 13, flex: 1 }}>
+                    <span style={{ color: checked ? "#E8EDF5" : "hsl(var(--muted-foreground))", fontSize: 13, flex: 1 }}>
                       {tPermissions(p)}
                     </span>
                     {state === "role" && (

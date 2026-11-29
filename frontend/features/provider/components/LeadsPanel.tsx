@@ -34,7 +34,7 @@ function LeadCard({ lead, onOpen }: { lead: LandingLeadDto; onOpen: () => void }
   const utm = utmLine(lead);
   const requestType = leadRequestType(lead);
   const beauty = isVerifiedBeauty(lead);
-  const muted = { color: "#6B7280", fontSize: 12 } as const;
+  const muted = { color: "var(--text-secondary)", fontSize: 12 } as const;
 
   return (
     <div
@@ -215,7 +215,7 @@ export function LeadsPanel() {
           ))}
         </select>
         <div style={{ position: "relative", flex: "1 1 240px", maxWidth: 360 }}>
-          <Search size={14} color="#6B7280" style={{ position: "absolute", left: 10, top: 10 }} />
+          <Search size={14} color="var(--text-secondary)" style={{ position: "absolute", left: 10, top: 10 }} />
           <input
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
@@ -223,15 +223,15 @@ export function LeadsPanel() {
             style={{ ...inputStyle, padding: "7px 10px 7px 30px" }}
           />
         </div>
-        <span style={{ color: "#6B7280", fontSize: 12 }}>{t("total", { count: total })}</span>
+        <span style={{ color: "var(--text-secondary)", fontSize: 12 }}>{t("total", { count: total })}</span>
       </div>
 
       {isLoading ? (
-        <p style={{ color: "#4B5563", fontSize: 13 }}>{t("loading")}</p>
+        <p style={{ color: "hsl(var(--muted-foreground))", fontSize: 13 }}>{t("loading")}</p>
       ) : isError ? (
         <p style={{ color: "#F87171", fontSize: 13 }}>{t("loadError")}</p>
       ) : items.length === 0 ? (
-        <p style={{ color: "#4B5563", fontSize: 14 }}>{t("empty")}</p>
+        <p style={{ color: "hsl(var(--muted-foreground))", fontSize: 14 }}>{t("empty")}</p>
       ) : (
         <div style={{ display: "grid", gap: 12, gridTemplateColumns: "repeat(auto-fill, minmax(340px, 1fr))" }}>
           {items.map((lead) => (

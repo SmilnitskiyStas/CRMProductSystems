@@ -104,9 +104,6 @@ export default function ConsumerNewsDetailsScreen() {
           onPress={() => router.back()}
           className="h-11 w-11 items-center justify-center rounded-full bg-white"
         >
-          {news.imageUrl ? (
-            <Image source={{ uri: news.imageUrl }} resizeMode="cover" className="absolute inset-0 h-full w-full" />
-          ) : null}
           <Ionicons name="arrow-back" size={22} color="#374151" />
         </Pressable>
         <Text className="ml-3 flex-1 text-lg font-bold text-gray-900">Новина</Text>
@@ -114,9 +111,13 @@ export default function ConsumerNewsDetailsScreen() {
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 40 }}>
         <View
-          className="mx-4 mt-2 h-64 overflow-hidden rounded-3xl p-6"
+          className="mx-4 mt-2 min-h-64 overflow-hidden rounded-3xl p-6"
           style={{ backgroundColor: news.background }}
         >
+          {news.imageUrl ? <>
+            <Image source={{ uri: news.imageUrl }} resizeMode="cover" className="absolute inset-0 h-full w-full" />
+            <View className="absolute inset-0 bg-black/50" />
+          </> : null}
           <View
             className="absolute -right-12 -top-16 h-52 w-52 rounded-full opacity-20"
             style={{ backgroundColor: news.accent }}

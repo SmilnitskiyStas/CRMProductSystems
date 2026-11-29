@@ -80,6 +80,16 @@ export interface PromotionSegment {
   label: string | null;
 }
 
+export interface BenefitPricing {
+  discountPercent?: number;
+  stackWithLoyaltyDiscount?: boolean;
+}
+
+export interface CheckoutPriceSegment extends PromotionSegment {
+  totalKop: number;
+  benefitDiscountKop: number;
+}
+
 export const MIN_PROMO_PRICE = 0.01;
 export const MAX_UNITS_PER_RECEIPT = 20_000;
 
@@ -87,13 +97,15 @@ export const MAX_UNITS_PER_RECEIPT = 20_000;
 
 const SCALE = 1_000_000_000_000n;
 const dec = (x: number): bigint => {
-  const s = x.toFixed(12);
+  // Preserve cents from JSON before multiplying; toFixed on a large value can expose binary noise below the cent.
+  const repr = String(x);
+  const s = repr.includes('e') || (repr.split('.')[1]?.length ?? 0) > 12 ? x.toFixed(12) : repr;
   const neg = s.startsWith('-');
-  const [i, f] = (neg ? s.slice(1) : s).split('.');
-  const v = BigInt(i) * SCALE + BigInt(f);
+  const [i, f = ''] = (neg ? s.slice(1) : s).split('.');
+  const v = BigInt(i) * SCALE + BigInt(f.padEnd(12, '0'));
   return neg ? -v : v;
 };
-const toNum = (v: bigint): number => Number(v) / 1e12;
+const toNum = (v: bigint): number => Number(v / SCALE) + Number(v % SCALE) / 1e12;
 const mul = (a: bigint, b: bigint): bigint => (a * b) / SCALE;
 const div = (a: bigint, b: bigint): bigint => (a * SCALE) / b;
 const HUNDRED = 100n * SCALE;
@@ -115,6 +127,13 @@ function round2(v: bigint, mode: RoundMode): bigint {
 }
 const minD = (a: bigint, b: bigint): bigint => (a < b ? a : b);
 const maxD = (a: bigint, b: bigint): bigint => (a > b ? a : b);
+
+const tierPrice = (base: bigint, regular: bigint, percent: bigint): bigint =>
+  maxD(0n, base - round2(div(mul(regular, percent), HUNDRED), 'even'));
+
+const segmentTotalKop = (price: bigint, quantity: bigint): number => Number(round2(mul(price, quantity), 'away') / CENT);
+
+export const priceSegmentTotalKop = (price: number, quantity: number): number => segmentTotalKop(dec(price), dec(quantity));
 
 // ── normalized rule ──────────────────────────────────────────────────────────
 
@@ -459,8 +478,8 @@ export function applyPromotions(
     const cands: Cand[] = [];
     if (tierPercent > 0n) {
       const regular = u.line.regularPrice ?? u.line.unitPrice;
-      const tierPrice = maxD(0n, u.base - round2(div(mul(regular, tierPercent), HUNDRED), 'even'));
-      if (tierPrice < u.base) cands.push({ price: tierPrice, rank: TIER_RANK });
+      const price = tierPrice(u.base, regular, tierPercent);
+      if (price < u.base) cands.push({ price, rank: TIER_RANK });
     }
     for (let rank = 0; rank < active.length; rank++) {
       const r = active[rank];
@@ -588,5 +607,38 @@ export function applyPromotions(
       else segs.push({ price: u.price, ruleId: u.ruleId, label: u.label, qty: u.weight });
     }
     return segs.map((s) => ({ quantity: toNum(s.qty), unitPrice: toNum(s.price), ruleId: s.ruleId, label: s.label }));
+  });
+}
+
+/** Applies the benefit as a competing price while preserving the promotion engine's segment boundaries. */
+export function priceCheckout(
+  lines: readonly PromotionLine[], rules: readonly PromotionRule[], ctx: PromotionContext, benefit?: BenefitPricing | null,
+): CheckoutPriceSegment[][] {
+  const percent = dec(benefit?.discountPercent ?? 0);
+  const tierPercent = dec(ctx.membership?.tierPercent ?? 0);
+  const segments = applyPromotions(lines, rules, ctx);
+  return segments.map((line, i) => {
+    const base = dec(lines[i].unitPrice);
+    const regularLoyaltyPrice = tierPercent > 0n
+      ? tierPrice(base, dec(lines[i].regularPrice ?? lines[i].unitPrice), tierPercent)
+      : base;
+    const basis = benefit?.stackWithLoyaltyDiscount ? regularLoyaltyPrice : base;
+    const unitDiscount = minD(basis, round2(div(mul(basis, percent), HUNDRED), 'away'));
+    const candidate = basis - unitDiscount;
+    // POS keeps the legacy tier price on lines where no rule priced any units, including buy-only bundle lines.
+    const pricedLine = line.some((segment) => segment.ruleId !== null) ? line : [
+      { quantity: lines[i].quantity, unitPrice: toNum(regularLoyaltyPrice), ruleId: null, label: null },
+    ];
+    return pricedLine.map((segment) => {
+      const original = dec(segment.unitPrice);
+      const quantity = dec(segment.quantity);
+      if (unitDiscount <= 0n || candidate >= original)
+        return { ...segment, totalKop: segmentTotalKop(original, quantity), benefitDiscountKop: 0 };
+      const totalKop = segmentTotalKop(candidate, quantity);
+      return {
+        quantity: segment.quantity, unitPrice: toNum(candidate), ruleId: null, label: null,
+        totalKop, benefitDiscountKop: segmentTotalKop(basis, quantity) - totalKop,
+      };
+    });
   });
 }

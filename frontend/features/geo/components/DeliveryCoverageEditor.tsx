@@ -31,7 +31,7 @@ const inputStyle: React.CSSProperties = {
 };
 
 const subLabelStyle: React.CSSProperties = {
-  color: "#6B7280",
+  color: "var(--text-secondary)",
   fontSize: 11,
   marginBottom: 3,
   display: "block",

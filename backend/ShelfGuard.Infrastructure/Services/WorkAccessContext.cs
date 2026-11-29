@@ -20,6 +20,7 @@ public sealed class WorkAccessContext(AppDbContext db, IHttpContextAccessor http
         var delegated = principal.HasClaim("impersonated", "true") && role == AppRoles.EnterpriseAdmin;
         var capabilities = new HashSet<string>(StringComparer.Ordinal);
         var permissions = new Dictionary<string, bool>(StringComparer.Ordinal);
+        IReadOnlyList<string>? analyticsDirections = null;
         if (!delegated)
         {
             var user = await db.Users.AsNoTracking().SingleOrDefaultAsync(u => u.Id == userId && u.TenantId == tenant && u.IsActive && u.Role == role, ct);
@@ -27,8 +28,12 @@ public sealed class WorkAccessContext(AppDbContext db, IHttpContextAccessor http
             if (user.Permissions != null) permissions = new(user.Permissions, StringComparer.Ordinal);
             if (user.TenantRoleId != null)
             {
-                var template = await db.TenantRoles.AsNoTracking().SingleOrDefaultAsync(t => t.Id == user.TenantRoleId && t.TenantId == tenant && t.IsActive, ct);
-                if (template != null) capabilities.UnionWith(template.Capabilities);
+                var template = await db.TenantRoles.AsNoTracking().SingleOrDefaultAsync(t => t.Id == user.TenantRoleId && t.TenantId == tenant, ct);
+                if (template != null)
+                {
+                    if (template.IsActive) capabilities.UnionWith(template.Capabilities);
+                    analyticsDirections = template.AnalyticsDirections;
+                }
             }
             var now = DateTime.UtcNow;
             var grants = await db.UserPermissionGrants.AsNoTracking().Where(g => g.TenantId == tenant && g.UserId == userId && g.RevokedAt == null && g.ExpiresAt > now)
@@ -40,6 +45,9 @@ public sealed class WorkAccessContext(AppDbContext db, IHttpContextAccessor http
         var locations = wide ? [] : await db.UserLocations.AsNoTracking()
             .Where(a => a.UserId == userId && a.TenantId == tenant && db.Locations.Any(l => l.Id == a.LocationId && l.TenantId == tenant))
             .Select(a => a.LocationId).Distinct().ToArrayAsync(ct);
-        return new(tenant, userId, role, wide, locations, capabilities, permissions);
+        return new(tenant, userId, role, wide, locations, capabilities, permissions)
+        {
+            AnalyticsDirections = analyticsDirections,
+        };
     }
 }

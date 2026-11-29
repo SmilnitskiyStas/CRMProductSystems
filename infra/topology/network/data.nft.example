@@ -1,0 +1,18 @@
+# REVIEW example IPs. nft -c -f first. No flush ruleset and no changes to Docker-managed tables.
+# Supplement to host/provider default-deny firewall, not its replacement.
+table inet agrusystems_data {
+    chain host_services {
+        type filter hook input priority -10; policy accept;
+        tcp dport {5432,6379,8432} iifname != "wg0" drop
+        tcp dport {5432,6379} ip saddr != 10.70.0.2 drop
+        tcp dport 8432 ip saddr != 10.70.0.4 drop
+        meta nfproto ipv6 tcp dport {5432,6379,8432} drop
+    }
+    chain docker_services {
+        type filter hook forward priority -10; policy accept;
+        # Match original published destination after Docker DNAT, including remapped ports.
+        ct direction original meta l4proto tcp ct status dnat ct original ip daddr 10.70.0.3 ct original proto-dst {5432,6379,8432} iifname != "wg0" drop
+        ct direction original meta l4proto tcp ct status dnat ct original ip daddr 10.70.0.3 ct original proto-dst {5432,6379} ip saddr != 10.70.0.2 drop
+        ct direction original meta l4proto tcp ct status dnat ct original ip daddr 10.70.0.3 ct original proto-dst 8432 ip saddr != 10.70.0.4 drop
+    }
+}

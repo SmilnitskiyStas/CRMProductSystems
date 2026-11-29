@@ -24,6 +24,8 @@ export function useOfflineMutationSync(): void {
           void queryClient.invalidateQueries({ queryKey: ['receipts'] });
         }
       })
+      // Keep unreadable/persist-failed queues intact; their screens expose recovery errors.
+      .catch(() => undefined)
       .finally(() => { syncing.current = false; });
   }, [network.isConnected, network.isInternetReachable, user?.id, user?.tenantId]);
 }

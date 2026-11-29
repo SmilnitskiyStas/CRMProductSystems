@@ -8,6 +8,8 @@ public interface IWorkAccessContext
 public sealed record WorkAccessScope(Guid TenantId, Guid UserId, string Role, bool TenantWide,
     Guid[] LocationIds, IReadOnlySet<string> Capabilities, IReadOnlyDictionary<string, bool> Permissions)
 {
+    public IReadOnlyList<string>? AnalyticsDirections { get; init; }
+
     public bool CanLocation(Guid id) => TenantWide || LocationIds.Contains(id);
     public bool Has(string permission)
     {

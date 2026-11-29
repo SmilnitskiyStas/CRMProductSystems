@@ -57,7 +57,7 @@ export function LanguageSwitcher() {
       <h3 style={{ color: "#E8EDF5", fontSize: 14, fontWeight: 600, margin: "0 0 4px" }}>
         {t("title")}
       </h3>
-      <p style={{ color: "#4B5563", fontSize: 12, margin: "0 0 12px" }}>{t("subtitle")}</p>
+      <p style={{ color: "hsl(var(--muted-foreground))", fontSize: 12, margin: "0 0 12px" }}>{t("subtitle")}</p>
       <div style={{ display: "flex", gap: 8 }}>
         {OPTIONS.map((opt) => {
           const isActive = opt.value === active;

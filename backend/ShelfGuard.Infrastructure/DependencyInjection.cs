@@ -5,6 +5,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Npgsql;
 using ShelfGuard.Application.Features.Pos.Fiscal;
+using ShelfGuard.Application.Features.Pos;
 using ShelfGuard.Application.Services;
 using ShelfGuard.Application.Features.Analytics;
 using ShelfGuard.Application.Features.Erp.Posting;
@@ -114,7 +115,11 @@ public static class DependencyInjection
         services.AddSingleton<ShelfGuard.Application.Features.Auth.IWorkerSessionValidator, WorkerSessionValidator>();
         services.AddSingleton<Application.Features.Pos.IPosPriceSnapshots, PosPriceSnapshots>();
         services.AddSingleton<Application.Features.Pos.IPosPromotionSnapshots, PosPromotionSnapshots>();
-        services.AddSingleton<Application.Features.Pos.IPosLoyaltySnapshots, PosLoyaltySnapshots>();
+        services.AddSingleton<PosLoyaltySnapshots>();
+        services.AddSingleton<IPosLoyaltySnapshots>(sp => sp.GetRequiredService<PosLoyaltySnapshots>());
+        services.AddScoped<Application.Features.Loyalty.IPhysicalLoyaltyCards, PhysicalLoyaltyCards>();
+        services.AddScoped<IPosBenefitCodes, PosBenefitCodes>();
+        services.AddSingleton<IPosBenefitProofs>(sp => sp.GetRequiredService<PosLoyaltySnapshots>());
         services.AddScoped<Application.Features.Pos.IPosLoyaltyQuoteIssuer, PosLoyaltyQuoteIssuer>();
         services.AddSingleton<IPasswordHasher, BcryptPasswordHasher>();
         services.AddSingleton<ITotpService, TotpService>(); // 2FA TOTP (TASK-330)
@@ -122,6 +127,8 @@ public static class DependencyInjection
         services.AddScoped<IPasswordRecoveryStore, PasswordRecoveryStore>();
         services.AddScoped<IConsumerSessionStore, ConsumerSessionStore>();
         services.AddScoped<IWorkAccessContext, WorkAccessContext>();
+        services.AddScoped<ShelfGuard.Infrastructure.Authorization.TenantAnalyticsAccess>();
+        services.AddScoped<BonusMovementReport>();
         services.AddScoped<IMfaPolicy, LiveMfaPolicy>();
         services.AddScoped<Microsoft.AspNetCore.Authorization.IAuthorizationHandler, ShelfGuard.Infrastructure.Authorization.WorkPermissionHandler>();
         services.AddSingleton<IAccessSessionValidator, AccessSessionValidator>();
@@ -320,6 +327,8 @@ public static class DependencyInjection
             Data.Repositories.AutoServiceRepository>();
 
         // v4 Phase 5 - Production Module (TASK-241)
+        services.AddScoped<Application.Features.Production.IProductionItemSearch,
+            Data.Repositories.ProductionItemSearch>();
         services.AddScoped<Domain.Interfaces.IProductionRepository,
             Data.Repositories.ProductionRepository>();
         services.AddScoped<Domain.Interfaces.IProductionDemandRepository,

@@ -1,4 +1,6 @@
 using ShelfGuard.Application.Features.Events.Dtos;
+using ShelfGuard.Application.Features.Promotions;
+using ShelfGuard.Domain.Entities;
 
 namespace ShelfGuard.Application.Features.Events;
 
@@ -10,12 +12,17 @@ public interface IEventService
     Task<(DemandEventDto? Event, string? Error)> GetByIdAsync(Guid id, CancellationToken ct = default);
 
     Task<(DemandEventDto? Event, string? Error)> CreateAsync(
-        Guid tenantId, Guid? createdBy, UpsertEventRequest request, CancellationToken ct = default);
+        Guid tenantId, Guid? createdBy, UpsertEventRequest request, CancellationToken ct = default,
+        PromotionRuleCaller? caller = null);
 
     Task<(DemandEventDto? Event, string? Error)> UpdateAsync(
-        Guid id, UpsertEventRequest request, CancellationToken ct = default);
+        Guid id, UpsertEventRequest request, CancellationToken ct = default, PromotionRuleCaller? caller = null);
 
-    Task<string?> DeleteAsync(Guid id, CancellationToken ct = default);
+    Task<(DemandEventDto? Event, string? Error)> SetStockPriceAsync(
+        Guid id, Guid stockId, decimal? price, PromotionRuleCaller caller, CancellationToken ct = default,
+        List<EventStorePrice>? storePrices = null);
+
+    Task<string?> DeleteAsync(Guid id, CancellationToken ct = default, PromotionRuleCaller? caller = null);
 
     Task<(EventCoefficientDto? Coefficient, string? Error)> AddCoefficientAsync(
         Guid eventId, CreateCoefficientRequest request, CancellationToken ct = default);

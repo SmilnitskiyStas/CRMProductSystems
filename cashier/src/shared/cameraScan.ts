@@ -1,3 +1,5 @@
+import { isMobileLoyaltyCode, isPhysicalCardCode } from './scanRouting';
+
 /**
  * Pure logic for the webcam barcode scanner: check-digit validation and the read gate
  * (consecutive-read confirmation + sliding cooldown). No DOM, so it is unit-testable.
@@ -27,9 +29,10 @@ export function isAcceptableCode(code: string): boolean {
   return /^[\x21-\x7e]{4,40}$/.test(code);
 }
 
-/** Customer-scan mode: loyalty QR payloads are long, free-form strings (or a card barcode). */
-export const isAcceptableCustomerCode = (code: string): boolean =>
-  code.length >= 4 && code.length <= 512 && [...code].every((c) => c.charCodeAt(0) >= 0x20);
+export function isAcceptableCheckoutCode(code: string): boolean {
+  if (isMobileLoyaltyCode(code)) return code.length <= 512 && /^[\x21-\x7e]+$/.test(code);
+  return isAcceptableCode(code) || isPhysicalCardCode(code);
+}
 
 export interface ScanGateOptions {
   /** Identical consecutive reads needed before a code is accepted. */

@@ -1,6 +1,6 @@
 import path from "path";
 import react from "@vitejs/plugin-react";
-import { defineConfig } from "vitest/config";
+import { configDefaults, defineConfig } from "vitest/config";
 
 // Minimal Vitest setup — proves `npm test` works end-to-end (audit Block 0).
 // Full coverage across features is a separate, later task (audit Block 13).
@@ -14,6 +14,8 @@ export default defineConfig({
     },
   },
   test: {
+    // Build configuration uses Node's test runner, independently of browser/jsdom tests.
+    exclude: [...configDefaults.exclude, "build/**/*.test.cjs"],
     environment: "jsdom",
     globals: true,
   },

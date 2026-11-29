@@ -294,19 +294,27 @@ export function AppBuilderCanvas() {
 
   const registryByType = useMemo(() => {
     const map = new Map<MobileConfigBlockType, BlockDefinitionDto>();
-    for (const def of registryQuery.data ?? []) map.set(def.type, def);
+    for (const def of registryQuery.data ?? []) {
+      const nameKey = "blockNames." + def.type;
+      const sourceKey = "blockSources." + def.type;
+      map.set(def.type, {
+        ...def,
+        displayName: t.has(nameKey) ? t(nameKey) : def.displayName,
+        supportedDataSource: t.has(sourceKey) ? t(sourceKey) : def.supportedDataSource,
+      });
+    }
     return map;
-  }, [registryQuery.data]);
+  }, [registryQuery.data, t]);
 
   const categorized = useMemo(() => {
     const map = new Map<string, BlockDefinitionDto[]>();
-    for (const def of registryQuery.data ?? []) {
+    for (const def of registryByType.values()) {
       const list = map.get(def.category) ?? [];
       list.push(def);
       map.set(def.category, list);
     }
     return map;
-  }, [registryQuery.data]);
+  }, [registryByType]);
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
@@ -429,7 +437,7 @@ export function AppBuilderCanvas() {
   }
 
   if (registryQuery.isLoading || draftQuery.isLoading || !configDoc) {
-    return <div style={{ ...cardStyle, color: "#4B5563", fontSize: 13 }}>{t("loading")}</div>;
+    return <div style={{ ...cardStyle, color: "hsl(var(--muted-foreground))", fontSize: 13 }}>{t("loading")}</div>;
   }
   if (registryQuery.isError || draftQuery.isError) {
     return <div style={{ ...cardStyle, color: "#F87171", fontSize: 13 }}>{t("loadError")}</div>;
@@ -460,10 +468,10 @@ export function AppBuilderCanvas() {
             {/* Palette */}
             <div style={{ ...cardStyle, flex: "0 1 300px", position: "sticky", top: 20 }}>
               <p style={sectionLabelStyle}>{t("paletteTitle")}</p>
-              <p style={{ color: "#4B5563", fontSize: 12, margin: "0 0 16px" }}>{t("paletteHint")}</p>
+              <p style={{ color: "hsl(var(--muted-foreground))", fontSize: 12, margin: "0 0 16px" }}>{t("paletteHint")}</p>
               {CATEGORY_ORDER.filter((category) => categorized.has(category)).map((category) => (
                 <div key={category} style={{ marginBottom: 16 }}>
-                  <p style={{ color: "#6B7280", fontSize: 11, fontWeight: 600, margin: "0 0 8px" }}>
+                  <p style={{ color: "var(--text-secondary)", fontSize: 11, fontWeight: 600, margin: "0 0 8px" }}>
                     {t(`categories.${category}`)}
                   </p>
                   <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
@@ -534,7 +542,7 @@ export function AppBuilderCanvas() {
                 <Btn onClick={handleSave} disabled={save.isPending || !dirty}>
                   {save.isPending ? t("savingButton") : t("saveButton")}
                 </Btn>
-                {!dirty && <span style={{ color: "#4B5563", fontSize: 12 }}>{t("noChanges")}</span>}
+                {!dirty && <span style={{ color: "hsl(var(--muted-foreground))", fontSize: 12 }}>{t("noChanges")}</span>}
               </div>
             </div>
 
@@ -717,7 +725,7 @@ function CanvasDropzone({
             alignItems: "center",
             justifyContent: "center",
             textAlign: "center",
-            color: "#4B5563",
+            color: "hsl(var(--muted-foreground))",
             fontSize: 13,
             border: "1px dashed #2A3441",
             borderRadius: 10,
@@ -773,7 +781,7 @@ function CanvasBlockCard({
           display: "flex",
           alignItems: "center",
           cursor: isDragging ? "grabbing" : "grab",
-          color: "#4B5563",
+          color: "hsl(var(--muted-foreground))",
           touchAction: "none",
         }}
       >
@@ -785,7 +793,7 @@ function CanvasBlockCard({
           height: 20,
           borderRadius: 6,
           background: "#0B0E14",
-          color: "#6B7280",
+          color: "var(--text-secondary)",
           fontSize: 10,
           fontWeight: 700,
           display: "flex",

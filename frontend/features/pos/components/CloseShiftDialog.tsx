@@ -16,7 +16,7 @@ interface Props {
 
 const LABEL: React.CSSProperties = {
   display: "block",
-  color: "#6B7280",
+  color: "var(--text-secondary)",
   fontSize: 11,
   fontWeight: 600,
   textTransform: "uppercase",

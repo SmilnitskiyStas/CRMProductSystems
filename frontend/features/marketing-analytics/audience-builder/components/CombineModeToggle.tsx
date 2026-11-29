@@ -21,7 +21,7 @@ export function CombineModeToggle() {
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-      <span style={{ color: "#4B5563", fontSize: 12 }}>{t("label")}</span>
+      <span style={{ color: "hsl(var(--muted-foreground))", fontSize: 12 }}>{t("label")}</span>
       <div style={{ display: "flex", gap: 4 }}>
         {MODES.map((m) => {
           const active = mode === m;
@@ -38,7 +38,7 @@ export function CombineModeToggle() {
                 border: `1px solid ${active ? "#3B82F6" : "#1F2937"}`,
                 cursor: "pointer",
                 background: active ? "#1D3461" : "#0D1117",
-                color: active ? "#93C5FD" : "#6B7280",
+                color: active ? "#93C5FD" : "var(--text-secondary)",
               }}
             >
               {t(m === "Any" ? "any" : "all")}

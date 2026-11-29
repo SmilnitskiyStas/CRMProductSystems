@@ -28,8 +28,14 @@ public sealed class PosTransaction
 
     /// <summary>Optional CRM customer linked to this transaction.</summary>
     public Guid? CustomerId { get; set; }
-    /// <summary>Present when the customer identified themselves at checkout with the loyalty code from the mobile app.</summary>
+    /// <summary>Optional loyalty membership linked to this transaction.</summary>
     public Guid? LoyaltyMembershipId { get; set; }
+    public PosLoyaltyIdentification? LoyaltyIdentification { get; init; }
+    public Guid? BenefitCodeId { get; init; }
+    public string? BenefitCode { get; init; }
+    public string? BenefitName { get; init; }
+    public string? BenefitProofHash { get; init; }
+    public decimal? BenefitDiscountAmount { get; init; }
 
     /// <summary>Register the sale was rung up on (FK to cash_registers; null for mobile/legacy sales).</summary>
     public Guid? CashRegisterId { get; set; }
@@ -50,4 +56,13 @@ public sealed class PosTransaction
     public PosShift? Shift { get; init; }
     public Customer? Customer { get; init; }
     public LoyaltyMembership? LoyaltyMembership { get; init; }
+}
+
+public enum PosLoyaltyIdentification
+{
+    MobileQr = 1,
+    CardNumber = 2,
+    Phone = 3,
+    AccountNumber = 4,
+    PhysicalCard = 5,
 }

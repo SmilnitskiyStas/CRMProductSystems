@@ -1,5 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
+import { consumerContentErrorMessage } from '@/features/consumer-content/errors';
 import { ActivityIndicator, FlatList, Image, Pressable, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useConsumerPromotions, useSelectedConsumerContext } from '@/features/consumer-content/hooks';
@@ -41,7 +42,7 @@ function StaticPromotionsScreen() {
         </View>
       ) : query.isError ? (
         <View className="flex-1 items-center justify-center px-7">
-          <Text className="text-center text-gray-500">Не вдалося завантажити акції</Text>
+          <Text className="text-center text-gray-500">{consumerContentErrorMessage(query.error, 'Не вдалося завантажити акції')}</Text>
           <Pressable onPress={() => void query.refetch()} className="mt-4 rounded-xl bg-green-700 px-5 py-3"><Text className="font-bold text-white">Спробувати ще раз</Text></Pressable>
         </View>
       ) : (

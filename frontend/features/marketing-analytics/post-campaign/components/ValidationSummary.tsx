@@ -20,7 +20,7 @@ function StatBox({ label, value, color }: { label: string; value: number; color?
   const intlLocale = locale === "en" ? "en-US" : "uk-UA";
   return (
     <div style={{ background: "#0D1117", border: "1px solid #1F2937", borderRadius: 8, padding: "10px 14px", minWidth: 110 }}>
-      <div style={{ color: "#4B5563", fontSize: 10.5, textTransform: "uppercase", letterSpacing: "0.04em" }}>{label}</div>
+      <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 10.5, textTransform: "uppercase", letterSpacing: "0.04em" }}>{label}</div>
       <div style={{ color: color ?? "#E8EDF5", fontSize: 18, fontWeight: 700, fontFamily: "monospace" }}>
         {value.toLocaleString(intlLocale)}
       </div>
@@ -100,7 +100,7 @@ export function ValidationSummary({ result }: Props) {
                   ))}
                 </div>
                 {unknownHiddenOnScreen > 0 && (
-                  <p style={{ color: "#4B5563", fontSize: 10.5, margin: "4px 0 0" }}>{t("moreInExportOnly", { count: unknownHiddenOnScreen })}</p>
+                  <p style={{ color: "hsl(var(--muted-foreground))", fontSize: 10.5, margin: "4px 0 0" }}>{t("moreInExportOnly", { count: unknownHiddenOnScreen })}</p>
                 )}
               </div>
             )}
@@ -117,7 +117,7 @@ export function ValidationSummary({ result }: Props) {
                   ))}
                 </div>
                 {invalidHiddenOnScreen > 0 && (
-                  <p style={{ color: "#4B5563", fontSize: 10.5, margin: "4px 0 0" }}>{t("moreInExportOnly", { count: invalidHiddenOnScreen })}</p>
+                  <p style={{ color: "hsl(var(--muted-foreground))", fontSize: 10.5, margin: "4px 0 0" }}>{t("moreInExportOnly", { count: invalidHiddenOnScreen })}</p>
                 )}
               </div>
             )}
@@ -133,7 +133,7 @@ export function ValidationSummary({ result }: Props) {
             >
               {isPending ? t("exporting") : t("exportErrorsButton")}
             </Btn>
-            <p style={{ color: "#4B5563", fontSize: 10.5, margin: "6px 0 0" }}>
+            <p style={{ color: "hsl(var(--muted-foreground))", fontSize: 10.5, margin: "6px 0 0" }}>
               {isExportTruncated
                 ? t("exportErrorsHintTruncated", { unknownShown, unknownCount: result.unknownCount, invalidShown, invalidCount: result.invalidCount })
                 : t("exportErrorsHintComplete", { unknownCount: result.unknownCount, invalidCount: result.invalidCount })}

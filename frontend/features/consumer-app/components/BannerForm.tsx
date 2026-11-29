@@ -19,7 +19,7 @@ import {
 } from "../hooks/useBanners";
 import type { BannerDetailMode } from "../types";
 
-const hintStyle: React.CSSProperties = { color: "#4B5563", fontSize: 11, marginTop: 4 };
+const hintStyle: React.CSSProperties = { color: "hsl(var(--muted-foreground))", fontSize: 11, marginTop: 4 };
 
 const sectionStyle: React.CSSProperties = {
   width: "100%",
@@ -237,7 +237,7 @@ export function BannerForm({ bannerId, onClose, presentation = "modal" }: Props)
 
   const content = (
     isEdit && bannerLoading ? (
-          <div style={{ padding: 22, color: "#4B5563", fontSize: 13 }}>{t("loading")}</div>
+          <div style={{ padding: 22, color: "hsl(var(--muted-foreground))", fontSize: 13 }}>{t("loading")}</div>
         ) : (
           <form
             onSubmit={handleSubmit}
@@ -528,7 +528,7 @@ export function BannerForm({ bannerId, onClose, presentation = "modal" }: Props)
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
                 <div>
                   <div style={{ color: "#E8EDF5", fontSize: 13, fontWeight: 500 }}>{t("publishImmediatelyLabel")}</div>
-                  <div style={{ color: "#4B5563", fontSize: 11, marginTop: 2 }}>{t("publishImmediatelyHint")}</div>
+                  <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 11, marginTop: 2 }}>{t("publishImmediatelyHint")}</div>
                 </div>
                 <Switch checked={publishImmediately} onCheckedChange={setPublishImmediately} />
               </div>
@@ -602,7 +602,7 @@ export function BannerForm({ bannerId, onClose, presentation = "modal" }: Props)
             onClick={onClose}
             style={{
               background: "transparent", border: "1px solid #1F2937", borderRadius: 8,
-              padding: "5px 9px", color: "#4B5563", fontSize: 16, cursor: "pointer",
+              padding: "5px 9px", color: "hsl(var(--muted-foreground))", fontSize: 16, cursor: "pointer",
             }}
           >
             ✕

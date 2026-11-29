@@ -29,21 +29,21 @@ type SeriesT = ReturnType<typeof useTranslations>;
  * main chart below: every Line/ReferenceLine/ReferenceArea must carry an explicit yAxisId once a
  * second YAxis exists, since recharts silently drops (not errors on) an axis-id mismatch.
  */
-function buildLines(t: SeriesT, opts?: { includeRevenue?: boolean; includeMargin?: boolean }) {
+function buildLines(t: SeriesT, opts: { includeSales: boolean; includeRevenue: boolean; includeMargin: boolean }) {
   const lines: Array<{ key: string; label: string; color: string; dash: string | undefined; width: number; yAxisId: "quantity" | "revenue" }> = [
     { key: "stock",      label: t("stock"),      color: "#38BDF8", dash: undefined, width: 2.5, yAxisId: "quantity" },
     { key: "receipt",    label: t("receipt"),    color: "#3B82F6", dash: "6 3",     width: 1.5, yAxisId: "quantity" },
     { key: "transfer",   label: t("transfer"),   color: "#A78BFA", dash: undefined, width: 1.5, yAxisId: "quantity" },
     { key: "write_off",  label: t("write_off"),  color: "#F87171", dash: undefined, width: 1.5, yAxisId: "quantity" },
     { key: "adjustment", label: t("adjustment"), color: "#4ADE80", dash: undefined, width: 1.5, yAxisId: "quantity" },
-    // Sales are not stock movements (POS sales are not written to stock_movements), so this line is
-    // fed by the POS sales trend and sits on the same quantity axis as the stock balance.
-    { key: "sold",       label: t("sold"),       color: "#FB923C", dash: undefined, width: 2,   yAxisId: "quantity" },
   ];
-  if (opts?.includeRevenue) {
+  if (opts.includeSales) {
+    lines.push({ key: "sold", label: t("sold"), color: "#FB923C", dash: undefined, width: 2, yAxisId: "quantity" });
+  }
+  if (opts.includeRevenue) {
     lines.push({ key: "revenue", label: t("revenue"), color: "#FBBF24", dash: undefined, width: 2, yAxisId: "revenue" });
   }
-  if (opts?.includeMargin) {
+  if (opts.includeMargin) {
     lines.push({ key: "margin", label: t("margin"), color: "#34D399", dash: "4 2", width: 1.5, yAxisId: "revenue" });
   }
   return lines;
@@ -156,13 +156,13 @@ function SummaryCard({
         {icon}
       </div>
       <div>
-        <div style={{ color: "#4B5563", fontSize: 10, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.05em" }}>
+        <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 10, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.05em" }}>
           {label}
         </div>
         <div style={{ color: "#E8EDF5", fontSize: 15, fontWeight: 700, fontFamily: "monospace", marginTop: 1 }}>
           {value}
         </div>
-        {sub && <div style={{ color: "#4B5563", fontSize: 10, marginTop: 1 }}>{sub}</div>}
+        {sub && <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 10, marginTop: 1 }}>{sub}</div>}
       </div>
     </div>
   );
@@ -225,7 +225,7 @@ function ChartLegend({
               <span style={{
                 fontSize: 11,
                 fontWeight: key === "stock" ? 600 : 400,
-                color: off ? "#374151" : active ? "#E8EDF5" : (key === "stock" ? "#9CA3AF" : "#6B7280"),
+                color: off ? "#374151" : active ? "#E8EDF5" : (key === "stock" ? "#9CA3AF" : "var(--text-secondary)"),
                 textDecoration: off ? "line-through" : "none",
               }}>
                 {label}
@@ -243,7 +243,7 @@ function ChartLegend({
               <svg width="24" height="10">
                 <line x1="0" y1="5" x2="24" y2="5" stroke={color} strokeWidth="1.5" strokeDasharray={dash} />
               </svg>
-              <span style={{ color: "#6B7280", fontSize: 11 }}>{tFields(key)}</span>
+              <span style={{ color: "var(--text-secondary)", fontSize: 11 }}>{tFields(key)}</span>
             </div>
           ))}
           {ZONES.map(({ key, color, fill }) => (
@@ -252,7 +252,7 @@ function ChartLegend({
                 width: 14, height: 10, borderRadius: 2,
                 background: fill, border: `1px solid ${color}50`,
               }} />
-              <span style={{ color: "#6B7280", fontSize: 11 }}>{t(`zones.${key}`)}</span>
+              <span style={{ color: "var(--text-secondary)", fontSize: 11 }}>{t(`zones.${key}`)}</span>
             </div>
           ))}
         </div>
@@ -274,7 +274,7 @@ function CustomTooltip({ active, payload, label, buffers }: {
   const tFields = useTranslations("Dashboard.inventory.fields");
   const locale = useLocale();
   const intlLocale = locale === "en" ? "en-US" : "uk-UA";
-  const lines = buildLines(tSeries);
+  const lines = buildLines(tSeries, { includeSales: false, includeRevenue: false, includeMargin: false });
 
   if (!active || !payload?.length) return null;
 
@@ -297,7 +297,7 @@ function CustomTooltip({ active, payload, label, buffers }: {
       background: "#111827", border: "1px solid #1F2937",
       borderRadius: 10, padding: "10px 14px", fontSize: 12, minWidth: 180,
     }}>
-      <div style={{ color: "#6B7280", fontSize: 11, marginBottom: 8, fontWeight: 600 }}>
+      <div style={{ color: "var(--text-secondary)", fontSize: 11, marginBottom: 8, fontWeight: 600 }}>
         {label ? new Date(label).toLocaleDateString(intlLocale, { day: "numeric", month: "long", year: "numeric" }) : ""}
       </div>
 
@@ -337,7 +337,7 @@ function CustomTooltip({ active, payload, label, buffers }: {
 
       {zone && (
         <div style={{ display: "flex", justifyContent: "space-between", gap: 16, marginBottom: 6, paddingBottom: 6, borderBottom: "1px solid #1F2937" }}>
-          <span style={{ color: "#4B5563" }}>{t("tooltipZoneLabel")}</span>
+          <span style={{ color: "hsl(var(--muted-foreground))" }}>{t("tooltipZoneLabel")}</span>
           <span style={{ color: zone.color, fontWeight: 600, fontSize: 11 }}>{t(`zones.${zone.key}`)}</span>
         </div>
       )}
@@ -346,7 +346,7 @@ function CustomTooltip({ active, payload, label, buffers }: {
         const line = lines.find((l) => l.key === p.dataKey);
         return (
           <div key={p.dataKey} style={{ display: "flex", justifyContent: "space-between", gap: 16 }}>
-            <span style={{ color: "#6B7280" }}>{line?.label ?? p.dataKey}</span>
+            <span style={{ color: "var(--text-secondary)" }}>{line?.label ?? p.dataKey}</span>
             <span style={{ color: p.color, fontFamily: "monospace" }}>{p.value}</span>
           </div>
         );
@@ -355,15 +355,15 @@ function CustomTooltip({ active, payload, label, buffers }: {
       {buffers && stock != null && (
         <div style={{ marginTop: 8, paddingTop: 6, borderTop: "1px solid #1F2937", display: "flex", flexDirection: "column", gap: 3 }}>
           <div style={{ display: "flex", justifyContent: "space-between", gap: 16 }}>
-            <span style={{ color: "#4B5563", fontSize: 10 }}>{tFields("safetyBuffer")}</span>
+            <span style={{ color: "hsl(var(--muted-foreground))", fontSize: 10 }}>{tFields("safetyBuffer")}</span>
             <span style={{ color: "#F97316", fontFamily: "monospace", fontSize: 10 }}>{buffers.safetyBuffer}</span>
           </div>
           <div style={{ display: "flex", justifyContent: "space-between", gap: 16 }}>
-            <span style={{ color: "#4B5563", fontSize: 10 }}>{tFields("minStock")}</span>
+            <span style={{ color: "hsl(var(--muted-foreground))", fontSize: 10 }}>{tFields("minStock")}</span>
             <span style={{ color: "#FACC15", fontFamily: "monospace", fontSize: 10 }}>{buffers.minStock}</span>
           </div>
           <div style={{ display: "flex", justifyContent: "space-between", gap: 16 }}>
-            <span style={{ color: "#4B5563", fontSize: 10 }}>{tFields("maxStock")}</span>
+            <span style={{ color: "hsl(var(--muted-foreground))", fontSize: 10 }}>{tFields("maxStock")}</span>
             <span style={{ color: "#34D399", fontFamily: "monospace", fontSize: 10 }}>{buffers.maxStock}</span>
           </div>
         </div>
@@ -421,14 +421,23 @@ export function ProductAnalyticsTab({
   const tFields = useTranslations("Dashboard.inventory.fields");
   const locale = useLocale();
   const intlLocale = locale === "en" ? "en-US" : "uk-UA";
-  const includeMargin = showRevenueSeries && !!canViewMargin;
+  const [rangeDays, setRangeDays] = useState(30);
+  const from = daysAgoStr(rangeDays);
+  const to = todayStr();
+  // TASK-484: always group_by "day" regardless of rangeDays — the movement chart's x-axis is
+  // always day-level, and the two series must align on the same date keys.
+  const { data: trendData, canReadProductTrend } = useProductSalesTrend(
+    productId,
+    { from, to, group_by: "day", store_id: storeId },
+  );
+  const includeRevenue = canReadProductTrend && showRevenueSeries;
+  const includeMargin = includeRevenue && !!canViewMargin;
   const lines = useMemo(
-    () => buildLines(tSeries, { includeRevenue: showRevenueSeries, includeMargin }),
-    [tSeries, showRevenueSeries, includeMargin],
+    () => buildLines(tSeries, { includeSales: canReadProductTrend, includeRevenue, includeMargin }),
+    [tSeries, canReadProductTrend, includeRevenue, includeMargin],
   );
   const movementLabels = useMemo(() => buildMovementLabels(tSeries), [tSeries]);
 
-  const [rangeDays, setRangeDays] = useState(30);
   const [hiddenLines, setHiddenLines] = useState<Set<string>>(new Set());
   // Legend hover: the matching chart line is emphasised, the others are dimmed.
   const [hoveredLine, setHoveredLine] = useState<string | null>(null);
@@ -445,9 +454,6 @@ export function ProductAnalyticsTab({
       return next;
     });
   }
-
-  const from = daysAgoStr(rangeDays);
-  const to   = todayStr();
 
   const { data, isLoading } = useProductMovements(productId, {
     from,
@@ -507,12 +513,6 @@ export function ProductAnalyticsTab({
     return { date, y, color: lines.find((l) => l.key === mv.movementType)?.color ?? "#E8EDF5" };
   }, [hoveredMovementId, movements, chartData, lines]);
 
-  // TASK-484: always group_by "day" regardless of rangeDays — the movement chart's x-axis is
-  // always day-level, and the two series must align on the same date keys.
-  const { data: trendData } = useProductSalesTrend(
-    productId,
-    { from, to, group_by: "day", store_id: storeId },
-  );
   const trendPoints = useMemo(() => trendData?.points ?? [], [trendData]);
 
   // Merge sales onto the daily balance by date. A day with no sales becomes 0,
@@ -523,7 +523,7 @@ export function ProductAnalyticsTab({
     return chartData.map((pt) => {
       const trend = byDate.get(pt.date);
       const sold = trend?.quantity ?? 0;
-      if (!showRevenueSeries) return { ...pt, sold, quantitySold: sold };
+      if (!includeRevenue) return { ...pt, sold, quantitySold: sold };
       return {
         ...pt,
         sold,
@@ -533,7 +533,7 @@ export function ProductAnalyticsTab({
       };
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [chartData, trendPoints, showRevenueSeries, includeMargin]);
+  }, [chartData, trendPoints, includeRevenue, includeMargin]);
 
   const revenueTotal = useMemo(
     () => trendPoints.reduce((s, p) => s + p.revenue, 0),
@@ -586,14 +586,14 @@ export function ProductAnalyticsTab({
               cursor: "pointer",
               background: rangeDays === days ? "#1D3461" : "transparent",
               border: `1px solid ${rangeDays === days ? "#3B82F6" : "#1F2937"}`,
-              color: rangeDays === days ? "#93C5FD" : "#6B7280",
+              color: rangeDays === days ? "#93C5FD" : "var(--text-secondary)",
               transition: "all 0.1s",
             }}
           >
             {t(`ranges.${RANGE_KEY[days]}`)}
           </button>
         ))}
-        <span style={{ color: "#4B5563", fontSize: 11, marginLeft: 4 }}>
+        <span style={{ color: "hsl(var(--muted-foreground))", fontSize: 11, marginLeft: 4 }}>
           {new Date(from).toLocaleDateString(intlLocale, { day: "numeric", month: "short" })}
           {" — "}
           {new Date(to).toLocaleDateString(intlLocale, { day: "numeric", month: "short", year: "numeric" })}
@@ -623,7 +623,7 @@ export function ProductAnalyticsTab({
             color={daysOfStockColor(daysOfStockRemaining)}
           />
         )}
-        {showRevenueSeries && (
+        {includeRevenue && (
           <SummaryCard
             icon={<Wallet size={14} color="#FBBF24" />}
             label={tSeries("revenue")}
@@ -639,12 +639,14 @@ export function ProductAnalyticsTab({
             color="#F59E0B"
           />
         )}
-        <SummaryCard
-          icon={<TrendingUp size={14} color="#FB923C" />}
-          label={tSeries("sold")}
-          value={soldTotal.toLocaleString(intlLocale, { maximumFractionDigits: 2 })}
-          color="#FB923C"
-        />
+        {canReadProductTrend && (
+          <SummaryCard
+            icon={<TrendingUp size={14} color="#FB923C" />}
+            label={tSeries("sold")}
+            value={soldTotal.toLocaleString(intlLocale, { maximumFractionDigits: 2 })}
+            color="#FB923C"
+          />
+        )}
         <SummaryCard icon={<ArrowDownToLine size={14} color="#3B82F6" />} label={tSeries("receipt")} value={totals.receipt}    color="#3B82F6" />
         <SummaryCard icon={<TrendingUp      size={14} color="#A78BFA" />} label={tSeries("transfer")} value={totals.transfer}   color="#A78BFA" />
         <SummaryCard icon={<Trash2          size={14} color="#F87171" />} label={tSeries("write_off")} value={totals.write_off}  color="#F87171" />
@@ -658,7 +660,7 @@ export function ProductAnalyticsTab({
       }}>
         <div style={{ display: "flex", alignItems: "baseline", gap: 8, marginBottom: 4 }}>
           <div style={{ color: "#E8EDF5", fontSize: 13, fontWeight: 600 }}>{t("chartTitle")}</div>
-          <div style={{ color: "#4B5563", fontSize: 11 }}>{t("eventsSummary", { count: movements.length, days: rangeDays })}</div>
+          <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 11 }}>{t("eventsSummary", { count: movements.length, days: rangeDays })}</div>
         </div>
 
         <ChartLegend
@@ -680,7 +682,7 @@ export function ProductAnalyticsTab({
           </div>
         ) : (
           <ResponsiveContainer width="100%" height={chartHeight}>
-            <LineChart data={mergedChartData} margin={{ left: 0, right: showRevenueSeries ? 0 : 20, top: 4, bottom: 4 }}>
+            <LineChart data={mergedChartData} margin={{ left: 0, right: includeRevenue ? 0 : 20, top: 4, bottom: 4 }}>
 
               {/* Zone backgrounds — rendered first so they're behind everything. Explicit
                   yAxisId="quantity" is required the moment a second YAxis exists below (recharts
@@ -697,7 +699,7 @@ export function ProductAnalyticsTab({
               <CartesianGrid strokeDasharray="3 3" stroke="#1F2937" vertical={false} />
               <XAxis
                 dataKey="date"
-                tick={{ fill: "#6B7280", fontSize: 10 }}
+                tick={{ fill: "var(--text-secondary)", fontSize: 10 }}
                 axisLine={false}
                 tickLine={false}
                 tickFormatter={(value: string) => formatDateTick(value, intlLocale)}
@@ -705,18 +707,18 @@ export function ProductAnalyticsTab({
               />
               <YAxis
                 yAxisId="quantity"
-                tick={{ fill: "#4B5563", fontSize: 10 }}
+                tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 10 }}
                 axisLine={false}
                 tickLine={false}
                 width={36}
               />
               {/* Second, currency-scale axis (TASK-484) — only mounted when revenue/margin lines
                   are actually rendered below, both of which explicitly declare yAxisId="revenue". */}
-              {showRevenueSeries && (
+              {includeRevenue && (
                 <YAxis
                   yAxisId="revenue"
                   orientation="right"
-                  tick={{ fill: "#4B5563", fontSize: 10 }}
+                  tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 10 }}
                   axisLine={false}
                   tickLine={false}
                   width={48}
@@ -835,7 +837,7 @@ export function ProductAnalyticsTab({
       {incoming.length > 0 && (
         <div>
           <div style={{
-            color: "#4B5563", fontSize: 11, fontWeight: 600, textTransform: "uppercase",
+            color: "hsl(var(--muted-foreground))", fontSize: 11, fontWeight: 600, textTransform: "uppercase",
             letterSpacing: "0.05em", marginBottom: 8, paddingBottom: 6, borderBottom: "1px solid #1F2937",
           }}>
             {t("incoming.title")} <span style={{ color: "#374151" }}>· {incoming.length}</span>
@@ -868,12 +870,12 @@ export function ProductAnalyticsTab({
                         : t("incoming.noDate")}
                     </span>
                   </div>
-                  <div style={{ color: "#6B7280", fontSize: 11 }}>
+                  <div style={{ color: "var(--text-secondary)", fontSize: 11 }}>
                     {t(`incoming.source.${r.source}`)}
                     {r.number ? ` · ${r.number}` : ""}
                     {r.supplierName ? ` · ${r.supplierName}` : ""}
                   </div>
-                  <div style={{ color: "#4B5563", fontSize: 11 }}>
+                  <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 11 }}>
                     {t("incoming.ordered")}{" "}
                     {new Date(r.orderedAt).toLocaleDateString(intlLocale, { day: "2-digit", month: "2-digit" })}
                     {r.shippedAt && (

@@ -19,7 +19,7 @@ export default function FloorPlanIndexPage() {
   }, [locations, router]);
 
   return (
-    <div style={{ color: "#4B5563", fontSize: 13, textAlign: "center", padding: "48px 0" }}>
+    <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 13, textAlign: "center", padding: "48px 0" }}>
       {isLoading ? tCommon("loading") : locations?.length === 0 ? t("noLocations") : t("redirecting")}
     </div>
   );

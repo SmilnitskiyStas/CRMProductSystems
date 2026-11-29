@@ -34,7 +34,7 @@ export function useStoreZones() {
   const query = useQuery({
     queryKey: ["dashboard", "zones", selectedStoreIds] as const,
     queryFn: () => dashboardApi.getStoreZones(selectedStoreIds),
-    staleTime: 5 * 60_000,
+    staleTime: 60_000,
     enabled: ready,
   });
   return { ...query, isLoading: !ready || query.isLoading };

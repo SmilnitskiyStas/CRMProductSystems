@@ -39,7 +39,7 @@ public sealed class TenantRoleService : ITenantRoleService
     {
         var capabilities = request.Capabilities ?? [];
         var allowedTabs = request.AllowedTabs ?? [];
-        var validationError = Validate(request.Name, capabilities, allowedTabs);
+        var validationError = Validate(request.Name, capabilities, allowedTabs, request.AnalyticsDirections);
         if (validationError is not null)
             return (null, validationError);
 
@@ -49,6 +49,7 @@ public sealed class TenantRoleService : ITenantRoleService
 
         var role = TenantRole.Create(
             tenantId, trimmedName, capabilities.Distinct(), createdByUserId, allowedTabs.Distinct());
+        role.SetAnalyticsDirections(request.AnalyticsDirections);
         await _repo.AddAsync(role, ct);
         await _repo.SaveChangesAsync(ct);
 
@@ -64,7 +65,7 @@ public sealed class TenantRoleService : ITenantRoleService
 
         var capabilities = request.Capabilities ?? [];
         var allowedTabs = request.AllowedTabs ?? [];
-        var validationError = Validate(request.Name, capabilities, allowedTabs);
+        var validationError = Validate(request.Name, capabilities, allowedTabs, request.AnalyticsDirections);
         if (validationError is not null)
             return (null, validationError);
 
@@ -73,6 +74,8 @@ public sealed class TenantRoleService : ITenantRoleService
             return (null, $"Template '{trimmedName}' already exists.");
 
         role.Update(trimmedName, capabilities.Distinct(), allowedTabs.Distinct());
+        if (request.ResetAnalyticsDirections || request.AnalyticsDirections is not null)
+            role.SetAnalyticsDirections(request.ResetAnalyticsDirections ? null : request.AnalyticsDirections);
         await _repo.UpdateAsync(role, ct);
         await _repo.SaveChangesAsync(ct);
 
@@ -107,7 +110,8 @@ public sealed class TenantRoleService : ITenantRoleService
 
     // ── helpers ───────────────────────────────────────────────────────────
 
-    private static string? Validate(string name, List<string> capabilities, List<string> allowedTabs)
+    private static string? Validate(string name, List<string> capabilities, List<string> allowedTabs,
+        List<string>? analyticsDirections)
     {
         if (string.IsNullOrWhiteSpace(name))
             return "Name is required.";
@@ -123,9 +127,12 @@ public sealed class TenantRoleService : ITenantRoleService
         if (unknownTabs.Count > 0)
             return $"Unknown tab(s): {string.Join(", ", unknownTabs)}.";
 
+        if (analyticsDirections?.Any(direction => !AnalyticsDirections.All.Contains(direction)) == true)
+            return "Unknown analytics direction.";
+
         return null;
     }
 
     private static TenantRoleDto Map(TenantRole r) =>
-        new(r.Id, r.Name, r.Capabilities, r.AllowedTabs, r.IsActive, r.CreatedAt, r.UpdatedAt);
+        new(r.Id, r.Name, r.Capabilities, r.AllowedTabs, r.IsActive, r.CreatedAt, r.UpdatedAt, r.AnalyticsDirections);
 }

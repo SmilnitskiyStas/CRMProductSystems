@@ -57,7 +57,7 @@ export function SalesTable({ sales, onToggleAnomaly, sortBy, sortDescending, onS
     {
       key: "barcode",
       header: t("headers.barcode"),
-      cellStyle: { fontFamily: "monospace", fontSize: 12, color: "#4B5563" },
+      cellStyle: { fontFamily: "monospace", fontSize: 12, color: "hsl(var(--muted-foreground))" },
       render: (s) => s.barcode ?? "—",
     },
     {
@@ -91,7 +91,7 @@ export function SalesTable({ sales, onToggleAnomaly, sortBy, sortDescending, onS
       key: "source",
       header: t("headers.source"),
       sortKey: "source",
-      cellStyle: { color: "#6B7280", fontSize: 12 },
+      cellStyle: { color: "var(--text-secondary)", fontSize: 12 },
       render: (s) => sourceLabels[s.source] ?? s.source,
     },
     {

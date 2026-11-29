@@ -1,7 +1,8 @@
 "use client";
 
+import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { ArrowDownRight, ArrowUpRight, Minus } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight, Minus, Package } from "lucide-react";
 import { Modal } from "@/components/ui/Modal";
 import { Btn } from "@/components/ui/Btn";
 import { useShelfInsights } from "../hooks/useShelves";
@@ -30,7 +31,7 @@ export function ShelfInsightPanel({ onClose, onEditProducts, locationId, zoneId,
   return (
     <Modal title={t("title", { section: sectionLabel })} onClose={onClose} width={760}>
       <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-        {isLoading && <p style={{ color: "#6B7280", fontSize: 13, margin: 0 }}>{t("loading")}</p>}
+        {isLoading && <p style={{ color: "var(--text-secondary)", fontSize: 13, margin: 0 }}>{t("loading")}</p>}
         {isError && (
           <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
             <p style={{ color: "#F87171", fontSize: 13, margin: 0 }}>
@@ -42,7 +43,7 @@ export function ShelfInsightPanel({ onClose, onEditProducts, locationId, zoneId,
           </div>
         )}
         {data && data.length === 0 && (
-          <p style={{ color: "#6B7280", fontSize: 13, margin: 0 }}>{t("empty")}</p>
+          <p style={{ color: "var(--text-secondary)", fontSize: 13, margin: 0 }}>{t("empty")}</p>
         )}
         {data?.map((it) => <InsightRow key={it.itemId} it={it} />)}
         <div style={{ display: "flex", justifyContent: "flex-end" }}>
@@ -55,6 +56,7 @@ export function ShelfInsightPanel({ onClose, onEditProducts, locationId, zoneId,
 
 function InsightRow({ it }: { it: ShelfItemInsightDto }) {
   const t = useTranslations("Dashboard.locations.shelfInsight");
+  const [failedImage, setFailedImage] = useState<string | null>(null);
   const elsewhere = it.storeQty + it.warehouseQty;
   const noShelfButInStock = it.onShelfQty <= 0 && elsewhere > 0;
   const outOfStock = it.onShelfQty <= 0 && elsewhere <= 0;
@@ -74,13 +76,20 @@ function InsightRow({ it }: { it: ShelfItemInsightDto }) {
       }}
     >
       <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-        {it.imageUrl && (
+        {it.imageUrl && failedImage !== it.imageUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
             src={resolveScanImageUrl(it.imageUrl)}
-            alt=""
-            style={{ width: 40, height: 40, objectFit: "cover", borderRadius: 6, background: "#0B0E14" }}
+            alt={it.name}
+            loading="lazy"
+            decoding="async"
+            onError={() => setFailedImage(it.imageUrl ?? null)}
+            style={{ width: 64, height: 64, flexShrink: 0, objectFit: "contain", borderRadius: 6, background: "#FFFFFF" }}
           />
+        ) : (
+          <span title={t("noImage")} style={{ width: 64, height: 64, flexShrink: 0, display: "grid", placeItems: "center", borderRadius: 6, background: "#0B0E14", color: "var(--text-secondary)" }}>
+            <Package size={28} aria-label={t("noImage")} />
+          </span>
         )}
         <div style={{ flex: 1, minWidth: 0 }}>
           <div
@@ -95,7 +104,7 @@ function InsightRow({ it }: { it: ShelfItemInsightDto }) {
           >
             {it.name}
           </div>
-          <div style={{ color: "#6B7280", fontSize: 11 }}>
+          <div style={{ color: "var(--text-secondary)", fontSize: 11 }}>
             {it.barcode ? `${it.barcode} · ` : ""}
             {t("facings", { count: it.expectedFacings })}
           </div>
@@ -158,7 +167,7 @@ function InsightRow({ it }: { it: ShelfItemInsightDto }) {
 function Stat({ label, value, color }: { label: string; value: string; color?: string }) {
   return (
     <div style={{ background: "#0B0E14", border: "1px solid #1F2937", borderRadius: 6, padding: "6px 8px" }}>
-      <div style={{ color: "#6B7280", fontSize: 10, textTransform: "uppercase", letterSpacing: "0.04em" }}>
+      <div style={{ color: "var(--text-secondary)", fontSize: 10, textTransform: "uppercase", letterSpacing: "0.04em" }}>
         {label}
       </div>
       <div style={{ color: color ?? "#E8EDF5", fontSize: 14, fontWeight: 600, fontFamily: "monospace" }}>{value}</div>
@@ -170,7 +179,7 @@ function Trend({ pct }: { pct: number | null }) {
   const t = useTranslations("Dashboard.locations.shelfInsight");
   if (pct === null) {
     return (
-      <span style={{ color: "#4B5563" }} title={t("trendNone")}>
+      <span style={{ color: "hsl(var(--muted-foreground))" }} title={t("trendNone")}>
         <Minus size={14} />
       </span>
     );

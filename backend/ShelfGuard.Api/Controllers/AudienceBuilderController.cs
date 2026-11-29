@@ -22,8 +22,9 @@ namespace ShelfGuard.Api.Controllers;
 /// </summary>
 [ApiController]
 [Route("api/marketing-analytics/audience-builder")]
-[Authorize(Policy = AppPolicies.MarketingAnalyticsViewOrCapability)]
+[Authorize]
 [RequireModule("marketing_analytics")]
+[RequireAnalyticsReport(AnalyticsReport.AudienceBuilder)]
 public sealed class AudienceBuilderController : ControllerBase
 {
     private const string ExcelContentType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";

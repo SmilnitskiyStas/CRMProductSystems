@@ -37,7 +37,7 @@ export function CollapsibleSection({
           background: "transparent",
           border: "none",
           cursor: "pointer",
-          color: "#9CA3AF",
+          color: "hsl(var(--foreground))",
           fontSize: 12,
           fontWeight: 600,
           fontFamily: "inherit",

@@ -14,7 +14,7 @@ import {
  */
 const FORMATS = [BarcodeFormat.EAN_13, BarcodeFormat.EAN_8, BarcodeFormat.UPC_A, BarcodeFormat.CODE_128];
 
-/** QR_CODE is added ONLY in customer-scan mode: it would produce false positives on product scans. */
+/** Checkout enables QR decoding alongside the existing retail formats. */
 function makeReader(tryHarder: boolean, qr: boolean): MultiFormatReader {
   const reader = new MultiFormatReader();
   const hints = new Map<DecodeHintType, unknown>();

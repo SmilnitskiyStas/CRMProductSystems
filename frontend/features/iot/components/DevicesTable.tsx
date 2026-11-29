@@ -20,11 +20,11 @@ export function DevicesTable({ devices, isLoading, onEdit, onDeactivate }: Props
   const intlLocale = locale === "en" ? "en-US" : "uk-UA";
 
   if (isLoading) {
-    return <div style={{ color: "#4B5563", fontSize: 13, textAlign: "center", padding: 32 }}>{t("loading")}</div>;
+    return <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 13, textAlign: "center", padding: 32 }}>{t("loading")}</div>;
   }
   if (!devices?.length) {
     return (
-      <div style={{ color: "#4B5563", fontSize: 13, textAlign: "center", padding: 32 }}>
+      <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 13, textAlign: "center", padding: 32 }}>
         {t("empty")}
       </div>
     );
@@ -37,7 +37,7 @@ export function DevicesTable({ devices, isLoading, onEdit, onDeactivate }: Props
       render: (d) => (
         <>
           <div style={{ fontWeight: 600 }}>{d.name ?? d.deviceId}</div>
-          <div style={{ color: "#4B5563", fontSize: 11, fontFamily: "monospace" }}>{d.deviceId}</div>
+          <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 11, fontFamily: "monospace" }}>{d.deviceId}</div>
         </>
       ),
     },
@@ -60,7 +60,7 @@ export function DevicesTable({ devices, isLoading, onEdit, onDeactivate }: Props
       header: t("columnStatus"),
       render: (d) =>
         !d.isActive ? (
-          <StatusBadge color="#6B7280" label={t("statusDeactivated")} />
+          <StatusBadge color="var(--text-secondary)" label={t("statusDeactivated")} />
         ) : d.isOnline ? (
           <StatusBadge color="#22c55e" label={t("statusOnline")} />
         ) : (

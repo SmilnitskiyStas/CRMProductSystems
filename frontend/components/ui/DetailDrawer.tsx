@@ -11,6 +11,7 @@ interface Props {
   children: React.ReactNode;
   width?: number;
   actions?: React.ReactNode;
+  closeLabel?: string;
 }
 
 export function DetailDrawer({
@@ -21,6 +22,7 @@ export function DetailDrawer({
   children,
   width = 520,
   actions,
+  closeLabel = "Close",
 }: Props) {
   // Close on Escape
   useEffect(() => {
@@ -50,6 +52,9 @@ export function DetailDrawer({
 
       {/* Drawer panel */}
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
         style={{
           position: "fixed",
           top: 0,
@@ -78,18 +83,20 @@ export function DetailDrawer({
           <div>
             <div style={{ color: "#E8EDF5", fontSize: 16, fontWeight: 700 }}>{title}</div>
             {subtitle && (
-              <div style={{ color: "#4B5563", fontSize: 12, marginTop: 3 }}>{subtitle}</div>
+              <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 12, marginTop: 3 }}>{subtitle}</div>
             )}
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: 6, flexShrink: 0, marginLeft: 12 }}>
             {actions}
             <button
+              type="button"
+              aria-label={closeLabel}
               onClick={onClose}
               style={{
                 background: "transparent",
                 border: "1px solid #1F2937",
                 borderRadius: 7,
-                color: "#6B7280",
+                color: "var(--text-secondary)",
                 padding: "4px 8px",
                 cursor: "pointer",
                 display: "flex",
@@ -129,7 +136,7 @@ export function DrawerField({
 }) {
   return (
     <div style={{ marginBottom: 14 }}>
-      <div style={{ color: "#4B5563", fontSize: 11, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 4 }}>
+      <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 11, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 4 }}>
         {label}
       </div>
       <div style={{ color: color ?? "#E8EDF5", fontSize: 13, fontWeight: 500 }}>{value}</div>
@@ -142,7 +149,7 @@ export function DrawerSection({ title, children }: { title: string; children: Re
     <div style={{ marginBottom: 20 }}>
       <div
         style={{
-          color: "#4B5563",
+          color: "hsl(var(--foreground))",
           fontSize: 11,
           fontWeight: 600,
           textTransform: "uppercase",

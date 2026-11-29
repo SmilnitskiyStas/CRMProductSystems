@@ -40,9 +40,9 @@ function MetricSection({ id, title, value, sampleNote, explanation, children }: 
         {value}
       </div>
       {sampleNote && (
-        <div style={{ color: "#4B5563", fontSize: 12, marginTop: 4 }}>{sampleNote}</div>
+        <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 12, marginTop: 4 }}>{sampleNote}</div>
       )}
-      <p style={{ color: "#6B7280", fontSize: 13, margin: "10px 0 14px", maxWidth: 640 }}>
+      <p style={{ color: "var(--text-secondary)", fontSize: 13, margin: "10px 0 14px", maxWidth: 640 }}>
         {explanation}
       </p>
       {children}
@@ -283,7 +283,7 @@ export default function SupplierMetricsDetailPage() {
 
       {/* Delivery coverage */}
       <section id="coverage" style={{ scrollMarginTop: 20 }}>
-        <p style={{ color: "#6B7280", fontSize: 13, margin: "0 0 14px", maxWidth: 640 }}>
+        <p style={{ color: "var(--text-secondary)", fontSize: 13, margin: "0 0 14px", maxWidth: 640 }}>
           {t("explainCoverage")}
         </p>
         <SupplierCoveragePanel coverage={supplier.deliveryCoverage} />

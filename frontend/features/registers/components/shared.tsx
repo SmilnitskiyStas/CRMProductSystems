@@ -29,7 +29,7 @@ export const labelStyle: CSSProperties = {
   marginBottom: 6,
 };
 
-export const mutedText: CSSProperties = { color: "#6B7280", fontSize: 12 };
+export const mutedText: CSSProperties = { color: "var(--text-secondary)", fontSize: 12 };
 
 const STATUS_COLORS: Record<RegisterStatus, { bg: string; border: string; color: string }> = {
   active: { bg: "#1a3a2e", border: "#065F46", color: "#4ADE80" },

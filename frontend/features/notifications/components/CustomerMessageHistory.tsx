@@ -34,7 +34,7 @@ export function CustomerMessageHistory() {
       key: "message",
       header: t("message"),
       render: (row) => {
-        return <div style={{ minWidth: 220 }}><Btn variant="link" onClick={() => router.push(`/consumer-app/messages/${row.id}`)} style={{ color: "#E8EDF5", fontSize: 13, fontWeight: 700, textAlign: "left", whiteSpace: "normal" }}>{row.title}</Btn><p style={{ color: "#6B7280", fontSize: 12, margin: "4px 0 0", maxWidth: 440, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{row.message}</p>{row.contentTitle && <span style={{ display: "inline-flex", marginTop: 6, padding: "3px 7px", borderRadius: 999, background: "#172554", color: "#93C5FD", fontSize: 11 }}>{row.contentType === "promotion" ? "Акція" : row.contentType === "banner" ? "Банер" : "Каталог"}: {row.contentTitle}</span>}</div>;
+        return <div style={{ minWidth: 220 }}><Btn variant="link" onClick={() => router.push(`/consumer-app/messages/${row.id}`)} style={{ color: "#E8EDF5", fontSize: 13, fontWeight: 700, textAlign: "left", whiteSpace: "normal" }}>{row.title}</Btn><p style={{ color: "var(--text-secondary)", fontSize: 12, margin: "4px 0 0", maxWidth: 440, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{row.message}</p>{row.contentTitle && <span style={{ display: "inline-flex", marginTop: 6, padding: "3px 7px", borderRadius: 999, background: "#172554", color: "#93C5FD", fontSize: 11 }}>{row.contentType === "promotion" ? "Акція" : row.contentType === "banner" ? "Банер" : "Каталог"}: {row.contentTitle}</span>}</div>;
       },
     },
     {
@@ -68,7 +68,7 @@ export function CustomerMessageHistory() {
 
   return (
     <section style={{ background: "#0D1117", border: "1px solid #1F2937", borderRadius: 12, padding: 24 }}>
-      <div style={{ marginBottom: 18 }}><h2 style={{ color: "#E8EDF5", fontSize: 15, margin: 0 }}>{t("title")}</h2><p style={{ color: "#6B7280", fontSize: 12, margin: "4px 0 0" }}>{t("subtitle")}</p></div>
+      <div style={{ marginBottom: 18 }}><h2 style={{ color: "#E8EDF5", fontSize: 15, margin: 0 }}>{t("title")}</h2><p style={{ color: "var(--text-secondary)", fontSize: 12, margin: "4px 0 0" }}>{t("subtitle")}</p></div>
       {isError ? <p style={{ color: "#F87171", fontSize: 13 }}>{t("loadError")}</p> : <Table columns={columns} rows={data?.items ?? []} rowKey={(row) => row.id} page={page} totalPages={data?.totalPages ?? Math.max(1, Math.ceil((data?.totalCount ?? 0) / pageSize))} totalCount={data?.totalCount ?? 0} onPageChange={setPage} isLoading={isLoading} emptyMessage={t("empty")} minWidth={850} />}
     </section>
   );

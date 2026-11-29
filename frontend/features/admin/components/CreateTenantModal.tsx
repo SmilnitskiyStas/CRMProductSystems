@@ -125,7 +125,7 @@ export function CreateTenantModal({ onClose }: Props) {
                 ))}
               </select>
               {form.businessType === "supplier" && (
-                <div style={{ color: "#6B7280", fontSize: 11, marginTop: 6, lineHeight: 1.5 }}>
+                <div style={{ color: "var(--text-secondary)", fontSize: 11, marginTop: 6, lineHeight: 1.5 }}>
                   {t("supplierHint")}
                 </div>
               )}
@@ -143,14 +143,14 @@ export function CreateTenantModal({ onClose }: Props) {
                     <option key={cat.key} value={cat.key}>{cat.labelUa}</option>
                   ))}
                 </select>
-                <div style={{ color: "#6B7280", fontSize: 11, marginTop: 6, lineHeight: 1.5 }}>
+                <div style={{ color: "var(--text-secondary)", fontSize: 11, marginTop: 6, lineHeight: 1.5 }}>
                   {t("supplierCategoryHint")}
                 </div>
               </Field>
             )}
 
             <div style={{ borderTop: "1px solid #1F2937", paddingTop: 16 }}>
-              <div style={{ color: "#6B7280", fontSize: 12, marginBottom: 14 }}>
+              <div style={{ color: "var(--text-secondary)", fontSize: 12, marginBottom: 14 }}>
                 {t("adminSectionTitle")}
               </div>
               <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>

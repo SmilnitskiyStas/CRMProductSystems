@@ -44,7 +44,7 @@ export function CooperationCoveragePanel({ supplierId }: Props) {
 
   if (isLoading || !data) {
     return (
-      <div style={{ ...boxStyle, color: "#6B7280" }}>{t("loading")}</div>
+      <div style={{ ...boxStyle, color: "var(--text-secondary)" }}>{t("loading")}</div>
     );
   }
 
@@ -121,7 +121,7 @@ export function CooperationCoveragePanel({ supplierId }: Props) {
               <label
                 style={{
                   display: "block",
-                  color: "#6B7280",
+                  color: "var(--text-secondary)",
                   fontSize: 11.5,
                   marginBottom: 4,
                 }}
@@ -167,7 +167,7 @@ export function CooperationCoveragePanel({ supplierId }: Props) {
                   <span style={{ color: "#E8EDF5", fontWeight: 600 }}>
                     {regionLabel(entry.regionCode)}
                   </span>
-                  <span style={{ color: "#6B7280", fontSize: 11.5 }}>
+                  <span style={{ color: "var(--text-secondary)", fontSize: 11.5 }}>
                     {terms || t("termsByAgreement")}
                   </span>
                 </div>
@@ -187,7 +187,7 @@ export function CooperationCoveragePanel({ supplierId }: Props) {
           })}
 
           {notServed.length > 0 && (
-            <div style={{ color: "#6B7280", fontSize: 11.5 }}>
+            <div style={{ color: "var(--text-secondary)", fontSize: 11.5 }}>
               {t("notServed", {
                 regions: notServed.map((code) => regionLabel(code)).join(", "),
               })}

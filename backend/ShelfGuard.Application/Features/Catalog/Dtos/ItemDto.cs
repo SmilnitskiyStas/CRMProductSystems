@@ -54,7 +54,9 @@ public sealed record ItemDto(
     // TASK-717 — store-zone tags (item_zone_assignments, TASK-714) for the catalog table's
     // "Zones" column. Only populated by the paged / list catalog endpoints (same convention as
     // SuggestedMinStock above); null on single-item GetByIdAsync.
-    IReadOnlyList<string>? ZoneNames = null
+    IReadOnlyList<string>? ZoneNames = null,
+    bool IsOwnProduction = false,
+    bool CanUseInProduction = false
 );
 
 public sealed record CreateProductRequest(
@@ -84,7 +86,9 @@ public sealed record CreateProductRequest(
     /// marketplace SupplierItem at order time. Null for every other creation path (manual entry,
     /// barcode-lookup import, Pchilka import). See Item.SourceSupplierItemId.
     /// </summary>
-    Guid? SourceSupplierItemId = null
+    Guid? SourceSupplierItemId = null,
+    bool? IsOwnProduction = null,
+    bool? CanUseInProduction = null
 );
 
 public sealed record UpdateProductRequest(
@@ -109,7 +113,9 @@ public sealed record UpdateProductRequest(
     bool IsActive,
     string? Manufacturer,
     string? CountryOrigin,
-    string? PerishabilityClass
+    string? PerishabilityClass,
+    bool? IsOwnProduction = null,
+    bool? CanUseInProduction = null
 );
 
 public sealed record ProductSupplierSettingDto(

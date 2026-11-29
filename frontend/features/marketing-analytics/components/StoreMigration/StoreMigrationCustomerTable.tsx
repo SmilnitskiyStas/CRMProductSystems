@@ -83,7 +83,7 @@ export function StoreMigrationCustomerTable({ rows, isLoading, limit, exportCont
       cellStyle: { color: "#9CA3AF", whiteSpace: "nowrap" },
       render: (row) => (
         <>
-          {row.fromStoreName} <span style={{ color: "#4B5563" }}>({row.fromDate})</span>
+          {row.fromStoreName} <span style={{ color: "hsl(var(--muted-foreground))" }}>({row.fromDate})</span>
         </>
       ),
     },
@@ -93,7 +93,7 @@ export function StoreMigrationCustomerTable({ rows, isLoading, limit, exportCont
       cellStyle: { color: "#9CA3AF", whiteSpace: "nowrap" },
       render: (row) => (
         <>
-          {row.toStoreName} <span style={{ color: "#4B5563" }}>({row.toDate})</span>
+          {row.toStoreName} <span style={{ color: "hsl(var(--muted-foreground))" }}>({row.toDate})</span>
         </>
       ),
     },
@@ -140,14 +140,14 @@ export function StoreMigrationCustomerTable({ rows, isLoading, limit, exportCont
       </div>
 
       {isLoading ? (
-        <div style={{ color: "#4B5563", fontSize: 13, padding: "20px 0", textAlign: "center" }}>{t("loading")}</div>
+        <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 13, padding: "20px 0", textAlign: "center" }}>{t("loading")}</div>
       ) : rows.length === 0 ? (
-        <div style={{ color: "#4B5563", fontSize: 13, padding: "20px 0", textAlign: "center" }}>{t("empty")}</div>
+        <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 13, padding: "20px 0", textAlign: "center" }}>{t("empty")}</div>
       ) : (
         <>
           <Table columns={columns} rows={rows} rowKey={(row) => row.customerId} />
           {rows.length >= limit && (
-            <div style={{ color: "#4B5563", fontSize: 11.5, marginTop: 10 }}>{t("truncatedNote", { limit })}</div>
+            <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 11.5, marginTop: 10 }}>{t("truncatedNote", { limit })}</div>
           )}
         </>
       )}

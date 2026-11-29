@@ -103,7 +103,7 @@ export function UserLocationsEditor({ user }: Props) {
         <Btn size="sm" onClick={handleSave} disabled={!dirty || setLocations.isPending || loading}>
           {setLocations.isPending ? t("savingButton") : saved ? t("savedButton") : t("saveButton")}
         </Btn>
-        <span style={{ color: "#4B5563", fontSize: 11 }}>
+        <span style={{ color: "hsl(var(--muted-foreground))", fontSize: 11 }}>
           {t("selectedCount", { count: selected.length })}
         </span>
       </div>

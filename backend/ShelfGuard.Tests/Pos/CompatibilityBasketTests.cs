@@ -27,6 +27,30 @@ public sealed class CompatibilityBasketTests
     }
     [Fact] public void Missing_base_reproduces_explicit_legacy_zero_without_rewriting_catalog_policy()
     { var r = CompatibilityBasket.Resolve(Input(null)); Assert.Equal(0, r.Paid); Assert.Equal(0, r.Vat); }
+
+    [Fact]
+    public void Weighted_benefit_rounds_unit_discount_and_each_extended_amount_away_from_zero()
+    {
+        var input = Input(1.50m, 0.25m) with { Benefit = new(1, false, true, true) };
+        var result = CompatibilityBasket.Resolve(input);
+        Assert.Equal(1.48m, Assert.Single(result.Segments).FinalPrice);
+        Assert.Equal(0.37m, result.Paid);
+        Assert.Equal(0.01m, result.BenefitDiscountAmount);
+    }
+
+    [Theory]
+    [InlineData(false, 60, 20)]
+    [InlineData(true, 52.5, 17.5)]
+    public void Stock_discount_is_already_in_the_benefit_basis_and_tier_is_based_on_retail(
+        bool stack, decimal final, decimal amount)
+    {
+        var input = Input();
+        var stockLine = input.Lines[0] with { HasCriticalBatch = true, AutoDiscounts = [new(Guid.NewGuid(), 20, 80)] };
+        var result = CompatibilityBasket.Resolve(input with
+            { Lines = [stockLine], Loyalty = Member(), Benefit = new(25, stack, true, true) });
+        Assert.Equal(final, result.Paid);
+        Assert.Equal(amount, result.BenefitDiscountAmount);
+    }
     [Fact] public void Stock_plus_tier_and_weighted_promo_keep_distinct_rounding_rules()
     {
         var i = Input(10.05m, .5m); i = i with { Lines = [i.Lines[0] with { HasCriticalBatch = true, AutoDiscounts = [new(Guid.NewGuid(), 20, 8.04m)] }], Loyalty = Member() };

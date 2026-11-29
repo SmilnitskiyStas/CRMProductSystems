@@ -56,7 +56,7 @@ export function LossesByReasonChart({ data, onReasonClick, selectedReason }: Pro
         <BarChart data={chartData} layout="vertical" margin={{ left: 16, right: 24, top: 4, bottom: 4 }}>
           <XAxis
             type="number"
-            tick={{ fill: "#4B5563", fontSize: 11 }}
+            tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 11 }}
             axisLine={false}
             tickLine={false}
             tickFormatter={(v) => v.toLocaleString(intlLocale)}

@@ -29,7 +29,7 @@ export function PosTopProductsTable({ data, onRowClick, selectedProductId }: Pro
           border: "1px solid #1F2937",
           borderRadius: 10,
           padding: "20px 16px",
-          color: "#4B5563",
+          color: "hsl(var(--muted-foreground))",
           fontSize: 13,
           textAlign: "center",
         }}
@@ -49,7 +49,7 @@ export function PosTopProductsTable({ data, onRowClick, selectedProductId }: Pro
       render: (_item, idx) => idx + 1,
     },
     { key: "name", header: t("headers.name"), cellStyle: { color: "#E8EDF5", fontWeight: 500 }, render: (item) => item.productName },
-    { key: "barcode", header: t("headers.barcode"), align: "left", cellStyle: { color: "#6B7280", fontFamily: "monospace" }, render: (item) => item.barcode },
+    { key: "barcode", header: t("headers.barcode"), align: "left", cellStyle: { color: "var(--text-secondary)", fontFamily: "monospace" }, render: (item) => item.barcode },
     {
       key: "revenue",
       header: t("headers.revenue"),

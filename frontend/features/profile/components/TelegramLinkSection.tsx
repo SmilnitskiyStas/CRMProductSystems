@@ -89,7 +89,7 @@ export function TelegramLinkSection() {
           <div style={{ color: "#E8EDF5", fontSize: 13, fontWeight: 500 }}>
             {t("titleLabel")}
           </div>
-          <div style={{ color: isLinked ? "#4ADE80" : "#6B7280", fontSize: 12, marginTop: 2 }}>
+          <div style={{ color: isLinked ? "#4ADE80" : "var(--text-secondary)", fontSize: 12, marginTop: 2 }}>
             {isLinked ? t("connectedStatus") : t("notConnectedStatus")}
           </div>
         </div>
@@ -171,7 +171,7 @@ export function TelegramLinkSection() {
           <div
             style={{
               display: "flex", alignItems: "center", gap: 8,
-              color: "#6B7280", fontSize: 12,
+              color: "var(--text-secondary)", fontSize: 12,
             }}
           >
             <span
@@ -197,7 +197,7 @@ export function TelegramLinkSection() {
               borderRadius: 9,
               marginBottom: 16,
               fontSize: 12,
-              color: "#6B7280",
+              color: "var(--text-secondary)",
               lineHeight: 1.6,
             }}
           >

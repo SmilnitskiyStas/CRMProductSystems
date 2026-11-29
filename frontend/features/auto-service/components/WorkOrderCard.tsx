@@ -99,7 +99,7 @@ export function WorkOrderCard({ order }: Props) {
           <div style={{ color: "#E8EDF5", fontWeight: 600, fontSize: 13 }}>
             {order.vehicleBrand} {order.vehicleModel}
           </div>
-          <div style={{ color: "#6B7280", fontSize: 12, marginTop: 2 }}>
+          <div style={{ color: "var(--text-secondary)", fontSize: 12, marginTop: 2 }}>
             {order.licensePlate}
           </div>
         </div>
@@ -124,7 +124,7 @@ export function WorkOrderCard({ order }: Props) {
           marginTop: 2,
         }}
       >
-        <div style={{ color: "#6B7280", fontSize: 11 }}>
+        <div style={{ color: "var(--text-secondary)", fontSize: 11 }}>
           {createdDate} · {t("lineCountShort", { count: order.lineCount })}
         </div>
         <div style={{ color: "#E8EDF5", fontWeight: 700, fontSize: 13 }}>

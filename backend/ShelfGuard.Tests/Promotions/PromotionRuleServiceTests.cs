@@ -548,6 +548,10 @@ public sealed class PromotionRuleServiceTests
             Task.FromResult<IReadOnlyList<PromotionRule>>(Rules.Where(r => status is null || r.Status == status)
                 .OrderBy(r => r.CreatedAt).ToList());
 
+        public Task<IReadOnlyList<PromotionRule>> GetEventRulesAsync(Guid tenantId, Guid eventId, CancellationToken ct = default) =>
+            Task.FromResult<IReadOnlyList<PromotionRule>>(Rules.Where(r => r.TenantId == tenantId &&
+                r.DemandEventId == eventId && r.Status == PromotionRule.StatusPublished).ToList());
+
         public Task<IReadOnlyList<PromotionRuleVersion>> GetVersionsByIdsAsync(IEnumerable<Guid> ids, CancellationToken ct = default)
         {
             var set = ids.ToHashSet();

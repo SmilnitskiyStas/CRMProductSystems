@@ -20,7 +20,7 @@ import {
 // ── Style constants ────────────────────────────────────────────────────────
 
 const hintStyle: React.CSSProperties = {
-  color: "#4B5563",
+  color: "hsl(var(--muted-foreground))",
   fontSize: 11,
   marginTop: 4,
 };
@@ -177,11 +177,11 @@ export function PrroConfigModal({ onClose }: Props) {
     <Modal title={t("title")} onClose={onClose} width={560}>
         <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 24 }}>
           <span style={{ fontSize: 28 }}>🖨️</span>
-          <p style={{ color: "#4B5563", fontSize: 12, margin: 0 }}>{t("description")}</p>
+          <p style={{ color: "hsl(var(--muted-foreground))", fontSize: 12, margin: 0 }}>{t("description")}</p>
         </div>
 
         {isLoading ? (
-          <div style={{ color: "#4B5563", fontSize: 13, padding: "16px 0" }}>
+          <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 13, padding: "16px 0" }}>
             {t("loading")}
           </div>
         ) : (

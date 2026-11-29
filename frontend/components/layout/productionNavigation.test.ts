@@ -11,7 +11,7 @@ it("exposes the complete production workflow with translated labels in both loca
     expect(group.moduleKey).toBe("production");
     expect(group.items.map((item) => item.href)).toEqual([
       "/production/overview", "/production/requests", "/production/plan", "/production/orders",
-      "/production/shipments", "/production/warehouse", "/production/analytics", "/production/recipes",
+      "/production/shipments", "/production/warehouse", "/production/recipes",
     ]);
     expect(group.items.every((item) => typeof item.label === "string" && item.label.length > 0)).toBe(true);
   }

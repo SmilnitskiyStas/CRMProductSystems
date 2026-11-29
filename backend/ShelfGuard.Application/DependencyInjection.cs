@@ -82,6 +82,8 @@ services.AddScoped<IAuthService, AuthService>();
         services.AddScoped<Features.Orders.IOrderCalcService, Features.Orders.OrderCalcService>();
         services.AddScoped<Features.Orders.IOrderTrackingService, Features.Orders.OrderTrackingService>();
         services.AddScoped<Features.Events.IEventService, Features.Events.EventService>();
+        services.AddScoped<Features.Events.EventPriceRules>();
+        services.AddScoped<Features.Pricing.StoreRetailPrices>();
         services.AddScoped<Features.Weather.IWeatherService, Features.Weather.WeatherService>();
         services.AddScoped<Features.Cannibalization.ICannibalizationService, Features.Cannibalization.CannibalizationService>();
         services.AddScoped<Features.AiOrders.IAiOrderService, Features.AiOrders.AiOrderService>();

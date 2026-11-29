@@ -60,7 +60,7 @@ export function Modal({ title, onClose, children, width = 520 }: Props) {
             style={{
               background: "transparent",
               border: "none",
-              color: "#4B5563",
+              color: "hsl(var(--muted-foreground))",
               fontSize: 20,
               cursor: "pointer",
               lineHeight: 1,

@@ -6,6 +6,7 @@ import type { CreateStockRequest } from "../types";
 export function useStock(
   params?: {
     store_id?: string;
+    store_ids?: string[];
     status?: string;
     zone_id?: string;
     product_id?: string;

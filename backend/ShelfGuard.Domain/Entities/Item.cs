@@ -37,6 +37,8 @@ public sealed class Item
     public decimal? DefaultReimbursementValue { get; set; }  // per-unit currency if "fixed"; 0-100 if "percent"
     public string? ImageUrl { get; set; }
     public string ItemType { get; set; } = "product";
+    public bool IsOwnProduction { get; set; }
+    public bool CanUseInProduction { get; set; }
     public bool IsActive { get; set; } = true;
     public DateTime CreatedAt { get; init; } = DateTime.UtcNow;
     /// <summary>

@@ -57,7 +57,7 @@ export function PosRevenueTrendChart({ data, from, comparison, onDayClick, selec
           border: "1px solid #1F2937",
           borderRadius: 10,
           padding: "20px 16px",
-          color: "#4B5563",
+          color: "hsl(var(--muted-foreground))",
           fontSize: 13,
           textAlign: "center",
         }}
@@ -160,12 +160,12 @@ export function PosRevenueTrendChart({ data, from, comparison, onDayClick, selec
           <CartesianGrid strokeDasharray="3 3" stroke="#1F2937" vertical={false} />
           <XAxis
             dataKey="x"
-            tick={{ fill: "#6B7280", fontSize: 11 }}
+            tick={{ fill: "var(--text-secondary)", fontSize: 11 }}
             axisLine={false}
             tickLine={false}
           />
           <YAxis
-            tick={{ fill: "#4B5563", fontSize: 11 }}
+            tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 11 }}
             axisLine={false}
             tickLine={false}
             tickFormatter={(v: number) => `${(v / 1000).toFixed(0)}${locale === "en" ? "k" : "к"}`}
@@ -218,7 +218,7 @@ export function PosRevenueTrendChart({ data, from, comparison, onDayClick, selec
         </AreaChart>
       </ResponsiveContainer>
       {onDayClick && !selectedDay && (
-        <p style={{ color: "#4B5563", fontSize: 12, marginTop: 14, marginBottom: 0 }}>{t("hint")}</p>
+        <p style={{ color: "hsl(var(--muted-foreground))", fontSize: 12, marginTop: 14, marginBottom: 0 }}>{t("hint")}</p>
       )}
     </div>
   );

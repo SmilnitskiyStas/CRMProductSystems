@@ -166,7 +166,7 @@ export function UserDetailPanel({ user, onClose }: Props) {
                 </div>
                 <div style={{ padding: "10px 0" }}>
                   <span style={labelStyle}>{t("registeredLabel")}</span>
-                  <span style={{ color: "#6B7280", fontSize: 13 }}>
+                  <span style={{ color: "var(--text-secondary)", fontSize: 13 }}>
                     {new Date(user.createdAt).toLocaleDateString(intlLocale)}
                   </span>
                 </div>

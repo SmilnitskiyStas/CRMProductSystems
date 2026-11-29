@@ -40,7 +40,9 @@ public sealed record InviteUserRequest(
     string  Role,
     string  Password,
     Guid?   StoreId = null,
-    Guid?   LegalEntityId = null
+    Guid?   LegalEntityId = null,
+    List<Guid>? LocationIds = null,
+    Guid? TenantRoleId = null
 );
 
 public sealed record UpdateUserRequest(

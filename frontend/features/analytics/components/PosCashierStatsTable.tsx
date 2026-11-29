@@ -21,7 +21,7 @@ export function PosCashierStatsTable({ data }: Props) {
           border: "1px solid #1F2937",
           borderRadius: 10,
           padding: "20px 16px",
-          color: "#4B5563",
+          color: "hsl(var(--muted-foreground))",
           fontSize: 13,
           textAlign: "center",
         }}

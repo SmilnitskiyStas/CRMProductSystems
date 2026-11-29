@@ -1,0 +1,7 @@
+[Unit]
+Description=Deliver operator-configured infrastructure alert
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/agrusystems/alerts.env
+ExecStart=/usr/bin/python3 /opt/agrusystems/infra/topology/backup/notify.py
+UMask=0077

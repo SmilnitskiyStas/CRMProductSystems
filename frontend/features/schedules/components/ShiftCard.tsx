@@ -5,7 +5,7 @@ import type { ScheduleShiftDto, ShiftStatus } from "../types";
 const STATUS_COLORS: Record<ShiftStatus, { bg: string; border: string; text: string; strikethrough?: boolean }> = {
   scheduled:  { bg: "#0a1628", border: "#1D4ED8", text: "#60A5FA" },
   confirmed:  { bg: "#052e16", border: "#16A34A", text: "#4ADE80" },
-  completed:  { bg: "#111827", border: "#374151", text: "#6B7280" },
+  completed:  { bg: "#111827", border: "#374151", text: "var(--text-secondary)" },
   cancelled:  { bg: "#1c0a0a", border: "#991B1B", text: "#F87171", strikethrough: true },
 };
 

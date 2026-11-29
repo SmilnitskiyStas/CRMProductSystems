@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { useAnalyticsReports } from "./useAnalyticsReports";
 import { posAnalyticsApi, type PosDateRangeParams } from "../api/pos-analytics";
 
 export function usePosSummary(params: PosDateRangeParams, enabled = true) {
@@ -77,11 +78,14 @@ export function useProductSalesTrend(
   params: PosDateRangeParams & { group_by?: "day" | "week" },
   enabled = true,
 ) {
-  return useQuery({
+  const { canReadProductTrend } = useAnalyticsReports();
+  const query = useQuery({
     queryKey: ["pos-analytics-product-trend", productId, params],
     queryFn: () => posAnalyticsApi.getProductSalesTrend(productId, params),
-    enabled: enabled && !!productId,
+    enabled: enabled && canReadProductTrend && !!productId,
   });
+
+  return { ...query, data: canReadProductTrend ? query.data : undefined, canReadProductTrend };
 }
 
 // TASK-590: compare-mode counterpart to useProductSalesTrend above, consumed by
@@ -91,11 +95,14 @@ export function useProductSalesTrendCompare(
   params: PosDateRangeParams & { group_by?: "day" | "week" },
   enabled = true,
 ) {
-  return useQuery({
+  const { canReadProductTrend } = useAnalyticsReports();
+  const query = useQuery({
     queryKey: ["pos-analytics-product-trend-compare", productId, params],
     queryFn: () => posAnalyticsApi.getProductSalesTrend(productId, { ...params, compare: true }),
-    enabled: enabled && !!productId,
+    enabled: enabled && canReadProductTrend && !!productId,
   });
+
+  return { ...query, data: canReadProductTrend ? query.data : undefined, canReadProductTrend };
 }
 
 // ── Period comparison (ADR-016) ─────────────────────────────────────────────

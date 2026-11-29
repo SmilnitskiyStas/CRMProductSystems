@@ -38,6 +38,8 @@ function buildProductSchema(t: ReturnType<typeof useTranslations>) {
     categoryId:     z.string().optional(),
     managementType: z.enum(["MTS", "MTO"]),
     itemType:       z.string().min(1),
+    isOwnProduction: z.boolean(),
+    canUseInProduction: z.boolean(),
     minStock:       z.coerce.number().min(0),
     maxStock:       z.coerce.number().min(0),
     safetyBuffer:   z.coerce.number().min(0),
@@ -63,6 +65,8 @@ function buildDefaultValues(locale: string): FormValues {
     shelfLifeDays: "", vatRate: 20,
     pricePurchase: "", priceRetail: "",
     isActive: true,
+    isOwnProduction: false,
+    canUseInProduction: false,
     manufacturer: "",
     countryOrigin: "",
     perishabilityClass: "standard",
@@ -204,6 +208,8 @@ export function ProductForm({ product, isPending, onCancel, onCreate, onUpdate }
             categoryId:     product.categoryId ?? "",
             managementType: (product.managementType as "MTS" | "MTO") ?? "MTS",
             itemType:       product.itemType ?? "product",
+            isOwnProduction: product.isOwnProduction ?? false,
+            canUseInProduction: product.canUseInProduction ?? false,
             minStock:       product.minStock,
             maxStock:       product.maxStock,
             safetyBuffer:   product.safetyBuffer,
@@ -271,6 +277,8 @@ export function ProductForm({ product, isPending, onCancel, onCreate, onUpdate }
       categoryId:    values.categoryId || undefined,
       managementType: values.managementType,
       itemType:      values.itemType,
+      isOwnProduction: values.isOwnProduction,
+      canUseInProduction: values.canUseInProduction,
       minStock:      values.minStock,
       maxStock:      values.maxStock,
       safetyBuffer:  values.safetyBuffer,
@@ -359,7 +367,7 @@ export function ProductForm({ product, isPending, onCancel, onCreate, onUpdate }
           <div>
             <label style={labelStyle}>{t("barcodesLabel")}</label>
             {barcodes.length > 1 && (
-              <p style={{ color: "#4B5563", fontSize: 11, margin: "0 0 6px" }}>{t("barcodePrimaryHint")}</p>
+              <p style={{ color: "hsl(var(--muted-foreground))", fontSize: 11, margin: "0 0 6px" }}>{t("barcodePrimaryHint")}</p>
             )}
 
             {/* Теги */}
@@ -417,7 +425,7 @@ export function ProductForm({ product, isPending, onCancel, onCreate, onUpdate }
             {product ? (
               <ProductImagesSection productId={product.id} />
             ) : (
-              <p style={{ color: "#4B5563", fontSize: 12, margin: 0, lineHeight: 1.5 }}>
+              <p style={{ color: "hsl(var(--muted-foreground))", fontSize: 12, margin: 0, lineHeight: 1.5 }}>
                 {t("imagesCreateHint")}
               </p>
             )}
@@ -521,6 +529,14 @@ export function ProductForm({ product, isPending, onCancel, onCreate, onUpdate }
           {/* ── Властивості ───────────────────────────────────────── */}
           <CollapsibleSection title={t("sectionProperties")} defaultOpen={isEditing}>
           <div style={sectionBodyStyle}>
+            <label style={{ ...labelStyle, display: "flex", alignItems: "center", gap: 8 }}>
+              <input type="checkbox" {...register("isOwnProduction")} />
+              {t("isOwnProduction")}
+            </label>
+            <label style={{ ...labelStyle, display: "flex", alignItems: "center", gap: 8 }}>
+              <input type="checkbox" {...register("canUseInProduction")} />
+              {t("canUseInProduction")}
+            </label>
             <div>
               <label style={labelStyle}>{t("itemTypeLabel")}</label>
               <select {...register("itemType")} style={{ ...inputStyle, cursor: "pointer" }}>
@@ -585,7 +601,7 @@ export function ProductForm({ product, isPending, onCancel, onCreate, onUpdate }
               {product ? (
                 <ProductZonesSection productId={product.id} />
               ) : (
-                <p style={{ color: "#4B5563", fontSize: 12, margin: 0, lineHeight: 1.5 }}>
+                <p style={{ color: "hsl(var(--muted-foreground))", fontSize: 12, margin: 0, lineHeight: 1.5 }}>
                   {t("sectionZonesCreateHint")}
                 </p>
               )}
